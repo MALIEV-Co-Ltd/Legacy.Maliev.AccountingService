@@ -164,8 +164,8 @@ public sealed class WorkflowContractTests
     public void BuildAndTest_RejectsCommentedDependencySha()
     {
         AssertMutationRejected(
-            "ref: 173d63218d9142b34075bca87f5c6d933bcbdfb6",
-            "ref: main # 173d63218d9142b34075bca87f5c6d933bcbdfb6");
+            "ref: f938b4b6cb9976ea94fb190f753f77dc84948b56",
+            "ref: main # f938b4b6cb9976ea94fb190f753f77dc84948b56");
     }
 
     [Fact]
@@ -405,7 +405,7 @@ internal static partial class WorkflowContractValidator
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 ["repository"] = "MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults",
-                ["ref"] = "173d63218d9142b34075bca87f5c6d933bcbdfb6",
+                ["ref"] = "f938b4b6cb9976ea94fb190f753f77dc84948b56",
                 ["path"] = ".dependencies/Legacy.Maliev.ServiceDefaults",
                 ["persist-credentials"] = "false",
             });

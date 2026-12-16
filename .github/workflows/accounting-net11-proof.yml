@@ -1,0 +1,13 @@
+name: Accounting .NET 11 isolated proof
+
+on:
+  push:
+    branches: [codex/no-publish-accounting-net11-20261217]
+    paths: [.github/workflows/accounting-net11-proof.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    uses: ./.github/workflows/_build-and-test.yml
