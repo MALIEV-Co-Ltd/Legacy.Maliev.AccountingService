@@ -3,7 +3,11 @@ name: Accounting .NET 11 isolated proof
 on:
   push:
     branches: [codex/no-publish-accounting-net11-20261217]
-    paths: [.github/workflows/accounting-net11-proof.yml]
+    paths:
+      - .github/workflows/accounting-net11-proof.yml
+      - Directory.Build.props
+      - Legacy.Maliev.AccountingService.Api/Legacy.Maliev.AccountingService.Api.csproj
+      - Legacy.Maliev.AccountingService.Data/Legacy.Maliev.AccountingService.Data.csproj
 
 permissions:
   contents: read
