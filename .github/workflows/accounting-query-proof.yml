@@ -1,0 +1,98 @@
+name: Accounting query whitespace witness
+on:
+  push:
+    branches: [codex/no-publish-accounting-net11-20261217]
+    paths: [.github/workflows/accounting-query-proof.yml]
+permissions:
+  contents: read
+jobs:
+  witness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { tfm: net10.0, sdk: 10.0.x, testhost: 10.0.12 }
+          - { tfm: net11.0, sdk: 11.0.100, testhost: 11.0.0 }
+    env:
+      WITNESS_TFM: ${{ matrix.tfm }}
+      WITNESS_TESTHOST: ${{ matrix.testhost }}
+    steps:
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        with:
+          dotnet-version: ${{ matrix.sdk }}
+      - name: Probe URI, TestServer, and loopback without app or database
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          cd "$dir"
+          cat > QueryWitness.csproj <<EOF
+          <Project Sdk="Microsoft.NET.Sdk.Web">
+            <PropertyGroup>
+              <TargetFramework>${WITNESS_TFM}</TargetFramework>
+              <ImplicitUsings>enable</ImplicitUsings>
+              <Nullable>enable</Nullable>
+            </PropertyGroup>
+            <ItemGroup>
+              <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="${WITNESS_TESTHOST}" />
+            </ItemGroup>
+          </Project>
+          EOF
+          cat > Program.cs <<'CS'
+          using System.Net.Http.Json;
+          using System.Text.Json;
+          using Microsoft.AspNetCore.Hosting.Server;
+          using Microsoft.AspNetCore.Hosting.Server.Features;
+          using Microsoft.AspNetCore.Mvc;
+          using Microsoft.AspNetCore.TestHost;
+
+          foreach (var testServer in new[] { true, false })
+          {
+              var builder = WebApplication.CreateBuilder();
+              builder.Logging.ClearProviders();
+              builder.Services.AddControllers();
+              if (testServer) builder.WebHost.UseTestServer();
+              else builder.WebHost.UseUrls("http://127.0.0.1:0");
+              await using var app = builder.Build();
+              app.MapControllers();
+              await app.StartAsync();
+              using var client = testServer ? app.GetTestClient() : new HttpClient
+              {
+                  BaseAddress = new Uri(app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single())
+              };
+
+              foreach (var literal in new[] { "ordinary.txt", " folder/ใบเสร็จ sample.pdf " })
+              foreach (var tail in new[] { "", "&probe=1" })
+              {
+                  var path = "/probe?bucket=fixture&objectName=" + Uri.EscapeDataString(literal) + tail;
+                  var uri = new Uri(client.BaseAddress!, path);
+                  using var reply = await client.PostAsync(uri, null);
+                  reply.EnsureSuccessStatusCode();
+                  var result = (await reply.Content.ReadFromJsonAsync<ProbeResult>())!;
+                  Console.WriteLine(JsonSerializer.Serialize(new
+                  {
+                      testServer, literal, tail, path,
+                      canonicalQuery = uri.GetComponents(UriComponents.Query, UriFormat.UriEscaped),
+                      result,
+                      exact = result.Bound == literal
+                  }));
+                  if (literal == "ordinary.txt" && result.Bound != literal)
+                      throw new InvalidOperationException("Ordinary value control failed.");
+              }
+
+              await app.StopAsync();
+          }
+
+          public sealed record ProbeResult(string RawQuery, string DecodedQuery, string Bound);
+
+          [ApiController]
+          public sealed class ProbeController : ControllerBase
+          {
+              [HttpPost("/probe")]
+              public ProbeResult Post(string objectName) =>
+                  new(Request.QueryString.Value ?? "", Request.Query["objectName"].ToString(), objectName);
+          }
+          CS
+          dotnet run --project QueryWitness.csproj --configuration Release
