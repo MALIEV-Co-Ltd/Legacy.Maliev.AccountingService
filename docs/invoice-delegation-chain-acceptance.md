@@ -18,6 +18,7 @@ Source revisions inspected and clean dependency states reverified:
 | Accounting base | `0ec928ee470e29777151e8028b3f300a93f5b538` | Actual API/controller/verifier/admission store; test-only working-tree additions |
 | Accounting Defaults | `8f4f5f27b226ffe406c4c79b1903742e8c2e7dd3` | Existing unchanged CI dependency |
 | Auth | `82c8d63dd08677a7f8ccd107c05dd6c9badbfd79` | Clean pinned checkout, real API child and issuer |
+| Auth API | `db6c03d6023aca6738c90c1b6fd052304beb2859` | Original fixture with a single patched infrastructure package reference; no application code changes |
 | Auth Defaults | `d35b8507cbe6fb330779a92cba7f4680458dff24` | Exact pinned Auth runtime dependency with a one-reference cryptography backport from the original fixture |
 | CompatibilityContracts | `78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7` | Pinned dependency, no contract edits |
 | Intranet | Not executed in this slice | Compatible wire reproduced by HTTP fixture only |
