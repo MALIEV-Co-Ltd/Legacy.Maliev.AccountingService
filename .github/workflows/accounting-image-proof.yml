@@ -1,0 +1,54 @@
+name: Accounting .NET 11 no-publish image witness
+
+on:
+  push:
+    branches: [codex/no-publish-accounting-net11-20261217]
+    paths: [.github/workflows/accounting-image-proof.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout exact Accounting source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact ServiceDefaults
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+          ref: f938b4b6cb9976ea94fb190f753f77dc84948b56
+          path: .dependencies/Legacy.Maliev.ServiceDefaults
+          persist-credentials: false
+      - name: Checkout exact CompatibilityContracts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+          ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613
+          path: .dependencies/Legacy.Maliev.CompatibilityContracts
+          persist-credentials: false
+      - name: Build the checked-in image locally (no registry login or upload)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C .dependencies/Legacy.Maliev.ServiceDefaults rev-parse HEAD)" = f938b4b6cb9976ea94fb190f753f77dc84948b56
+          test "$(git -C .dependencies/Legacy.Maliev.CompatibilityContracts rev-parse HEAD)" = fe17b8cea8ace3eef5434f8b29c9038f5c975613
+          docker pull mcr.microsoft.com/dotnet/sdk:11.0
+          docker pull mcr.microsoft.com/dotnet/aspnet:11.0
+          for base in mcr.microsoft.com/dotnet/sdk:11.0 mcr.microsoft.com/dotnet/aspnet:11.0; do
+            docker image inspect --format '{{index .RepoDigests 0}}' "$base"
+          done
+          docker build --pull=false --progress=plain --tag accounting-no-publish:proof --file Legacy.Maliev.AccountingService.Api/Dockerfile .
+          image="$(docker image inspect --format '{{.Id}}' accounting-no-publish:proof)"
+          run_uid="$(docker run --rm --network none --entrypoint id "$image" -u)"
+          test "$run_uid" -gt 0
+          runtimes="$(docker run --rm --network none --entrypoint dotnet "$image" --list-runtimes)"
+          printf '%s\n' "$runtimes"
+          grep -Eq '^Microsoft.AspNetCore.App 11\.' <<< "$runtimes"
+          grep -Eq '^Microsoft.NETCore.App 11\.' <<< "$runtimes"
+          printf 'Accounting exact image %s non-root UID %s (no API startup or deployment)\n' "$image" "$run_uid"
