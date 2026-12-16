@@ -5,6 +5,8 @@ on:
     branches: [codex/no-publish-accounting-net11-20261217]
     paths:
       - .github/workflows/accounting-net11-proof.yml
+      - Legacy.Maliev.AccountingService.Tests/InvoiceReceiptFileMetadataHttpTests.cs
+      - Legacy.Maliev.AccountingService.Tests/InvoiceReceiptFileParentSourceHttpTests.cs
       - tooling/prepare-delegation-auth-proof.ps1
       - Directory.Build.props
       - Legacy.Maliev.AccountingService.Api/Legacy.Maliev.AccountingService.Api.csproj

@@ -41,7 +41,10 @@ jobs:
           </Project>
           EOF
           cat > Program.cs <<'CS'
+          using System.Net;
+          using System.Net.Sockets;
           using System.Net.Http.Json;
+          using System.Text;
           using System.Text.Json;
           using Microsoft.AspNetCore.Hosting.Server;
           using Microsoft.AspNetCore.Hosting.Server.Features;
@@ -64,7 +67,7 @@ jobs:
               };
 
               foreach (var literal in new[] { "ordinary.txt", " folder/ใบเสร็จ sample.pdf " })
-              foreach (var tail in new[] { "", "&probe=1" })
+              foreach (var tail in new[] { "", "&probe=1", "&" })
               {
                   var path = "/probe?bucket=fixture&objectName=" + Uri.EscapeDataString(literal) + tail;
                   var uri = new Uri(client.BaseAddress!, path);
@@ -78,8 +81,31 @@ jobs:
                       result,
                       exact = result.Bound == literal
                   }));
-                  if (literal == "ordinary.txt" && result.Bound != literal)
-                      throw new InvalidOperationException("Ordinary value control failed.");
+                  if ((literal == "ordinary.txt" || tail != "") && result.Bound != literal)
+                      throw new InvalidOperationException("Preserved-query control failed.");
+              }
+
+              if (!testServer)
+              {
+                  // Compare an identical request target delivered directly over local HTTP.
+                  const string literal = " folder/ใบเสร็จ sample.pdf ";
+                  var path = "/probe?bucket=fixture&objectName=" + Uri.EscapeDataString(literal);
+                  using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                  using var wire = new TcpClient();
+                  await wire.ConnectAsync(IPAddress.Loopback, client.BaseAddress!.Port, timeout.Token);
+                  using var stream = wire.GetStream();
+                  var request = Encoding.ASCII.GetBytes($"POST {path} HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
+                  await stream.WriteAsync(request, timeout.Token);
+                  using var reader = new StreamReader(stream, Encoding.UTF8);
+                  var response = await reader.ReadToEndAsync(timeout.Token);
+                  var bodyStart = response.IndexOf("\r\n\r\n", StringComparison.Ordinal);
+                  if (bodyStart < 0 || !(response.StartsWith("HTTP/1.0 200 ", StringComparison.Ordinal) ||
+                      response.StartsWith("HTTP/1.1 200 ", StringComparison.Ordinal)))
+                      throw new InvalidOperationException("Raw loopback request failed.");
+                  var result = JsonSerializer.Deserialize<ProbeResult>(response[(bodyStart + 4)..], new JsonSerializerOptions(JsonSerializerDefaults.Web));
+                  if (result?.Bound != literal || result.DecodedQuery != literal || result.RawQuery != path[6..])
+                      throw new InvalidOperationException("Server did not preserve the exact encoded terminal filename.");
+                  Console.WriteLine(JsonSerializer.Serialize(new { rawLoopback = true, exact = true }));
               }
 
               await app.StopAsync();
