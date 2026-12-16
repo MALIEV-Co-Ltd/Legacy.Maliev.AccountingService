@@ -1,0 +1,41 @@
+name: Accounting publisher context witness
+
+on:
+  push:
+    branches: [codex/no-publish-accounting-net11-20261217]
+    paths: [.github/workflows/accounting-publisher-context-proof.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  context:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - name: Verify checkout-only context cannot supply untracked project references
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          archive="$(mktemp -d)"
+          git archive HEAD | tar -x -C "$archive"
+          test ! -e "$archive/.dependencies"
+          output="$(mktemp)"
+          set +e
+          docker build --progress=plain --target build --file "$archive/Legacy.Maliev.AccountingService.Api/Dockerfile" "$archive" >"$output" 2>&1
+          result=$?
+          set -e
+          if test "$result" -eq 0; then
+            echo "Unexpected: the checkout-only context built without staged dependencies"
+            exit 1
+          fi
+          if ! grep -Eiq '\.dependencies[^[:cntrl:]]*(not found|no such file)|not found[^[:cntrl:]]*\.dependencies|no such file[^[:cntrl:]]*\.dependencies' "$output"; then
+            echo "Failure was not independently identified as missing .dependencies"
+            exit 1
+          fi
+          echo "Checked-in Dockerfile fails on the checkout-only publisher context: required .dependencies is absent."
+          echo "No registry login, publication, credential, deployment or service was used."
