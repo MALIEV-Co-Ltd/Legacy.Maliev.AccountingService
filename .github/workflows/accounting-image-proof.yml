@@ -11,7 +11,7 @@ permissions:
 jobs:
   image:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 14
     steps:
       - name: Checkout exact Accounting source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -52,3 +52,53 @@ jobs:
           grep -Eq '^Microsoft.AspNetCore.App 11\.' <<< "$runtimes"
           grep -Eq '^Microsoft.NETCore.App 11\.' <<< "$runtimes"
           printf 'Accounting exact image %s non-root UID %s (no API startup or deployment)\n' "$image" "$run_uid"
+
+      - name: Verify production-mode API liveness with isolated fixture redis
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'docker rm -f accounting-smoke accounting-smoke-redis >/dev/null 2>&1 || true; rm -rf -- "$tmp"' EXIT
+          docker pull redis:7.4-alpine
+          docker image inspect --format '{{index .RepoDigests 0}}' redis:7.4-alpine
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          printf 'requirepass %s\n' "$password" > "$tmp/redis.conf"
+          chmod 0444 "$tmp/redis.conf"
+          docker run --detach --name accounting-smoke-redis --network none \
+            --mount "type=bind,source=$tmp/redis.conf,target=/etc/ci-redis.conf,readonly" \
+            redis:7.4-alpine redis-server /etc/ci-redis.conf >/dev/null
+          for i in {1..20}; do
+            if docker exec accounting-smoke-redis redis-cli ping 2>/dev/null | grep -q 'NOAUTH'; then break; fi
+            sleep 1
+          done
+          docker exec accounting-smoke-redis redis-cli ping | grep -q 'NOAUTH'
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$tmp/fixture-rsa.pem" 2>/dev/null
+          export Jwt__PublicKey="$(openssl pkey -in "$tmp/fixture-rsa.pem" -pubout | base64 -w0)"
+          rm -- "$tmp/fixture-rsa.pem"
+          export ConnectionStrings__redis="127.0.0.1:6379,password=$password,connectTimeout=1000,syncTimeout=1000,abortConnect=true"
+          db='Host=127.0.0.1;Port=5432;Database=fixture;Username=fixture;Timeout=1;Command Timeout=1'
+          docker run --detach --name accounting-smoke --network container:accounting-smoke-redis \
+            -e Jwt__PublicKey -e Jwt__Issuer=https://accounting-ci.invalid -e Jwt__Audience=accounting-ci \
+            -e ASPNETCORE_ENVIRONMENT=Production -e DOTNET_ENVIRONMENT=Production \
+            -e Cache__RedisEnabled=true -e Cache__AllowInMemoryFallback=false -e ConnectionStrings__redis \
+            -e "ConnectionStrings__PaymentDbContext=$db" -e "ConnectionStrings__InvoiceDbContext=$db" \
+            -e "ConnectionStrings__ReceiptDbContext=$db" accounting-no-publish:proof >/dev/null
+          probe() {
+            timeout 5 docker exec accounting-smoke bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 || exit; printf "GET %s HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" "$1" >&3; IFS= read -r line <&3; printf "%s" "$line"' _ "$1" 2>/dev/null
+          }
+          ready=''
+          for i in {1..20}; do
+            ready="$(probe /accounting/liveness || true)"
+            if [[ "$ready" == "HTTP/1.1 200 "* ]]; then break; fi
+            test "$(docker inspect --format '{{.State.Running}}' accounting-smoke)" = true || break
+            sleep 1
+          done
+          if [[ "$ready" != "HTTP/1.1 200 "* ]]; then
+            docker logs accounting-smoke 2>&1 | grep -Eo 'InvalidOperationException|OptionsValidationException|CryptographicException|RedisConnectionException|FileNotFoundException' | sort -u || true
+            echo "Production-mode liveness failed in the isolated fixture."
+            exit 1
+          fi
+          test "$(docker exec accounting-smoke id -u)" -gt 0
+          echo 'Accounting Production-mode liveness 200 as non-root with required synthetic authenticated Redis.'
+          echo 'No PostgreSQL, IAM, complete readiness, registry publication or deployment is asserted.'
