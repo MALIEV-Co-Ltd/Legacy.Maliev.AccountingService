@@ -1,0 +1,67 @@
+name: Accounting ordinary artifact v7 contract successor (focused only)
+on:
+  pull_request:
+    branches: [codex/accounting-artifact-v7-compatibility-review-20261223]
+permissions:
+  contents: read
+jobs:
+  ordinary-pin-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/focused-results
+      VSTestTestCaseFilter: FullyQualifiedName~Legacy.Maliev.AccountingService.Tests.Workflows.WorkflowContractTests|FullyQualifiedName~Legacy.Maliev.AccountingService.Tests.PublishWorkflowPermissionContractTests
+    steps:
+      - name: Checkout immutable exact qualified Accounting source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+          persist-credentials: false
+      - name: Checkout isolated independent review controls
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: .pin-review
+          persist-credentials: false
+      - name: Checkout exact Legacy.Maliev.ServiceDefaults
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+          ref: f938b4b6cb9976ea94fb190f753f77dc84948b56
+          path: .dependencies/Legacy.Maliev.ServiceDefaults
+          persist-credentials: false
+      - name: Checkout exact Legacy.Maliev.CompatibilityContracts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+          ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613
+          path: .dependencies/Legacy.Maliev.CompatibilityContracts
+          persist-credentials: false
+      - name: Apply two-file reversible reviewed proposal outside actual candidate
+        run: |
+          set -euo pipefail
+          ctl=.pin-review/tools/AccountingArtifactV7Contract
+          python3 -B "$ctl/verify-focused-contract.py" prepare . "$ctl/ordinary-pin-only.patch" | tee "$RUNNER_TEMP/pin-source-proof.json"
+      - name: Execute only named workflow and publisher authority contracts
+        uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+        with:
+          solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+          dotnet-version: 11.0.100
+          use-local-maliev-dependencies: 'true'
+      - name: Verify exact focused named cases and immutable candidate identity
+        run: |
+          set -euo pipefail
+          python3 -B .pin-review/tools/AccountingArtifactV7Contract/verify-focused-contract.py verify focused-results | tee "$RUNNER_TEMP/pin-native-proof.json"
+      - name: Preserve disposable focused proof only
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-ordinary-v7-focused-contract-proof
+          path: |
+            focused-results
+            ${{ runner.temp }}/pin-source-proof.json
+            ${{ runner.temp }}/pin-native-proof.json
+          if-no-files-found: error
+          retention-days: 7
