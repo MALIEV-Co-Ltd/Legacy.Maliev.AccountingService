@@ -1,0 +1,97 @@
+{
+  "status": "PROPOSED_NOT_APPROVED",
+  "previousManifest": "tools/CommerceAtomicProtocol.Tests/public-graph.json",
+  "previousAccounting": "6c668ea8a16cbc14ba92d5a17f9fe04d85826eed",
+  "candidateReferences": {
+    "Legacy.Maliev.AuthService": "74e5c9eda8696ebe9cf5c2dcd30321148b32ff0b",
+    "Legacy.Maliev.AccountingService": "deeed3c87c28e78858e34f10384625607f3db21d",
+    "Legacy.Maliev.QuotationService": "36c4babc80b11541a7e14fe7513683afc02a887d",
+    "Legacy.Maliev.ServiceDefaults": "f938b4b6cb9976ea94fb190f753f77dc84948b56",
+    "Legacy.Maliev.CompatibilityContracts": "fe17b8cea8ace3eef5434f8b29c9038f5c975613"
+  },
+  "changedInputs": [
+    {
+      "path": "Directory.Build.props",
+      "old": "100644 blob 048a1e1ec94e4f6c9875563554eb159cc5b6ec41",
+      "candidate": "100644 blob 0b8b7674bef4dc3f394648bcebb6853eb4ab3448"
+    },
+    {
+      "path": "Legacy.Maliev.AccountingService.Api/Dockerfile",
+      "old": "100644 blob 88eed4c2ba3f676fc1b1d06e765f1d7d677c9652",
+      "candidate": "100644 blob f6076c156ded6dd35f6b6eaba5b9250ef3ad6f9f"
+    },
+    {
+      "path": "Legacy.Maliev.AccountingService.Api/Legacy.Maliev.AccountingService.Api.csproj",
+      "old": "100644 blob 67085e0933e695ddc980a009276827d5dfbe08d3",
+      "candidate": "100644 blob 0e33e439c5b1aa2b8492041f544f3f18e0fb70a7"
+    },
+    {
+      "path": "Legacy.Maliev.AccountingService.Api/Program.cs",
+      "old": "100644 blob 53ea629fada39fe0877a25cf78f56f38a1a86d35",
+      "candidate": "100644 blob fc4268ba7b3d71ffc8d2d666d58c289de3f4b5a6"
+    },
+    {
+      "path": "Legacy.Maliev.AccountingService.Application/Legacy.Maliev.AccountingService.Application.csproj",
+      "old": "100644 blob 4baad241e1aea3bf003c241dfc90c3b5c95f242e",
+      "candidate": "100644 blob 6b37ae253da1c91429c1bc561484000f094e3ffd"
+    },
+    {
+      "path": "Legacy.Maliev.AccountingService.Data/Legacy.Maliev.AccountingService.Data.csproj",
+      "old": "100644 blob 7434ce2db9ecd174d55e8ec50d097a5293c46c83",
+      "candidate": "100644 blob 61a05fb72505817bf0c1be47a1791c40d15e3154"
+    },
+    {
+      "path": "Legacy.Maliev.AccountingService.Domain/Legacy.Maliev.AccountingService.Domain.csproj",
+      "old": "100644 blob 3126966b9fd5142a991d9a53e33bf6c9de8047c1",
+      "candidate": "100644 blob eaf4ecf39a9ce295e3524b79afaddbadae260724"
+    }
+  ],
+  "unchangedInputCount": 115,
+  "unchangedInputsSha256": "ca834fae62c4385cff03eb9a7dba1dd339b3aeb2920390d91f4f26260386037b",
+  "immutableFiles": {
+    ".github/workflows/atomic-protocol-validation.yml": "1d7b77adc5d44e8ff5dec1509a90330a34066b405ab9d56069a99b67ae92b7d0",
+    "scripts/test_atomic_producer_inputs.py": "972e2ad0b0ac04031034adc90ad4cbd722f549545586051a7448016e14841c8d",
+    "scripts/verify-atomic-protocol-results.py": "828e77b7198cf3b397f120131f26e18a24d908426f51108584c4031ac85e0f3b",
+    "scripts/verify-defaults-cache-compat-results.py": "643da0db0e9cefede0ceb684a94056a7c091b285164242e0dffe1053a520a103",
+    "scripts/verify_atomic_producer_inputs.py": "975e54b2d6e538733ee839bba08abb7640ba052ec9ab3ca11889859eed7c28b4",
+    "tools/CommerceAtomicProtocol.Tests/AtomicProtocolHttpTests.cs": "56d16c1f6d6b76c0faa083f5862c139259e76b29a82efcf899c5886c1db957a2",
+    "tools/CommerceAtomicProtocol.Tests/AtomicProtocolScenario.cs": "37be1be6bfccd4ba5bc8a22601b4c806fa815e287d6d8407bbf84a04d8203478",
+    "tools/CommerceAtomicProtocol.Tests/Commerce.AtomicProtocol.Tests.csproj": "7b66ae7fb1c15d7a2226ccbb2b328e498b22f7e4d26fb0107c46d3b13ddf9f4f",
+    "tools/CommerceAtomicProtocol.Tests/README.md": "cf1502ee529429d99a12f2d9150287c3342ff127b69a7ba0406220f0981fc4cc",
+    "tools/CommerceAtomicProtocol.Tests/public-graph.json": "848ad5cedbbe8d9a323b9bbbf5f98d5d25c1591b846707bd9715478f56668c3f",
+    "tools/CommerceJoinedAuth.Tests/AccountingQuotationBaselineHttpTests.cs": "bce9459edb535c1dbb2c1df528a0208760f97f58f8eb501099340ec654d0a03c",
+    "tools/CommerceJoinedAuth.Tests/Commerce.JoinedAuth.Tests.csproj": "d7a1e9d1d4b291c10c15be8e452749a418c66632b1b481b47116b89f17d294a2",
+    "tools/CommerceJoinedAuth.Tests/FrozenAuthHost.cs": "2d1f025965171cf92b9a68c4897c0734e7fdb5ba5ced8385e829912c08d6f539",
+    "tools/CommerceJoinedAuth.Tests/FrozenQuotationHostFixture.cs": "ec71b8b18f72d40f17a4641a50dade39345aaac13e18f89551165494bf1a4235",
+    "tools/CommerceJoinedAuth.Tests/JoinedAuthFinancialBoundaryTests.cs": "f563e39dee37bcd654093772fcdc3583058b30c868b2ed21c7bd86b1df407bc0"
+  },
+  "testProjectOverlay": {
+    "tools/CommerceAtomicProtocol.Tests/Commerce.AtomicProtocol.Tests.csproj": {
+      "beforeSha256": "7b66ae7fb1c15d7a2226ccbb2b328e498b22f7e4d26fb0107c46d3b13ddf9f4f",
+      "afterSha256": "1e511b8c3299b66fddbafffc75ca209dfceec7d1331b054a1546697c5b10868e",
+      "replacements": [
+        [
+          "<TargetFramework>net10.0</TargetFramework>",
+          "<TargetFramework>net11.0</TargetFramework>"
+        ]
+      ]
+    },
+    "tools/CommerceJoinedAuth.Tests/Commerce.JoinedAuth.Tests.csproj": {
+      "beforeSha256": "d7a1e9d1d4b291c10c15be8e452749a418c66632b1b481b47116b89f17d294a2",
+      "afterSha256": "bd9291ac19f2f5d9fbb244dcdd0625f7e1ffe2e1def41e9ebcd0f5e10143fc56",
+      "replacements": [
+        [
+          "<TargetFramework>net10.0</TargetFramework>",
+          "<TargetFramework>net11.0</TargetFramework>"
+        ],
+        [
+          "Include=\"Microsoft.AspNetCore.Mvc.Testing\" Version=\"10.0.12\"",
+          "Include=\"Microsoft.AspNetCore.Mvc.Testing\" Version=\"11.0.0\""
+        ]
+      ]
+    }
+  },
+  "expectedCases": 17,
+  "expectedCacheCases": 9,
+  "review": "Pending independent source and financial review. Native execution is qualification evidence only and does not admit the successor or change historical assertions. Auth and Quotation peer pins remain unchanged."
+}
