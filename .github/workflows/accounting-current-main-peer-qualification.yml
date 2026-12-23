@@ -1,0 +1,93 @@
+name: Accounting current actual-main peer qualification
+on:
+  pull_request:
+    branches: [codex/accounting-current-normal-program-20261223]
+permissions:
+  contents: read
+jobs:
+  current-main:
+    strategy:
+      fail-fast: false
+      matrix:
+        lane:
+          - name: dispatch
+            filter: FullyQualifiedName~CurrentPeerBindingTests
+            verifier: verify-current-peer-results.py
+          - name: normal-program
+            filter: FullyQualifiedName~CurrentPeerNormalProgramTests
+            verifier: verify-normal-program-results.py
+    name: ${{ matrix.lane.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TreatWarningsAsErrors: 'true'
+      BuildInParallel: 'false'
+      DOTNET_PROCESSOR_COUNT: '1'
+      DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER: '1'
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      MalievWorkspaceRoot: ${{ github.workspace }}/.joined-current
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestTestCaseFilter: ${{ matrix.lane.filter }}
+      VSTestResultsDirectory: ${{ github.workspace }}/current-main-results
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AccountingService
+          ref: deeed3c87c28e78858e34f10384625607f3db21d
+          path: .joined-current/Legacy.Maliev.AccountingService
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AuthService
+          ref: 78788777046d6ce1d19672e2522578b5fc04b8bd
+          path: .joined-current/Legacy.Maliev.AuthService
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.QuotationService
+          ref: fb1f8d76e9fb52c823b3900fcf5b0e52ab23b3aa
+          path: .joined-current/Legacy.Maliev.QuotationService
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+          ref: f938b4b6cb9976ea94fb190f753f77dc84948b56
+          path: .joined-current/Legacy.Maliev.ServiceDefaults
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+          ref: 800bfdaf131981798ec3c4405423470ed5890458
+          path: .joined-current/Legacy.Maliev.CompatibilityContracts
+          persist-credentials: false
+      - name: Check exact actual-main peer identities and bounded disposable package floors
+        run: python3 -B tools/CommerceCurrentPeer.Tests/verify-and-align-current-main-peers.py
+      - name: Require hosted isolated local Docker
+        run: |
+          set -euo pipefail
+          test "${RUNNER_ENVIRONMENT:-}" = "github-hosted"
+          test -z "${DOCKER_HOST:-}" && test -z "${DOCKER_CONTEXT:-}"
+          test "$(docker context inspect "$(docker context show)" --format '{{.Endpoints.docker.Host}}')" = "unix:///var/run/docker.sock"
+      - name: Run original named dispatch or normal Program cases
+        uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+        with:
+          solution: tools/CommerceCurrentPeer.Tests/Commerce.CurrentPeer.Tests.csproj
+          dotnet-version: 11.0.100
+          use-local-maliev-dependencies: 'true'
+      - name: Require exact named native cases and raw artifact
+        if: always()
+        run: python3 -B tools/CommerceCurrentPeer.Tests/${{ matrix.lane.verifier }} current-main-results
+      - name: Preserve native evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-current-main-${{ matrix.lane.name }}-${{ github.event.pull_request.head.sha }}
+          path: current-main-results
+          if-no-files-found: warn
+          retention-days: 7
