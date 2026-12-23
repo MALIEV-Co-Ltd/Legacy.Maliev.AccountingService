@@ -172,5 +172,6 @@ public sealed class InvoiceReceiptFileMetadataHttpTests(AccountingBoundaryHttpFi
     };
     private static string Route(bool invoice) => invoice ? "/invoices" : "/receipts";
     private static string FilePath(bool invoice, int id) => $"{Route(invoice)}/files/{id}";
-    private static string CreatePath(bool invoice, string bucket) => $"{Route(invoice)}/{ParentId}/files?bucket={Uri.EscapeDataString(bucket)}&objectName={Uri.EscapeDataString(ObjectName)}";
+    // Keep encoded trailing spaces while leaving the same two query parameters for the API.
+    private static string CreatePath(bool invoice, string bucket) => $"{Route(invoice)}/{ParentId}/files?bucket={Uri.EscapeDataString(bucket)}&objectName={Uri.EscapeDataString(ObjectName)}&";
 }
