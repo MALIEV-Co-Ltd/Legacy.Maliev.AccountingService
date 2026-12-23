@@ -1,0 +1,118 @@
+{
+  "schema": 5,
+  "status": "QUALIFICATION_LANE_REVIEW_ONLY",
+  "repository": "MALIEV-Co-Ltd/Legacy.Maliev.AccountingService",
+  "pr": 114,
+  "base": "04780ec77eb451a1fa103dc7488d1cdc1435c51d",
+  "sourceCandidate": "2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+  "sourceTree": "b81253cfa7e3f1d6ea9ce21da48e6790c15eb1ea",
+  "head": "6d4dfdc54d65dbd840c7a81ee9ab33b3d7d56ed1",
+  "tree": "7306e8c8251c4fb0f0051eb3751c1956e4e78cdd",
+  "policyVersion": "accounting-migration-sole-owner-manual-v4",
+  "controlBlobs": [
+    {
+      "path": ".github/workflows/atomic-protocol-validation.yml",
+      "blob": "ce61e49fc62ced40cf59e208c5a7c6f48ddcb1e1"
+    },
+    {
+      "path": "tools/AccountingSuccessorGraph/INTEGRATION-REVIEW.md",
+      "blob": "801bc5d60c7a305bbf8a74730a2c3e08a1fedd9b"
+    },
+    {
+      "path": "tools/AccountingSuccessorGraph/graph-envelope.json",
+      "blob": "d5334bccf03d2d65d5a426760d858587223a37ba"
+    },
+    {
+      "path": "tools/AccountingSuccessorGraph/historical-atomic-protocol-validation.yml",
+      "blob": "50f2effe3577610d45f3b38e20034051bd5379fa"
+    },
+    {
+      "path": "tools/AccountingSuccessorGraph/select-atomic-graph.py",
+      "blob": "6af34dcac7bfc0038fa25cba239aec10769305a8"
+    },
+    {
+      "path": "tools/AccountingSuccessorGraph/sole-owner-policy.json",
+      "blob": "77fe841cc1e78ca87b268b46f8d7a9a80e3f1e38"
+    },
+    {
+      "path": "tools/AccountingSuccessorGraph/sole-owner-policy.py",
+      "blob": "dcf6a5730543dd081a5b05a695616f6cd5087c85"
+    },
+    {
+      "path": "tools/AccountingSuccessorGraph/test-select-atomic-graph.py",
+      "blob": "cd8e02916881595a8ad2fb6f1f6ebfccd419a72b"
+    },
+    {
+      "path": "tools/AccountingSuccessorGraph/test-sole-owner-policy.py",
+      "blob": "4c1c207879d94b72c00755a3d184a40c6b477649"
+    }
+  ],
+  "historicalGuardSha256": "975e54b2d6e538733ee839bba08abb7640ba052ec9ab3ca11889859eed7c28b4",
+  "historicalManifestSha256": "848ad5cedbbe8d9a323b9bbbf5f98d5d25c1591b846707bd9715478f56668c3f",
+  "historicalWorkflowSha256": "1d7b77adc5d44e8ff5dec1509a90330a34066b405ab9d56069a99b67ae92b7d0",
+  "nativeRawReceiptManifestSha256": "10b92f0ded39c2165d62456741345da9aa7250288484c785452086d958f768c4",
+  "historicalIncident": 43959665,
+  "ruleId": 80256091,
+  "graphRun": 51269409712,
+  "graphConclusion": "failure",
+  "ordinaryRun": 51269409409,
+  "admissionGranted": false,
+  "deploymentAuthorized": false,
+  "actualOwnerObserved": {
+    "login": "natthapolvanasrivilai",
+    "id": 18647332
+  },
+  "headBranch": "codex/accounting-owner-policy-integration-20261223",
+  "workflowPins": {
+    "ordinary": {
+      "id": 313492632,
+      "path": ".github/workflows/pr-validation.yml",
+      "job": "validate / validate",
+      "attempt": 1
+    },
+    "atomic": {
+      "id": 375194852,
+      "path": ".github/workflows/atomic-protocol-validation.yml",
+      "job": "atomic-protocol",
+      "attempt": 1
+    }
+  },
+  "validationOwnerAuthorization": null,
+  "finalOwnerAuthorization": null,
+  "rootReviewEvidence": null,
+  "ownerChatConfirmation": null,
+  "scannerDisposition": null,
+  "qualificationActivation": null,
+  "ownerStageA": null,
+  "rootManualEvidence": null,
+  "scannerIncidentResolution": null,
+  "executionAuthorized": false,
+  "peerMainPins": [
+    {
+      "repository": "MALIEV-Co-Ltd/Legacy.Maliev.AuthService",
+      "commit": "78788777046d6ce1d19672e2522578b5fc04b8bd"
+    },
+    {
+      "repository": "MALIEV-Co-Ltd/Legacy.Maliev.QuotationService",
+      "commit": "337a13ef1c991380ca558594e61332ae0f8598a4"
+    },
+    {
+      "repository": "MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults",
+      "commit": "f938b4b6cb9976ea94fb190f753f77dc84948b56"
+    },
+    {
+      "repository": "MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts",
+      "commit": "800bfdaf131981798ec3c4405423470ed5890458"
+    }
+  ],
+  "nativeControlPins": {
+    "historical": "56b496148c651727384a08bc554c7fb0cdc28f5f",
+    "current": "fe60ec4a36f8a51c2ce87631d2a75b95b11f923b",
+    "receipt": "3318f26c661933f16be9da7b6d552077b343ba9b"
+  },
+  "originalWorkflowSha256": {
+    "stage-one-original.yml": "42d4b42aab147da2b742150b19a7262ebd64ea1d0425d939bff9e06ec6d4667e",
+    "current-peer-original.yml": "53eb4002ed7b3c6a0611e5411fc43fcaccd2e45b234c16ba97c0a8d4ff473eae",
+    "graph-original.yml": "ce91068c59abbd2b273d78eed5821c440fbf23b2737d26a7aeeb71ce0d24f4d4"
+  }
+}

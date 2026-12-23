@@ -1,0 +1,595 @@
+name: Accounting original financial no-publish qualification lane v5 (not admission)
+on:
+  pull_request:
+    branches: [codex/accounting-manual-admission-v4-review-20261223]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  pull-requests: read
+jobs:
+  dry-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Check exact original lane bodies and draft denial
+        run: |
+          set -euo pipefail
+          ctl=tools/AccountingQualificationOnlyV5
+          python3 -B "$ctl/test-qualification-only.py"
+          python3 -OB "$ctl/test-qualification-only.py"
+          set +e
+          python3 -B "$ctl/qualification-gate.py" > "$RUNNER_TEMP/qualification-denial.log" 2>&1
+          result=$?
+          set -e
+          test "$result" -ne 0
+          grep -Fq 'QUALIFICATION_ONLY_NOT_AUTHORIZED' "$RUNNER_TEMP/qualification-denial.log"
+          echo 'Actual isolated review, all native execution lanes denied/skipped; no owner consent or admission.' | tee "$RUNNER_TEMP/qualification-proof.txt"
+      - name: Preserve review proof
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-qualification-only-v5-review
+          path: ${{ runner.temp }}/qualification-proof.txt
+          if-no-files-found: error
+          retention-days: 7
+  manual-qualification-gate:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Require independently reviewed immutable Stage A control
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B tools/AccountingQualificationOnlyV5/qualification-gate.py
+  source-gate:
+    needs: manual-qualification-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout immutable clean candidate source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+          persist-credentials: false
+      - name: Checkout exact qualification controls
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 56b496148c651727384a08bc554c7fb0cdc28f5f
+          path: .successor-control
+          persist-credentials: false
+      - name: Checkout original main accepted producer root
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 04780ec77eb451a1fa103dc7488d1cdc1435c51d
+          path: .historical-guard-root
+          persist-credentials: false
+      - name: Checkout immutable historical financial producer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6c668ea8a16cbc14ba92d5a17f9fe04d85826eed
+          path: .reviewed-atomic-producer
+          persist-credentials: false
+      - name: Exact source and original historical guard, plus mutation controls
+        run: |
+          set -euo pipefail
+          ctl=.successor-control/tools/AccountingSuccessorAdmission
+          python3 -B -m unittest discover -s scripts -p test_atomic_producer_inputs.py
+          python3 -B "$ctl/test-successor-admission.py"
+          python3 -B "$ctl/verify-successor-source.py" . .historical-guard-root .reviewed-atomic-producer "$ctl/source-admission.json" source-proof.json
+      - name: Preserve source proof, not admission
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-final-source-proof
+          path: source-proof.json
+          if-no-files-found: error
+          retention-days: 7
+  ordinary:
+    needs: source-gate
+    name: ordinary
+    runs-on: ubuntu-latest
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/runner-results
+      PAID_INVOICE_WIRE_OUTPUT_DIRECTORY: ${{ github.workspace }}/runner-results/paid-invoice-wire
+    steps:
+      - name: Check out AccountingService
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+          persist-credentials: false
+      - name: Check out Legacy.Maliev.ServiceDefaults
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+          ref: f938b4b6cb9976ea94fb190f753f77dc84948b56
+          path: .dependencies/Legacy.Maliev.ServiceDefaults
+          persist-credentials: false
+      - name: Check out Legacy.Maliev.CompatibilityContracts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+          ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613
+          path: .dependencies/Legacy.Maliev.CompatibilityContracts
+          persist-credentials: false
+      - name: Validate .NET solution
+        uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+        with:
+          solution: Legacy.Maliev.AccountingService.slnx
+          dotnet-version: 11.0.100
+          use-local-maliev-dependencies: 'true'
+      - name: Gate owned production coverage
+        run: python3 scripts/verify-runner-coverage.py runner-results
+      - name: Verify full 1661 executions and employee inventory
+        run: python3 -B scripts/verify-employee-completion.py runner-results --full
+      - name: Verify full 1661 executions and file metadata inventory
+        run: python3 -B scripts/verify-file-metadata.py runner-results --full
+      - name: Verify full 1661 executions and Payment file metadata inventory
+        run: python3 -B scripts/verify-payment-file-metadata.py runner-results --full
+      - name: Verify full 1661 executions and actual PaidInvoice wire provenance
+        run: python3 -B scripts/verify-paid-invoice-wire.py runner-results --full --wire
+      - name: Preserve validation evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-final-ordinary
+          path: runner-results
+          if-no-files-found: warn
+          retention-days: 7
+  historical-financial:
+    needs: source-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      TreatWarningsAsErrors: 'true'
+      BuildInParallel: 'false'
+      DOTNET_PROCESSOR_COUNT: '1'
+      DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER: '1'
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      MalievWorkspaceRoot: ${{ github.workspace }}/.joined-public
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/atomic-successor-results
+    steps:
+      - name: Checkout proposed review-only harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+          persist-credentials: false
+      - name: Checkout exact qualification controls
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 56b496148c651727384a08bc554c7fb0cdc28f5f
+          path: .successor-control
+          persist-credentials: false
+      - name: Checkout immutable reviewed Accounting producer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AccountingService
+          ref: 6c668ea8a16cbc14ba92d5a17f9fe04d85826eed
+          path: .reviewed-atomic-producer
+          persist-credentials: false
+      - name: Checkout exact candidate Accounting producer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AccountingService
+          ref: 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+          path: .joined-public/Legacy.Maliev.AccountingService
+          persist-credentials: false
+      - name: Checkout unchanged Auth peer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AuthService
+          ref: 74e5c9eda8696ebe9cf5c2dcd30321148b32ff0b
+          path: .joined-public/Legacy.Maliev.AuthService
+          persist-credentials: false
+      - name: Checkout unchanged Quotation peer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.QuotationService
+          ref: 36c4babc80b11541a7e14fe7513683afc02a887d
+          path: .joined-public/Legacy.Maliev.QuotationService
+          persist-credentials: false
+      - name: Checkout candidate ServiceDefaults
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+          ref: f938b4b6cb9976ea94fb190f753f77dc84948b56
+          path: .joined-public/Legacy.Maliev.ServiceDefaults
+          persist-credentials: false
+      - name: Checkout candidate CompatibilityContracts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+          ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613
+          path: .joined-public/Legacy.Maliev.CompatibilityContracts
+          persist-credentials: false
+      - name: Run unchanged producer guard mutations
+        run: python3 -B -m unittest discover -s scripts -p test_atomic_producer_inputs.py
+      - name: Check successor inventory and prepare disposable test project overlay
+        run: python3 -B .successor-control/tools/AccountingSuccessorAdmission/prepare-exact-historical-successor.py
+      - name: Execute unchanged 17 exact prospective financial assertions
+        uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+        with:
+          solution: tools/CommerceAtomicProtocol.Tests/Commerce.AtomicProtocol.Tests.csproj
+          dotnet-version: 11.0.100
+          use-local-maliev-dependencies: 'true'
+      - name: Verify original exact 17 cases and native raw results
+        if: always()
+        run: python3 -B scripts/verify-atomic-protocol-results.py atomic-successor-results
+      - name: Compile candidate Defaults cache fixture in .NET 11
+        working-directory: .joined-public/Legacy.Maliev.ServiceDefaults
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/defaults-cache-successor-results"
+          dotnet build tests/Legacy.Maliev.ServiceDefaults.Tests/Legacy.Maliev.ServiceDefaults.Tests.csproj \
+            --framework net11.0 --configuration Release --nologo --disable-build-servers -warnaserror \
+            -p:TreatWarningsAsErrors=true -p:UseLocalMalievDependencies=true -p:GITHUB_ACTIONS=false \
+            | tee "$GITHUB_WORKSPACE/defaults-cache-successor-results/build.log"
+      - name: Execute exact nine IAM cache tests on .NET 11
+        working-directory: .joined-public/Legacy.Maliev.ServiceDefaults
+        env:
+          VSTestResultsDirectory: ${{ github.workspace }}/defaults-cache-successor-results
+        run: |
+          dotnet test tests/Legacy.Maliev.ServiceDefaults.Tests/Legacy.Maliev.ServiceDefaults.Tests.csproj \
+            --framework net11.0 --configuration Release --no-build --no-restore \
+            -p:UseLocalMalievDependencies=true -p:GITHUB_ACTIONS=false \
+            --filter "FullyQualifiedName~IamPermissionCacheIsolationTests" \
+            --logger "trx;LogFileName=defaults-cache.trx" \
+            --results-directory "$GITHUB_WORKSPACE/defaults-cache-successor-results"
+      - name: Verify original nine exact cases and observed candidate identity
+        if: always()
+        run: python3 -B .successor-control/tools/AccountingSuccessorAdmission/verify-accounting-net11-cache-successor.py defaults-cache-successor-results
+      - name: Preserve actual qualification evidence (not admission)
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-final-historical-financial
+          path: |
+            atomic-successor-results
+            defaults-cache-successor-results
+            .successor-control/tools/AccountingSuccessorAdmission/exact-historical-successor-proposal.json
+          if-no-files-found: warn
+          retention-days: 7
+  publisher:
+    needs: source-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SOURCE_HEAD: 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestTestCaseFilter: FullyQualifiedName~PublishWorkflowPermissionContractTests
+      VSTestLogger: trx
+    steps:
+      - name: Initialize isolated evidence directory outside Docker build context
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'EVIDENCE=%s\nVSTestResultsDirectory=%s/tests\n' "$RUNNER_TEMP/accounting-publisher-evidence" "$RUNNER_TEMP/accounting-publisher-evidence" >> "$GITHUB_ENV"
+      - name: Checkout exact Accounting source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+          persist-credentials: false
+      - name: Checkout exact ServiceDefaults
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+          ref: f938b4b6cb9976ea94fb190f753f77dc84948b56
+          path: .dependencies/Legacy.Maliev.ServiceDefaults
+          persist-credentials: false
+      - name: Checkout exact CompatibilityContracts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+          ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613
+          path: .dependencies/Legacy.Maliev.CompatibilityContracts
+          persist-credentials: false
+      - name: Build the checked-in image locally (no registry login or upload)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_HEAD"
+          test "$(git -C .dependencies/Legacy.Maliev.ServiceDefaults rev-parse HEAD)" = f938b4b6cb9976ea94fb190f753f77dc84948b56
+          test "$(git -C .dependencies/Legacy.Maliev.CompatibilityContracts rev-parse HEAD)" = fe17b8cea8ace3eef5434f8b29c9038f5c975613
+          grep -Fqx "    if: vars.LEGACY_DEPLOY_ENABLED == 'true'" .github/workflows/publish-image.yml
+          grep -Fqx "    if: vars.LEGACY_DEPLOY_ENABLED != 'true'" .github/workflows/publish-image.yml
+          grep -Fqx "      legacy-service-defaults-ref: f938b4b6cb9976ea94fb190f753f77dc84948b56" .github/workflows/publish-image.yml
+          grep -Fqx "      compatibility-contracts-ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613" .github/workflows/publish-image.yml
+          grep -Fqx "          ref: f938b4b6cb9976ea94fb190f753f77dc84948b56" .github/workflows/_build-and-test.yml
+          grep -Fqx "          ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613" .github/workflows/_build-and-test.yml
+          mkdir -p "$EVIDENCE"
+          docker pull mcr.microsoft.com/dotnet/sdk:11.0
+          docker pull mcr.microsoft.com/dotnet/aspnet:11.0
+          for base in mcr.microsoft.com/dotnet/sdk:11.0 mcr.microsoft.com/dotnet/aspnet:11.0; do
+            docker image inspect --format '{{index .RepoDigests 0}}' "$base" | tee -a "$EVIDENCE/base-digests.txt"
+          done
+          docker build --pull=false --progress=plain --tag accounting-no-publish:proof --file Legacy.Maliev.AccountingService.Api/Dockerfile .
+          image="$(docker image inspect --format '{{.Id}}' accounting-no-publish:proof)"
+          run_uid="$(docker run --rm --network none --entrypoint id "$image" -u)"
+          test "$run_uid" -gt 0
+          runtimes="$(docker run --rm --network none --entrypoint dotnet "$image" --list-runtimes)"
+          printf '%s\n' "$runtimes"
+          grep -Eq '^Microsoft.AspNetCore.App 11\.' <<< "$runtimes"
+          grep -Eq '^Microsoft.NETCore.App 11\.' <<< "$runtimes"
+          printf 'Accounting exact image %s non-root UID %s (no API startup or deployment)\n' "$image" "$run_uid" | tee "$EVIDENCE/image.txt"
+          printf '%s\n' "$runtimes" > "$EVIDENCE/runtimes.txt"
+          printf 'source=%s\ndefaults=f938b4b6cb9976ea94fb190f753f77dc84948b56\ncontracts=fe17b8cea8ace3eef5434f8b29c9038f5c975613\n' "$SOURCE_HEAD" > "$EVIDENCE/source.txt"
+
+          docker build --pull=false --file Legacy.Maliev.AccountingService.Api/Dockerfile --target build --tag accounting-no-publish-sdk:proof .
+
+      - name: Verify production-mode API liveness with isolated fixture redis
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'docker rm -f accounting-smoke accounting-smoke-redis >/dev/null 2>&1 || true; rm -rf -- "$tmp"' EXIT
+          docker pull redis:7.4-alpine
+          docker image inspect --format '{{index .RepoDigests 0}}' redis:7.4-alpine
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          printf 'requirepass %s\n' "$password" > "$tmp/redis.conf"
+          chmod 0444 "$tmp/redis.conf"
+          docker run --detach --name accounting-smoke-redis --network none \
+            --mount "type=bind,source=$tmp/redis.conf,target=/etc/ci-redis.conf,readonly" \
+            redis:7.4-alpine redis-server /etc/ci-redis.conf >/dev/null
+          for i in {1..20}; do
+            if docker exec accounting-smoke-redis redis-cli ping 2>/dev/null | grep -q 'NOAUTH'; then break; fi
+            sleep 1
+          done
+          docker exec accounting-smoke-redis redis-cli ping | grep -q 'NOAUTH'
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$tmp/fixture-rsa.pem" 2>/dev/null
+          export Jwt__PublicKey="$(openssl pkey -in "$tmp/fixture-rsa.pem" -pubout | base64 -w0)"
+          rm -- "$tmp/fixture-rsa.pem"
+          export ConnectionStrings__redis="127.0.0.1:6379,password=$password,connectTimeout=1000,syncTimeout=1000,abortConnect=true"
+          db='Host=127.0.0.1;Port=5432;Database=fixture;Username=fixture;Timeout=1;Command Timeout=1'
+          docker run --detach --name accounting-smoke --network container:accounting-smoke-redis \
+            -e Jwt__PublicKey -e Jwt__Issuer=https://accounting-ci.invalid -e Jwt__Audience=accounting-ci \
+            -e ASPNETCORE_ENVIRONMENT=Production -e DOTNET_ENVIRONMENT=Production \
+            -e Cache__RedisEnabled=true -e Cache__AllowInMemoryFallback=false -e ConnectionStrings__redis \
+            -e "ConnectionStrings__PaymentDbContext=$db" -e "ConnectionStrings__InvoiceDbContext=$db" \
+            -e "ConnectionStrings__ReceiptDbContext=$db" accounting-no-publish:proof >/dev/null
+          probe() {
+            timeout 5 docker exec accounting-smoke bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 || exit; printf "GET %s HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" "$1" >&3; IFS= read -r line <&3; printf "%s" "$line"' _ "$1" 2>/dev/null
+          }
+          ready=''
+          for i in {1..20}; do
+            ready="$(probe /accounting/liveness || true)"
+            if [[ "$ready" == "HTTP/1.1 200 "* ]]; then break; fi
+            test "$(docker inspect --format '{{.State.Running}}' accounting-smoke)" = true || break
+            sleep 1
+          done
+          if [[ "$ready" != "HTTP/1.1 200 "* ]]; then
+            docker logs accounting-smoke 2>&1 | grep -Eo 'InvalidOperationException|OptionsValidationException|CryptographicException|RedisConnectionException|FileNotFoundException' | sort -u || true
+            echo "Production-mode liveness failed in the isolated fixture."
+            exit 1
+          fi
+          test "$(docker exec accounting-smoke id -u)" -gt 0
+          echo 'Accounting Production-mode liveness 200 as non-root with required synthetic authenticated Redis.' | tee "$EVIDENCE/liveness.txt"
+          echo 'No PostgreSQL, IAM, complete readiness, registry publication or deployment is asserted.'
+
+      - name: Checkout exact qualification controls
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 56b496148c651727384a08bc554c7fb0cdc28f5f
+          path: .successor-control
+          persist-credentials: false
+      - name: Audit actual build-stage restore and runtime package identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --entrypoint cat accounting-no-publish-sdk:proof /src/Legacy.Maliev.AccountingService.Api/obj/project.assets.json > "$EVIDENCE/assets.json"
+          docker run --rm --network none --entrypoint cat accounting-no-publish:proof /app/Legacy.Maliev.AccountingService.Api.deps.json > "$EVIDENCE/runtime.deps.json"
+          docker run --rm --mount "type=bind,source=$EVIDENCE,target=/evidence" --entrypoint bash accounting-no-publish-sdk:proof -c '
+            set -euo pipefail
+            api=Legacy.Maliev.AccountingService.Api/Legacy.Maliev.AccountingService.Api.csproj
+            dotnet restore "$api" --force-evaluate -p:MalievWorkspaceRoot=/src/.dependencies -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror
+            cp /src/Legacy.Maliev.AccountingService.Api/obj/project.assets.json /evidence/audited-assets.json
+            dotnet package list --project "$api" --include-transitive --format json --no-restore > /evidence/inventory.json
+            dotnet package list --project "$api" --vulnerable --include-transitive --format json --no-restore > /evidence/vulnerabilities.json
+          '
+          python3 -B .successor-control/tools/AccountingSuccessorAdmission/test-verify-accounting-container-security.py
+          python3 -B .successor-control/tools/AccountingSuccessorAdmission/verify-accounting-container-security.py "$EVIDENCE/assets.json" "$EVIDENCE/audited-assets.json" "$EVIDENCE/inventory.json" "$EVIDENCE/vulnerabilities.json" "$EVIDENCE/runtime.deps.json" "$EVIDENCE/package-proof.json"
+      - name: Validate existing publisher permission contract with added pin assertions
+        uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+        with:
+          solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+          dotnet-version: 11.0.100
+          use-local-maliev-dependencies: 'true'
+      - name: Require native named publisher test not skipped
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$EVIDENCE/tests" <<'PYTEST'
+          import pathlib, sys, xml.etree.ElementTree as E
+          files=list(pathlib.Path(sys.argv[1]).rglob("*.trx"))
+          assert len(files)==1,files
+          root=E.parse(files[0]).getroot()
+          results=[r for r in root.iter() if r.tag.endswith("UnitTestResult")]
+          assert len(results)==1 and results[0].attrib["outcome"]=="Passed",results
+          assert results[0].attrib["testName"].endswith("PublishWorkflow_ScopesOidcToPublishJobs")
+          print("Exact publisher permission and pin contract: 1 native pass; no skipped case.")
+          PYTEST
+      - name: Preserve auditable no-publish evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-final-publisher-parity
+          path: ${{ runner.temp }}/accounting-publisher-evidence
+          if-no-files-found: error
+          retention-days: 7
+  current-main:
+    needs: source-gate
+    strategy:
+      fail-fast: false
+      matrix:
+        lane:
+          - name: dispatch
+            filter: FullyQualifiedName~CurrentPeerBindingTests
+            verifier: verify-current-peer-results.py
+          - name: normal-program
+            filter: FullyQualifiedName~CurrentPeerNormalProgramTests
+            verifier: verify-normal-program-results.py
+    name: ${{ matrix.lane.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TreatWarningsAsErrors: 'true'
+      BuildInParallel: 'false'
+      DOTNET_PROCESSOR_COUNT: '1'
+      DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER: '1'
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      MalievWorkspaceRoot: ${{ github.workspace }}/.joined-current
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestTestCaseFilter: ${{ matrix.lane.filter }}
+      VSTestResultsDirectory: ${{ github.workspace }}/current-main-results
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 50e963d278a46d603fb84664e89ababaa1884f1f
+          persist-credentials: false
+      - name: Checkout exact qualification controls
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fe60ec4a36f8a51c2ce87631d2a75b95b11f923b
+          path: .successor-control
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AccountingService
+          ref: 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+          path: .joined-current/Legacy.Maliev.AccountingService
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AuthService
+          ref: 78788777046d6ce1d19672e2522578b5fc04b8bd
+          path: .joined-current/Legacy.Maliev.AuthService
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.QuotationService
+          ref: 337a13ef1c991380ca558594e61332ae0f8598a4
+          path: .joined-current/Legacy.Maliev.QuotationService
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+          ref: f938b4b6cb9976ea94fb190f753f77dc84948b56
+          path: .joined-current/Legacy.Maliev.ServiceDefaults
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+          ref: 800bfdaf131981798ec3c4405423470ed5890458
+          path: .joined-current/Legacy.Maliev.CompatibilityContracts
+          persist-credentials: false
+      - name: Check exact actual-main peer identities and bounded disposable package floors
+        run: python3 -B .successor-control/tools/AccountingSuccessorAdmission/prepare-exact-latest-main-peers.py
+      - name: Require hosted isolated local Docker
+        run: |
+          set -euo pipefail
+          test "${RUNNER_ENVIRONMENT:-}" = "github-hosted"
+          test -z "${DOCKER_HOST:-}" && test -z "${DOCKER_CONTEXT:-}"
+          test "$(docker context inspect "$(docker context show)" --format '{{.Endpoints.docker.Host}}')" = "unix:///var/run/docker.sock"
+      - name: Run original named dispatch or normal Program cases
+        uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+        with:
+          solution: tools/CommerceCurrentPeer.Tests/Commerce.CurrentPeer.Tests.csproj
+          dotnet-version: 11.0.100
+          use-local-maliev-dependencies: 'true'
+      - name: Require exact named native cases and raw artifact
+        if: always()
+        run: python3 -B tools/CommerceCurrentPeer.Tests/${{ matrix.lane.verifier }} current-main-results
+      - name: Preserve native evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-exact-latest-main-${{ matrix.lane.name }}
+          path: |
+            current-main-results
+            current-source-proof.json
+          if-no-files-found: warn
+          retention-days: 7
+  successor-receipts:
+    needs: source-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - name: Check out immutable canonical native receipt control
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3318f26c661933f16be9da7b6d552077b343ba9b
+          persist-credentials: false
+      - name: Check out exact clean successor source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+          path: exact-candidate
+          persist-credentials: false
+      - name: Check out immutable stage control
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 56b496148c651727384a08bc554c7fb0cdc28f5f
+          path: stage-control
+          persist-credentials: false
+      - name: Check out immutable current fixture
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 50e963d278a46d603fb84664e89ababaa1884f1f
+          path: current-fixture
+          persist-credentials: false
+      - name: Check out immutable latest peer control
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fe60ec4a36f8a51c2ce87631d2a75b95b11f923b
+          path: latest-control
+          persist-credentials: false
+      - name: Authenticate and revalidate all exact original native receipts; no authority grant
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ctl=tools/AccountingNativeReceiptBinding
+          python3 -B "$ctl/test-native-receipt-binding.py"
+          python3 -B "$ctl/download-native-receipts.py" "$ctl/receipt-binding.json" "$RUNNER_TEMP/accounting-native-receipts"
+          python3 -B "$ctl/verify-native-receipt-binding.py" "$ctl/receipt-binding.json" "$RUNNER_TEMP/accounting-native-receipts" exact-candidate stage-control current-fixture latest-control
+  qualification-only-summary:
+    needs: [manual-qualification-gate, source-gate, ordinary, historical-financial, publisher, current-main, successor-receipts]
+    if: always() && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all original native lanes, never admit
+        shell: python
+        env:
+          MANUAL_RESULT: ${{ needs.manual-qualification-gate.result }}
+          SOURCE_RESULT: ${{ needs.source-gate.result }}
+          ORDINARY_RESULT: ${{ needs.ordinary.result }}
+          HISTORICAL_RESULT: ${{ needs.historical-financial.result }}
+          CONTAINER_RESULT: ${{ needs.publisher.result }}
+          CURRENT_RESULT: ${{ needs.current-main.result }}
+          RECEIPTS_RESULT: ${{ needs.successor-receipts.result }}
+        run: |
+          import json,os
+          lanes={k:os.environ[k] for k in ('MANUAL_RESULT','SOURCE_RESULT','ORDINARY_RESULT','HISTORICAL_RESULT','CONTAINER_RESULT','CURRENT_RESULT','RECEIPTS_RESULT')}
+          if any(v!='success' for v in lanes.values()):raise ValueError('Qualification-only lane incomplete: '+str(lanes))
+          print(json.dumps({'status':'VALIDATION_ONLY_QUALIFIED_NOT_ADMITTED','lanes':lanes,'admissionGranted':False,'deploymentAuthorized':False},sort_keys=True))
