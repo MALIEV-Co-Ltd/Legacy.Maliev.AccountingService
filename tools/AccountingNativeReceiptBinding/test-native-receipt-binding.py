@@ -7,7 +7,7 @@ class BindingTests(unittest.TestCase):
     def setUp(self):
         self.mock=patch.multiple(v,CURRENT_HEAD="a"*40,CURRENT_RUN=999,CURRENT_WORKFLOW_ID=123,CURRENT_CONTROL_TREE="b"*40)
         self.mock.start();self.addCleanup(self.mock.stop)
-        self.m={"status":"PROPOSED_NATIVE_RECEIPTS_NOT_ADMITTED","candidate":v.CANDIDATE,"tree":v.TREE,"deploymentAuthorized":False,"provider":"github-actions-authenticated","currentPeerRefs":{"AuthService":"78788777046d6ce1d19672e2522578b5fc04b8bd","QuotationService":"337a13ef1c991380ca558594e61332ae0f8598a4","ServiceDefaults":"f938b4b6cb9976ea94fb190f753f77dc84948b56","CompatibilityContracts":"800bfdaf131981798ec3c4405423470ed5890458"},"receipts":[]}
+        self.m={"status":"PROPOSED_NATIVE_RECEIPTS_NOT_ADMITTED","candidate":v.CANDIDATE,"tree":v.TREE,"deploymentAuthorized":False,"provider":"github-actions-authenticated","currentPeerReferences":copy.deepcopy(v.CURRENT_PEER_RECORDS),"receipts":[]}
         for i,lane in enumerate(sorted(v.EXPECTED),1):
             self.m["receipts"].append({"lane":lane,"runId":v.STAGE_RUN if not lane.startswith("current-") else 999,"head":v.STAGE_HEAD if not lane.startswith("current-") else "a"*40,"artifactId":i,"artifactName":v.NAMES[lane],"zipSha256":"a"*64})
         self.row=next(x for x in self.m["receipts"] if x["lane"]=="source")
@@ -20,7 +20,10 @@ class BindingTests(unittest.TestCase):
         self.m["receipts"].pop()
         with self.assertRaises(ValueError):v.checked_manifest(self.m)
     def test_stale_peer(self):
-        self.m["currentPeerRefs"]["QuotationService"]="fb1f8d76e9fb52c823b3900fcf5b0e52ab23b3aa"
+        next(r for r in self.m["currentPeerReferences"] if r["repository"].endswith("QuotationService"))["commit"]="fb1f8d76e9fb52c823b3900fcf5b0e52ab23b3aa"
+        with self.assertRaises(ValueError):v.checked_manifest(self.m)
+    def test_duplicate_current_peer_record(self):
+        self.m["currentPeerReferences"].append(copy.deepcopy(self.m["currentPeerReferences"][0]))
         with self.assertRaises(ValueError):v.checked_manifest(self.m)
     def test_wrong_source(self):
         self.m["candidate"]="b"*40

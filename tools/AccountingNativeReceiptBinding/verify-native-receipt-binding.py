@@ -30,11 +30,29 @@ CURRENT_WORKFLOW_PATH=".github/workflows/accounting-exact-latest-current-main-qu
 CURRENT_BRANCH="codex/accounting-exact-latest-current-main-20261223"
 CURRENT_CONTROL_TREE="fa6bd132e835faf36c041fd21aefce88544b53e6"
 CURRENT_MANIFEST_SHA256="ec7d1e0f1bb56c8c4ae6edf53edbf975376aaccf0f81198235341d2e4b927e09"
-RECEIPT_MANIFEST_SHA256="39ffb96abfdb101238d8374b1bbe0a7bd731865fc9e9637bcbfb3e7f95a5d72f"
+RECEIPT_MANIFEST_SHA256="10b92f0ded39c2165d62456741345da9aa7250288484c785452086d958f768c4"
 FIXTURE_HEAD="50e963d278a46d603fb84664e89ababaa1884f1f"
 FIXTURE_TREE="d84fedfef20aaf250ba5a4849dade5d5b9a69600"
 FIXTURE_INVENTORY=json.loads("""[{"path":"tools/CommerceCurrentPeer.Tests/Commerce.CurrentPeer.Tests.csproj","blob":"23ed5038781e440a4fb1e6b9aa137b680aea5f89"},{"path":"tools/CommerceCurrentPeer.Tests/CurrentPeerBindingTests.cs","blob":"72dcc60f66b8fac0435beab8ed6cacef826c3460"},{"path":"tools/CommerceCurrentPeer.Tests/CurrentPeerNormalPostgres.cs","blob":"0e54c11eff3d55ded99f32eedf57025a78a19748"},{"path":"tools/CommerceCurrentPeer.Tests/CurrentPeerNormalProgramTests.cs","blob":"67c71987e944751c0b84908b62c0410637f1f09c"},{"path":"tools/CommerceCurrentPeer.Tests/CurrentPeerPostgres.cs","blob":"d140966c2367f45ba37fa361fdfa8c6310e6b4f2"},{"path":"tools/CommerceCurrentPeer.Tests/verify-and-align-current-main-peers.py","blob":"e3e997fc45f5c8681a2780f445d99451a03f058b"},{"path":"tools/CommerceCurrentPeer.Tests/verify-and-align-current-peers.py","blob":"41cb98eb177b0be830e719c085cfcdd348846a1e"},{"path":"tools/CommerceCurrentPeer.Tests/verify-current-peer-results.py","blob":"bcadde037f032ad9790741332e130b50adab9a77"},{"path":"tools/CommerceCurrentPeer.Tests/verify-normal-program-results.py","blob":"36ea693006b2ee2095bf6c73f83e4c2fabf94a89"}]""")
-CURRENT_REFS={"AuthService":"78788777046d6ce1d19672e2522578b5fc04b8bd","QuotationService":"337a13ef1c991380ca558594e61332ae0f8598a4","ServiceDefaults":"f938b4b6cb9976ea94fb190f753f77dc84948b56","CompatibilityContracts":"800bfdaf131981798ec3c4405423470ed5890458"}
+CURRENT_PEER_RECORDS=[
+  {
+    "repository": "Legacy.Maliev.AuthService",
+    "commit": "78788777046d6ce1d19672e2522578b5fc04b8bd"
+  },
+  {
+    "repository": "Legacy.Maliev.QuotationService",
+    "commit": "337a13ef1c991380ca558594e61332ae0f8598a4"
+  },
+  {
+    "repository": "Legacy.Maliev.ServiceDefaults",
+    "commit": "f938b4b6cb9976ea94fb190f753f77dc84948b56"
+  },
+  {
+    "repository": "Legacy.Maliev.CompatibilityContracts",
+    "commit": "800bfdaf131981798ec3c4405423470ed5890458"
+  }
+]
+CURRENT_REFS={r["repository"].rsplit(".",1)[1]:r["commit"] for r in CURRENT_PEER_RECORDS}
 EXPECTED={"source","ordinary","historical","publisher","current-dispatch","current-normal"}
 NAMES={"source":"accounting-final-source-proof","ordinary":"accounting-final-ordinary","historical":"accounting-final-historical-financial","publisher":"accounting-final-publisher-parity","current-dispatch":"accounting-exact-latest-main-dispatch","current-normal":"accounting-exact-latest-main-normal-program"}
 
@@ -61,8 +79,13 @@ def checked_manifest(m):
     need(set(rows)==EXPECTED,"missing exact qualification lane")
     need(rows["current-dispatch"]["runId"]==rows["current-normal"]["runId"] and rows["current-dispatch"]["head"]==rows["current-normal"]["head"],"current peer lanes not same native run/head")
     need(len({r["artifactId"] for r in rows.values()})==len(rows),"duplicate artifact ID")
-    refs=m.get("currentPeerRefs",{})
-    need(refs==CURRENT_REFS,"stale or wrong current peer graph")
+    refs=m.get("currentPeerReferences",[])
+    need(isinstance(refs,list) and refs==CURRENT_PEER_RECORDS,"stale or wrong current peer graph")
+    names=set()
+    for entry in refs:
+        need(set(entry)=={"repository","commit"} and entry["repository"] not in names and re.fullmatch(r"[0-9a-f]{40}",entry["commit"]),"malformed or duplicate peer record")
+        names.add(entry["repository"])
+    need(len(names)==4,"exact four peer identities required")
     return rows
 
 def load_exact_receipt_manifest(path):

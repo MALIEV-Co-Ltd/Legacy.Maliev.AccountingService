@@ -4,12 +4,6 @@
   "tree": "b81253cfa7e3f1d6ea9ce21da48e6790c15eb1ea",
   "provider": "github-actions-authenticated",
   "deploymentAuthorized": false,
-  "currentPeerRefs": {
-    "AuthService": "78788777046d6ce1d19672e2522578b5fc04b8bd",
-    "QuotationService": "337a13ef1c991380ca558594e61332ae0f8598a4",
-    "ServiceDefaults": "f938b4b6cb9976ea94fb190f753f77dc84948b56",
-    "CompatibilityContracts": "800bfdaf131981798ec3c4405423470ed5890458"
-  },
   "receipts": [
     {
       "lane": "ordinary",
@@ -58,6 +52,24 @@
       "artifactId": 17628554284,
       "artifactName": "accounting-exact-latest-main-dispatch",
       "zipSha256": "5a9b09fe304c434d0b3c81073daba0fd354aeebb884273aacdd4ab871f1dc47c"
+    }
+  ],
+  "currentPeerReferences": [
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "commit": "78788777046d6ce1d19672e2522578b5fc04b8bd"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "commit": "337a13ef1c991380ca558594e61332ae0f8598a4"
+    },
+    {
+      "repository": "Legacy.Maliev.ServiceDefaults",
+      "commit": "f938b4b6cb9976ea94fb190f753f77dc84948b56"
+    },
+    {
+      "repository": "Legacy.Maliev.CompatibilityContracts",
+      "commit": "800bfdaf131981798ec3c4405423470ed5890458"
     }
   ]
 }
