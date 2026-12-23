@@ -1,7 +1,7 @@
-name: Accounting original financial no-publish qualification lane v5 (not admission)
+name: Accounting original financial no-publish qualification lane v6 registration review (not admission)
 on:
   pull_request:
-    branches: [codex/accounting-manual-admission-v4-review-20261223]
+    branches: [codex/accounting-qualification-only-v5-review-20261223]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,10 +18,25 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
+      - name: Checkout inert registration-only candidate (not main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 4d785f9478c045d451b6bb7b285cf5c9dcacef2c
+          fetch-depth: 2
+          path: registration-preview
+          persist-credentials: false
+      - name: Verify actual inert exact registration delta
+        run: |
+          set -euo pipefail
+          test "$(git -C registration-preview rev-parse HEAD^)" = 04780ec77eb451a1fa103dc7488d1cdc1435c51d
+          test "$(git -C registration-preview rev-parse HEAD^{tree})" = a27a41aa0074fc5b65818e6019500aa0710fb1e6
+          test "$(git -C registration-preview diff --name-status HEAD^ HEAD)" = $'A\t.github/workflows/accounting-qualification-only-v5.yml'
+          cmp registration-preview/.github/workflows/accounting-qualification-only-v5.yml tools/AccountingQualificationRegistrationV6/registration-stub.yml
+          echo "Registration-only candidate exact single inert file; no activation."
       - name: Check exact original lane bodies and draft denial
         run: |
           set -euo pipefail
-          ctl=tools/AccountingQualificationOnlyV5
+          ctl=tools/AccountingQualificationRegistrationV6
           python3 -B "$ctl/test-qualification-only.py"
           python3 -OB "$ctl/test-qualification-only.py"
           set +e
@@ -34,7 +49,7 @@ jobs:
       - name: Preserve review proof
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: accounting-qualification-only-v5-review
+          name: accounting-qualification-registration-v6-review
           path: ${{ runner.temp }}/qualification-proof.txt
           if-no-files-found: error
           retention-days: 7
@@ -50,7 +65,7 @@ jobs:
       - name: Require independently reviewed immutable Stage A control
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -B tools/AccountingQualificationOnlyV5/qualification-gate.py
+        run: python3 -B tools/AccountingQualificationRegistrationV6/qualification-gate.py
   source-gate:
     needs: manual-qualification-gate
     runs-on: ubuntu-latest
