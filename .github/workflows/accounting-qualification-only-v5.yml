@@ -1,7 +1,7 @@
 name: Accounting original financial no-publish qualification lane v6 registration review (not admission)
 on:
   pull_request:
-    branches: [codex/accounting-qualification-registration-v6-review-20261223]
+    branches: [codex/accounting-qualification-only-v5-review-20261223]
   workflow_dispatch:
 permissions:
   contents: read

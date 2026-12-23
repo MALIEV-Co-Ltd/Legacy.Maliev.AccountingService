@@ -33,6 +33,7 @@ class Test(unittest.TestCase):
     def test_no_publishing_permissions_and_gate_dependencies(self):
         for prohibited in ("id-token: write","packages: write","contents: write","secrets: inherit","docker push","docker login","kubectl apply","gcloud auth","permissions: write-all","pull_request_target"):
             self.assertNotIn(prohibited,actual)
+        self.assertIn("branches: [codex/accounting-qualification-only-v5-review-20261223]",actual)
         self.assertIn("if: github.event_name == 'workflow_dispatch'",actual)
         self.assertIn("needs: manual-qualification-gate",actual)
         self.assertEqual(actual.count("needs: source-gate"),5)
