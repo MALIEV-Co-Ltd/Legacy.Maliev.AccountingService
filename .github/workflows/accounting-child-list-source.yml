@@ -2,7 +2,7 @@ name: Invoice and Receipt child list source acceptance
 
 on:
   pull_request:
-    branches: [main, develop, staging]
+    branches: [main, develop, staging, codex/accounting-net11-successor-qualification-20261223]
   push:
     branches: [main]
   workflow_dispatch:
