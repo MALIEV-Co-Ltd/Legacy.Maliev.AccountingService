@@ -313,7 +313,7 @@ public sealed class CurrentPeerNormalProgramTests(CurrentPeerNormalPostgres data
         {
             protected override void ConfigureWebHost(IWebHostBuilder builder)
             {
-                builder.UseEnvironment("Testing");
+                builder.UseEnvironment(service == "legacy-auth" ? "Testing" : "Production");
                 builder.UseContentRoot(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
                     $"../../../../../.joined-current/Legacy.Maliev.{name}/Legacy.Maliev.{name}.Api")));
                 foreach (var (key, value) in scenario.Settings(service)) builder.UseSetting(key, value);
