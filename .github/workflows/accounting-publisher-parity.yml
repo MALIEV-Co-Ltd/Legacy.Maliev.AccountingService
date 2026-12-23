@@ -16,9 +16,12 @@ jobs:
       MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
       VSTestTestCaseFilter: FullyQualifiedName~PublishWorkflowPermissionContractTests
       VSTestLogger: trx
-      EVIDENCE: ${{ runner.temp }}/accounting-publisher-evidence
-      VSTestResultsDirectory: ${{ runner.temp }}/accounting-publisher-evidence/tests
     steps:
+      - name: Initialize isolated evidence directory outside Docker build context
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'EVIDENCE=%s\nVSTestResultsDirectory=%s/tests\n' "$RUNNER_TEMP/accounting-publisher-evidence" "$RUNNER_TEMP/accounting-publisher-evidence" >> "$GITHUB_ENV"
       - name: Checkout exact Accounting source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
