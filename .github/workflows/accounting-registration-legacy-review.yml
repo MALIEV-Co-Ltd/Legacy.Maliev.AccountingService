@@ -1,0 +1,98 @@
+name: Accounting inert registration legacy guard and authority review (no registration)
+on:
+  pull_request:
+    branches: [codex/accounting-artifact-v7-ordinary-contract-review-20261223]
+permissions:
+  contents: read
+jobs:
+  exact-registration-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact inert registration-only branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 4d785f9478c045d451b6bb7b285cf5c9dcacef2c
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Checkout immutable historical producer (read only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6c668ea8a16cbc14ba92d5a17f9fe04d85826eed
+          path: .reviewed-atomic-producer
+          persist-credentials: false
+      - name: Verify exact one-file delta and unmodified historical source guard
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 4d785f9478c045d451b6bb7b285cf5c9dcacef2c
+          test "$(git rev-parse HEAD^)" = 04780ec77eb451a1fa103dc7488d1cdc1435c51d
+          test "$(git rev-parse HEAD^{tree})" = a27a41aa0074fc5b65818e6019500aa0710fb1e6
+          test "$(git diff --name-status HEAD^ HEAD)" = $'A\t.github/workflows/accounting-qualification-only-v5.yml'
+          test "$(git rev-parse HEAD:.github/workflows/accounting-qualification-only-v5.yml)" = 769e77bff92110bec4f1558b87e1212ed2a05e81
+          python3 -B -m unittest discover -s scripts -p test_atomic_producer_inputs.py
+          python3 -B scripts/verify_atomic_producer_inputs.py .reviewed-atomic-producer
+          echo "Exact inert registration-only source passes unchanged historical producer guard; no actual registration." | tee "$RUNNER_TEMP/registration-guard-proof.txt"
+      - name: Preserve registration-only guard proof
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-registration-legacy-guard-proof
+          path: ${{ runner.temp }}/registration-guard-proof.txt
+          if-no-files-found: error
+          retention-days: 7
+  legacy-workflow-authority-contract:
+    needs: exact-registration-guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/focused-results
+      VSTestTestCaseFilter: FullyQualifiedName~Legacy.Maliev.AccountingService.Tests.Workflows.WorkflowContractTests|FullyQualifiedName~Legacy.Maliev.AccountingService.Tests.PublishWorkflowPermissionContractTests
+    steps:
+      - name: Checkout exact inert registration source (old main runtime)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 4d785f9478c045d451b6bb7b285cf5c9dcacef2c
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Checkout isolated review verifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: .registration-proof
+          persist-credentials: false
+      - name: Checkout unchanged historical ServiceDefaults
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+          ref: 7edcd961024868513fd5f373cab3dcb261197f77
+          path: .dependencies/Legacy.Maliev.ServiceDefaults
+          persist-credentials: false
+      - name: Checkout unchanged historical CompatibilityContracts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+          ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+          path: .dependencies/Legacy.Maliev.CompatibilityContracts
+          persist-credentials: false
+      - name: Execute only existing workflow and publisher authority contracts
+        uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+        with:
+          solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+          use-local-maliev-dependencies: 'true'
+      - name: Verify exact focused named native results and old source unchanged
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 4d785f9478c045d451b6bb7b285cf5c9dcacef2c
+          test -z "$(git diff HEAD --name-only)"
+          python3 -B .registration-proof/tools/AccountingRegistrationLegacyProof/verify-registration-contract.py focused-results | tee "$RUNNER_TEMP/registration-native-proof.json"
+      - name: Preserve exact focused registration-only proof
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-registration-legacy-contract-proof
+          path: |
+            focused-results
+            ${{ runner.temp }}/registration-native-proof.json
+          if-no-files-found: error
+          retention-days: 7
