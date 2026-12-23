@@ -23,9 +23,10 @@ jobs:
   publish:
     permissions:
       contents: read
+      actions: read
       id-token: write
     if: vars.LEGACY_DEPLOY_ENABLED == 'true'
-    uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/.github/workflows/publish-image.yml@6017816fa67f369d785ed30794f002cfd6299af7
+    uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/.github/workflows/publish-image.yml@503e8846390a597c267d2889b33a9c26863389b3
     with:
       image: ${{ vars.LEGACY_ARTIFACT_REGISTRY }}/legacy-maliev-accounting-service
       dockerfile: Legacy.Maliev.AccountingService.Api/Dockerfile
@@ -33,3 +34,5 @@ jobs:
       environment: legacy-production
       workload-identity-provider: ${{ vars.LEGACY_WORKLOAD_IDENTITY_PROVIDER }}
       service-account: ${{ vars.LEGACY_ACCOUNTING_PUBLISHER_SERVICE_ACCOUNT }}
+      legacy-service-defaults-ref: f938b4b6cb9976ea94fb190f753f77dc84948b56
+      compatibility-contracts-ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613

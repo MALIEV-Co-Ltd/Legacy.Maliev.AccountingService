@@ -1,0 +1,169 @@
+name: Accounting publisher parity and transitive security
+
+on:
+  pull_request:
+    branches: [codex/accounting-net11-ordinary-qualification-20261223]
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SOURCE_HEAD: ${{ github.event.pull_request.head.sha }}
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestTestCaseFilter: FullyQualifiedName~PublishWorkflowPermissionContractTests
+      VSTestLogger: trx
+    steps:
+      - name: Initialize isolated evidence directory outside Docker build context
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'EVIDENCE=%s\nVSTestResultsDirectory=%s/tests\n' "$RUNNER_TEMP/accounting-publisher-evidence" "$RUNNER_TEMP/accounting-publisher-evidence" >> "$GITHUB_ENV"
+      - name: Checkout exact Accounting source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Checkout exact ServiceDefaults
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+          ref: f938b4b6cb9976ea94fb190f753f77dc84948b56
+          path: .dependencies/Legacy.Maliev.ServiceDefaults
+          persist-credentials: false
+      - name: Checkout exact CompatibilityContracts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+          ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613
+          path: .dependencies/Legacy.Maliev.CompatibilityContracts
+          persist-credentials: false
+      - name: Build the checked-in image locally (no registry login or upload)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_HEAD"
+          test "$(git -C .dependencies/Legacy.Maliev.ServiceDefaults rev-parse HEAD)" = f938b4b6cb9976ea94fb190f753f77dc84948b56
+          test "$(git -C .dependencies/Legacy.Maliev.CompatibilityContracts rev-parse HEAD)" = fe17b8cea8ace3eef5434f8b29c9038f5c975613
+          grep -Fqx "    if: vars.LEGACY_DEPLOY_ENABLED == 'true'" .github/workflows/publish-image.yml
+          grep -Fqx "    if: vars.LEGACY_DEPLOY_ENABLED != 'true'" .github/workflows/publish-image.yml
+          grep -Fqx "      legacy-service-defaults-ref: f938b4b6cb9976ea94fb190f753f77dc84948b56" .github/workflows/publish-image.yml
+          grep -Fqx "      compatibility-contracts-ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613" .github/workflows/publish-image.yml
+          grep -Fqx "          ref: f938b4b6cb9976ea94fb190f753f77dc84948b56" .github/workflows/_build-and-test.yml
+          grep -Fqx "          ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613" .github/workflows/_build-and-test.yml
+          mkdir -p "$EVIDENCE"
+          docker pull mcr.microsoft.com/dotnet/sdk:11.0
+          docker pull mcr.microsoft.com/dotnet/aspnet:11.0
+          for base in mcr.microsoft.com/dotnet/sdk:11.0 mcr.microsoft.com/dotnet/aspnet:11.0; do
+            docker image inspect --format '{{index .RepoDigests 0}}' "$base" | tee -a "$EVIDENCE/base-digests.txt"
+          done
+          docker build --pull=false --progress=plain --tag accounting-no-publish:proof --file Legacy.Maliev.AccountingService.Api/Dockerfile .
+          image="$(docker image inspect --format '{{.Id}}' accounting-no-publish:proof)"
+          run_uid="$(docker run --rm --network none --entrypoint id "$image" -u)"
+          test "$run_uid" -gt 0
+          runtimes="$(docker run --rm --network none --entrypoint dotnet "$image" --list-runtimes)"
+          printf '%s\n' "$runtimes"
+          grep -Eq '^Microsoft.AspNetCore.App 11\.' <<< "$runtimes"
+          grep -Eq '^Microsoft.NETCore.App 11\.' <<< "$runtimes"
+          printf 'Accounting exact image %s non-root UID %s (no API startup or deployment)\n' "$image" "$run_uid" | tee "$EVIDENCE/image.txt"
+          printf '%s\n' "$runtimes" > "$EVIDENCE/runtimes.txt"
+          printf 'source=%s\ndefaults=f938b4b6cb9976ea94fb190f753f77dc84948b56\ncontracts=fe17b8cea8ace3eef5434f8b29c9038f5c975613\n' "$SOURCE_HEAD" > "$EVIDENCE/source.txt"
+
+      - name: Verify production-mode API liveness with isolated fixture redis
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'docker rm -f accounting-smoke accounting-smoke-redis >/dev/null 2>&1 || true; rm -rf -- "$tmp"' EXIT
+          docker pull redis:7.4-alpine
+          docker image inspect --format '{{index .RepoDigests 0}}' redis:7.4-alpine
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          printf 'requirepass %s\n' "$password" > "$tmp/redis.conf"
+          chmod 0444 "$tmp/redis.conf"
+          docker run --detach --name accounting-smoke-redis --network none \
+            --mount "type=bind,source=$tmp/redis.conf,target=/etc/ci-redis.conf,readonly" \
+            redis:7.4-alpine redis-server /etc/ci-redis.conf >/dev/null
+          for i in {1..20}; do
+            if docker exec accounting-smoke-redis redis-cli ping 2>/dev/null | grep -q 'NOAUTH'; then break; fi
+            sleep 1
+          done
+          docker exec accounting-smoke-redis redis-cli ping | grep -q 'NOAUTH'
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$tmp/fixture-rsa.pem" 2>/dev/null
+          export Jwt__PublicKey="$(openssl pkey -in "$tmp/fixture-rsa.pem" -pubout | base64 -w0)"
+          rm -- "$tmp/fixture-rsa.pem"
+          export ConnectionStrings__redis="127.0.0.1:6379,password=$password,connectTimeout=1000,syncTimeout=1000,abortConnect=true"
+          db='Host=127.0.0.1;Port=5432;Database=fixture;Username=fixture;Timeout=1;Command Timeout=1'
+          docker run --detach --name accounting-smoke --network container:accounting-smoke-redis \
+            -e Jwt__PublicKey -e Jwt__Issuer=https://accounting-ci.invalid -e Jwt__Audience=accounting-ci \
+            -e ASPNETCORE_ENVIRONMENT=Production -e DOTNET_ENVIRONMENT=Production \
+            -e Cache__RedisEnabled=true -e Cache__AllowInMemoryFallback=false -e ConnectionStrings__redis \
+            -e "ConnectionStrings__PaymentDbContext=$db" -e "ConnectionStrings__InvoiceDbContext=$db" \
+            -e "ConnectionStrings__ReceiptDbContext=$db" accounting-no-publish:proof >/dev/null
+          probe() {
+            timeout 5 docker exec accounting-smoke bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 || exit; printf "GET %s HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" "$1" >&3; IFS= read -r line <&3; printf "%s" "$line"' _ "$1" 2>/dev/null
+          }
+          ready=''
+          for i in {1..20}; do
+            ready="$(probe /accounting/liveness || true)"
+            if [[ "$ready" == "HTTP/1.1 200 "* ]]; then break; fi
+            test "$(docker inspect --format '{{.State.Running}}' accounting-smoke)" = true || break
+            sleep 1
+          done
+          if [[ "$ready" != "HTTP/1.1 200 "* ]]; then
+            docker logs accounting-smoke 2>&1 | grep -Eo 'InvalidOperationException|OptionsValidationException|CryptographicException|RedisConnectionException|FileNotFoundException' | sort -u || true
+            echo "Production-mode liveness failed in the isolated fixture."
+            exit 1
+          fi
+          test "$(docker exec accounting-smoke id -u)" -gt 0
+          echo 'Accounting Production-mode liveness 200 as non-root with required synthetic authenticated Redis.' | tee "$EVIDENCE/liveness.txt"
+          echo 'No PostgreSQL, IAM, complete readiness, registry publication or deployment is asserted.'
+
+      - name: Audit actual build-stage restore and runtime package identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build --pull=false --file Legacy.Maliev.AccountingService.Api/Dockerfile --target build --tag accounting-no-publish-sdk:proof .
+          docker run --rm --network none --entrypoint cat accounting-no-publish-sdk:proof /src/Legacy.Maliev.AccountingService.Api/obj/project.assets.json > "$EVIDENCE/assets.json"
+          docker run --rm --network none --entrypoint cat accounting-no-publish:proof /app/Legacy.Maliev.AccountingService.Api.deps.json > "$EVIDENCE/runtime.deps.json"
+          docker run --rm --mount "type=bind,source=$EVIDENCE,target=/evidence" --entrypoint bash accounting-no-publish-sdk:proof -c '
+            set -euo pipefail
+            api=Legacy.Maliev.AccountingService.Api/Legacy.Maliev.AccountingService.Api.csproj
+            dotnet restore "$api" --force-evaluate -p:MalievWorkspaceRoot=/src/.dependencies -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror
+            cp /src/Legacy.Maliev.AccountingService.Api/obj/project.assets.json /evidence/audited-assets.json
+            dotnet package list --project "$api" --include-transitive --format json --no-restore > /evidence/inventory.json
+            dotnet package list --project "$api" --vulnerable --include-transitive --format json --no-restore > /evidence/vulnerabilities.json
+          '
+          python3 -B scripts/test-verify-accounting-container-security.py
+          python3 -B scripts/verify-accounting-container-security.py "$EVIDENCE/assets.json" "$EVIDENCE/audited-assets.json" "$EVIDENCE/inventory.json" "$EVIDENCE/vulnerabilities.json" "$EVIDENCE/runtime.deps.json" "$EVIDENCE/package-proof.json"
+      - name: Validate existing publisher permission contract with added pin assertions
+        uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+        with:
+          solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+          dotnet-version: 11.0.100
+          use-local-maliev-dependencies: 'true'
+      - name: Require native named publisher test not skipped
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$EVIDENCE/tests" <<'PYTEST'
+          import pathlib, sys, xml.etree.ElementTree as E
+          files=list(pathlib.Path(sys.argv[1]).rglob("*.trx"))
+          assert len(files)==1,files
+          root=E.parse(files[0]).getroot()
+          results=[r for r in root.iter() if r.tag.endswith("UnitTestResult")]
+          assert len(results)==1 and results[0].attrib["outcome"]=="Passed",results
+          assert results[0].attrib["testName"].endswith("PublishWorkflow_ScopesOidcToPublishJobs")
+          print("Exact publisher permission and pin contract: 1 native pass; no skipped case.")
+          PYTEST
+      - name: Preserve auditable no-publish evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-publisher-parity-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/accounting-publisher-evidence
+          if-no-files-found: error
+          retention-days: 7
