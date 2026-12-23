@@ -2,7 +2,7 @@ name: Focused invoice notification consumer contracts
 
 on:
   pull_request:
-    branches: [main, develop, staging, codex/accounting-source-acceptance-hosted-20261004]
+    branches: [main, develop, staging, codex/accounting-source-acceptance-hosted-20261004, codex/accounting-net11-successor-qualification-20261223]
     paths:
       - "Legacy.Maliev.AccountingService.Application/**"
       - "Legacy.Maliev.AccountingService.Data/**"
