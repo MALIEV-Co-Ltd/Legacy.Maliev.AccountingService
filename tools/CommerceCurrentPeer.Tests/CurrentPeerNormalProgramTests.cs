@@ -41,10 +41,10 @@ public sealed class CurrentPeerNormalProgramTests(CurrentPeerNormalPostgres data
         var ownership = await scenario.SeedAsync();
         var intranet = await scenario.ServiceLoginAsync("legacy-intranet");
         using (var wrong = await scenario.ExchangeAsync(ownership, intranet, ownership.InvoiceId + 1))
-            Assert.Equal(HttpStatusCode.Forbidden, wrong.StatusCode);
+            Assert.True(wrong.StatusCode == HttpStatusCode.Forbidden, $"Expected wrong invoice 403, got {(int)wrong.StatusCode}; {scenario.SafeTrace()}");
         Assert.Empty(scenario.OrderCalls);
         using var issued = await scenario.ExchangeAsync(ownership, intranet, ownership.InvoiceId);
-        Assert.Equal(HttpStatusCode.OK, issued.StatusCode);
+        Assert.True(issued.StatusCode == HttpStatusCode.OK, $"Expected bound capability 200, got {(int)issued.StatusCode}; {scenario.SafeTrace()}");
         var raw = (await issued.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString();
         Assert.False(string.IsNullOrWhiteSpace(raw));
         using var scope = scenario.Account.Services.CreateScope();
@@ -87,7 +87,7 @@ public sealed class CurrentPeerNormalProgramTests(CurrentPeerNormalPostgres data
         Assert.DoesNotContain(ownership.FinancialBinding, deniedBody, StringComparison.Ordinal);
         scenario.EmployeeAllowed = false;
         using var denied = await scenario.ExchangeAsync(ownership, intranet, ownership.InvoiceId);
-        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+        Assert.True(denied.StatusCode == HttpStatusCode.Forbidden, $"Expected live denial 403, got {(int)denied.StatusCode}; {scenario.SafeTrace()}");
         Assert.Empty(scenario.OrderCalls);
         Assert.Equal(0, scenario.QuotationPuts);
         Assert.Contains(scenario.IamCalls, x => x.Principal == "employee:42" && x.Permission == "legacy.quotations.update" && x.Live);
@@ -117,6 +117,11 @@ public sealed class CurrentPeerNormalProgramTests(CurrentPeerNormalPostgres data
         public ConcurrentQueue<(int Id, string Key)> OrderCalls { get; } = new();
         public ConcurrentQueue<(string Principal, string Permission, bool Live)> IamCalls { get; } = new();
         public ConcurrentQueue<string> RealServiceLogins { get; } = new();
+        public ConcurrentQueue<string> BoundaryTrace { get; } = new();
+        public string SafeTrace() => string.Join(" | ", BoundaryTrace) + " IAM:" +
+            string.Join(" | ", IamCalls.Select(x => $"{x.Principal}:{x.Permission}:{x.Live}")) +
+            " successful fixture logins:" + string.Join(",", RealServiceLogins) + $" unmatched:{Unmatched}";
+
         public bool EmployeeAllowed { get; set; } = true;
         public int QuotationPuts;
         public int Unmatched;
@@ -327,6 +332,26 @@ public sealed class CurrentPeerNormalProgramTests(CurrentPeerNormalPostgres data
         private sealed class Boundary(NormalScenario owner) : HttpMessageHandler
         {
             protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            {
+                var uri = request.RequestUri ?? throw new InvalidOperationException("Boundary URI missing.");
+                // All paths and hostnames here are synthetic. No query, payload, bearer, credentials,
+                // headers or exception message are recorded.
+                var label = $"{request.Method} {uri.Host}{uri.AbsolutePath}";
+                owner.BoundaryTrace.Enqueue(label + " request");
+                try
+                {
+                    var response = await DispatchAsync(request, cancellationToken);
+                    owner.BoundaryTrace.Enqueue(label + $" => {(int)response.StatusCode}");
+                    return response;
+                }
+                catch (Exception exception)
+                {
+                    owner.BoundaryTrace.Enqueue(label + " exception:" + exception.GetType().Name);
+                    throw;
+                }
+            }
+
+            private async Task<HttpResponseMessage> DispatchAsync(HttpRequestMessage request, CancellationToken cancellationToken)
             {
                 var uri = request.RequestUri ?? throw new InvalidOperationException("Boundary URI missing.");
                 if (uri.Host == new Uri(AuthOrigin).Host && request.Method == HttpMethod.Post &&
