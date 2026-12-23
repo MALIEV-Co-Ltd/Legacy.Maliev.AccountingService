@@ -41,20 +41,23 @@ jobs:
         run: |
           set -euo pipefail
           root="$GITHUB_WORKSPACE"
-          cd dependencies/Legacy.Maliev.ServiceDefaults
+          selector="$(mktemp -d "$RUNNER_TEMP/outer-sdk.XXXXXX")"
+          printf '%s\n' '{"sdk":{"version":"10.0.403","rollForward":"disable"}}' > "$selector/global.json"
+          cp "$selector/global.json" "$root/evidence/sdk-selector.json"
+          cd "$selector"
           dotnet --version | tee "$root/evidence/sdk.txt"
           test "$(dotnet --version)" = 10.0.403
           export GITHUB_ACTIONS=false
           for label in production tests; do
             case "$label" in
-              production) project=src/Legacy.Maliev.ServiceDefaults/Legacy.Maliev.ServiceDefaults.csproj ;;
-              tests) project=tests/Legacy.Maliev.ServiceDefaults.Tests/Legacy.Maliev.ServiceDefaults.Tests.csproj ;;
+              production) project="$root/dependencies/Legacy.Maliev.ServiceDefaults"/src/Legacy.Maliev.ServiceDefaults/Legacy.Maliev.ServiceDefaults.csproj ;;
+              tests) project="$root/dependencies/Legacy.Maliev.ServiceDefaults"/tests/Legacy.Maliev.ServiceDefaults.Tests/Legacy.Maliev.ServiceDefaults.Tests.csproj ;;
             esac
             dotnet restore "$project" --force-evaluate -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror
             dotnet package list --project "$project" --include-transitive --format json --no-restore > "$root/evidence/$label-inventory.json"
             dotnet package list --project "$project" --vulnerable --include-transitive --format json --no-restore > "$root/evidence/$label-vulnerabilities.json"
           done
-          dotnet build src/Legacy.Maliev.ServiceDefaults/Legacy.Maliev.ServiceDefaults.csproj --no-restore -c Release -warnaserror
+          dotnet build "$root/dependencies/Legacy.Maliev.ServiceDefaults"/src/Legacy.Maliev.ServiceDefaults/Legacy.Maliev.ServiceDefaults.csproj --no-restore -c Release -warnaserror
       - name: Strict inventory and tracked source proof
         run: |
           set -euo pipefail
