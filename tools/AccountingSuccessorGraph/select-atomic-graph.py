@@ -1,5 +1,6 @@
 """Proposed strict historical/successor routing selector. No self-approval or publication authority."""
 import hashlib
+import importlib.util
 import json
 import os
 import pathlib
@@ -12,14 +13,15 @@ REPO="MALIEV-Co-Ltd/Legacy.Maliev.AccountingService"
 CANDIDATE="2c7d2fe512a34b11151f1337313ab2529e7c8ca0"
 CANDIDATE_TREE="b81253cfa7e3f1d6ea9ce21da48e6790c15eb1ea"
 HISTORICAL="6c668ea8a16cbc14ba92d5a17f9fe04d85826eed"
-ENVELOPE_SHA="6524db77c9bac00039b8e7c2f3670e99b3d5cd1c25a936552f73b31bc38be082"
+ENVELOPE_SHA="5749d9d1f131cb75a2e8d26ef3a060babafdf5441c9d73f3106d09e8b4a8ac70"
 HISTORICAL_WORKFLOW_SHA="1d7b77adc5d44e8ff5dec1509a90330a34066b405ab9d56069a99b67ae92b7d0"
 HISTORICAL_GUARD_SHA="975e54b2d6e538733ee839bba08abb7640ba052ec9ab3ca11889859eed7c28b4"
 HISTORICAL_MANIFEST_SHA="848ad5cedbbe8d9a323b9bbbf5f98d5d25c1591b846707bd9715478f56668c3f"
 CONTROL_DIR="tools/AccountingSuccessorGraph"
 ALLOWED_MODIFIED={".github/workflows/atomic-protocol-validation.yml"}
-ALLOWED_ADDED={CONTROL_DIR+"/"+p for p in ("graph-envelope.json","select-atomic-graph.py","test-select-atomic-graph.py","historical-atomic-protocol-validation.yml","INTEGRATION-REVIEW.md")}
+ALLOWED_ADDED={CONTROL_DIR+"/"+p for p in ("graph-envelope.json","select-atomic-graph.py","test-select-atomic-graph.py","historical-atomic-protocol-validation.yml","INTEGRATION-REVIEW.md","sole-owner-policy.json","sole-owner-policy.py","test-sole-owner-policy.py")}
 INCIDENT=43959665
+SOLE_OWNER_POLICY_SHA='6ff2c8dad5bc5df6c86c82a5fbd1ca3a6c530aea1a162f1bf250854f46d58b6d'
 
 def need(ok,label):
     if not ok:raise ValueError(label)
@@ -105,6 +107,18 @@ def require_owner_disposition(record,token):
     need(c.get("created_at")==c.get("updated_at") and hashlib.sha256(body.encode()).hexdigest()==record["expectedBodySha256"],"owner decision mutable or wrong body")
     need("GitGuardian incident 43959665" in body and "OWNER_AUTHORIZED_FALSE_POSITIVE_DISPOSITION" in body,"owner scope not explicit")
 
+def enforce_draft_policy_route(root,event,event_name,token):
+    if event_name not in ('pull_request','pull_request_review'): return
+    number=event.get('pull_request',{}).get('number')
+    need(type(number) is int and number>0,'missing authenticated PR number')
+    pr=api('/pulls/'+str(number),token)
+    if not pr.get('draft'): return # existing independent human route retained
+    location=root/CONTROL_DIR/'sole-owner-policy.py'
+    spec=importlib.util.spec_from_file_location('sole_owner_proposal',location)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    m=module.read_policy(root/CONTROL_DIR/'sole-owner-policy.json',SOLE_OWNER_POLICY_SHA)
+    module.verify_proposal_event(pr,git(root,'rev-parse','HEAD').strip(),git(root,'rev-parse','HEAD^{tree}').strip(),m)
+
 def identify_review(root,event,event_name,token):
     head=git(root,"rev-parse","HEAD").strip();tree_sha=git(root,"rev-parse","HEAD^{tree}").strip()
     if event_name in ("pull_request","pull_request_review"):
@@ -157,6 +171,7 @@ def route(root,candidate,historical,manifest_file,event,event_name,token):
     need(git(candidate,"rev-parse","HEAD").strip()==CANDIDATE and git(candidate,"rev-parse","HEAD^{tree}").strip()==CANDIDATE_TREE,"wrong immutable qualified candidate")
     require_delta(tree(candidate),tree(root))
     need(bool(token),"authenticated review required")
+    enforce_draft_policy_route(root,event,event_name,token)
     reviewed,ids=identify_review(root,event,event_name,token)
     verify_live_prerequisites(reviewed,m,token)
     # This is only permission to execute exact successor qualification lanes,

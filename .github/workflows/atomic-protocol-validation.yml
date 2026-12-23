@@ -72,6 +72,7 @@ jobs:
           set -euo pipefail
           python3 -B -m unittest discover -s scripts -p test_atomic_producer_inputs.py
           python3 -B tools/AccountingSuccessorGraph/test-select-atomic-graph.py
+          python3 -B tools/AccountingSuccessorGraph/test-sole-owner-policy.py
           python3 -B tools/AccountingSuccessorGraph/select-atomic-graph.py . .qualified-candidate .reviewed-historical tools/AccountingSuccessorGraph/graph-envelope.json
   historical-protocol:
     needs: graph-selection

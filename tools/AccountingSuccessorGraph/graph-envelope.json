@@ -354,7 +354,10 @@
     "tools/AccountingSuccessorGraph/select-atomic-graph.py",
     "tools/AccountingSuccessorGraph/test-select-atomic-graph.py",
     "tools/AccountingSuccessorGraph/historical-atomic-protocol-validation.yml",
-    "tools/AccountingSuccessorGraph/INTEGRATION-REVIEW.md"
+    "tools/AccountingSuccessorGraph/INTEGRATION-REVIEW.md",
+    "tools/AccountingSuccessorGraph/sole-owner-policy.json",
+    "tools/AccountingSuccessorGraph/sole-owner-policy.py",
+    "tools/AccountingSuccessorGraph/test-sole-owner-policy.py"
   ],
   "nativeProofRuns": [
     {
