@@ -1,0 +1,78 @@
+name: Accounting legacy outer Auth standalone package diagnostic (no publish)
+on:
+  pull_request:
+    branches: [codex/accounting-outer-defaults-standalone-proof-20261223]
+permissions:
+  contents: read
+jobs:
+  standalone-auth-restore-compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AuthService
+          ref: 74e5c9eda8696ebe9cf5c2dcd30321148b32ff0b
+          path: dependencies/Legacy.Maliev.AuthService
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+          ref: 7edcd961024868513fd5f373cab3dcb261197f77
+          path: dependencies/Legacy.Maliev.ServiceDefaults
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+          ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+          path: dependencies/Legacy.Maliev.CompatibilityContracts
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        with:
+          dotnet-version: 10.0.403
+      - name: Exact Auth and independently vetted Defaults disposable transforms
+        run: |
+          set -euo pipefail
+          ctl=control/tools/AccountingOuterAuthDiagnostic
+          mkdir -p evidence
+          python -B "$ctl/test.py"
+          python -OB "$ctl/test.py"
+          python -B "$ctl/verify.py" prepare dependencies | tee evidence/source.json
+      - name: Exact standalone Auth restore and production compile, no execution
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE"
+          selector="$(mktemp -d "$RUNNER_TEMP/outer-auth-sdk.XXXXXX")"
+          printf '%s\n' '{"sdk":{"version":"10.0.403","rollForward":"disable"}}' > "$selector/global.json"
+          cp "$selector/global.json" "$root/evidence/sdk-selector.json"
+          cd "$selector"
+          dotnet --version | tee "$root/evidence/sdk.txt"
+          test "$(dotnet --version)" = 10.0.403
+          export GITHUB_ACTIONS=false
+          for label in infrastructure api tests; do
+            case "$label" in
+              infrastructure) project="$root/dependencies/Legacy.Maliev.AuthService"/Legacy.Maliev.AuthService.Infrastructure/Legacy.Maliev.AuthService.Infrastructure.csproj ;;
+              api) project="$root/dependencies/Legacy.Maliev.AuthService"/Legacy.Maliev.AuthService.Api/Legacy.Maliev.AuthService.Api.csproj ;;
+              tests) project="$root/dependencies/Legacy.Maliev.AuthService"/Legacy.Maliev.AuthService.Tests/Legacy.Maliev.AuthService.Tests.csproj ;;
+            esac
+            dotnet restore "$project" --force-evaluate -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror
+            dotnet package list --project "$project" --include-transitive --format json --no-restore > "$root/evidence/$label-inventory.json"
+            dotnet package list --project "$project" --vulnerable --include-transitive --format json --no-restore > "$root/evidence/$label-vulnerabilities.json"
+          done
+          dotnet build "$root/dependencies/Legacy.Maliev.AuthService"/Legacy.Maliev.AuthService.Api/Legacy.Maliev.AuthService.Api.csproj --no-restore -c Release -warnaserror
+      - name: Strict Auth package inventory and source proof
+        run: |
+          set -euo pipefail
+          python -B control/tools/AccountingOuterAuthDiagnostic/verify.py audit dependencies evidence | tee evidence/result.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: accounting-outer-auth-standalone-diagnostic
+          path: evidence
+          retention-days: 7
+          if-no-files-found: error
