@@ -1,0 +1,73 @@
+name: Accounting evidence artifact v7 compatibility probe (synthetic only)
+on:
+  pull_request:
+    branches: [codex/accounting-registration-v6-review-20261223]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  artifact-shape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Create synthetic Accounting-shaped artifact fixture
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/accounting-fixture/runner-results/paid-invoice-wire"
+          printf 'synthetic-not-financial-proof\n' > "$RUNNER_TEMP/accounting-fixture/runner-results/synthetic.trx"
+          printf '{"synthetic":true}\n' > "$RUNNER_TEMP/accounting-fixture/runner-results/paid-invoice-wire/synthetic.json"
+          printf '{"fixture":"not-real-source-proof"}\n' > "$RUNNER_TEMP/accounting-fixture/source-proof.json"
+          printf 'must-not-be-uploaded\n' > "$RUNNER_TEMP/accounting-fixture/runner-results/.hidden"
+      - name: Existing v4 pinned uploader baseline
+        id: old
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: synthetic-accounting-v4
+          path: |
+            ${{ runner.temp }}/accounting-fixture/runner-results
+            ${{ runner.temp }}/accounting-fixture/source-proof.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Dependabot #90 proposed v7.0.2 pinned uploader
+        id: new
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: synthetic-accounting-v7
+          path: |
+            ${{ runner.temp }}/accounting-fixture/runner-results
+            ${{ runner.temp }}/accounting-fixture/source-proof.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Checkout isolated review verifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Authenticate actual native ZIPs and compare path/content shape
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OLD_ID: ${{ steps.old.outputs.artifact-id }}
+          NEW_ID: ${{ steps.new.outputs.artifact-id }}
+          OLD_DIGEST: ${{ steps.old.outputs.artifact-digest }}
+          NEW_DIGEST: ${{ steps.new.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/artifact-proof"
+          for kind in OLD NEW; do
+            id_var="${kind}_ID"; id="${!id_var}"
+            [[ "$id" =~ ^[0-9]+$ ]]
+            endpoint="https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+            curl --fail --silent --show-error -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$endpoint" -o "$RUNNER_TEMP/artifact-proof/$kind.json"
+            curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$endpoint/zip" -o "$RUNNER_TEMP/artifact-proof/$kind.zip"
+          done
+          python3 -B tools/AccountingArtifactV7Probe/test-artifact-probe.py
+          python3 -B tools/AccountingArtifactV7Probe/verify-artifact-probe.py "$RUNNER_TEMP/artifact-proof" "$RUNNER_TEMP/accounting-fixture" > "$RUNNER_TEMP/artifact-proof/proof.json"
+          cat "$RUNNER_TEMP/artifact-proof/proof.json"
+      - name: Preserve only synthetic result metadata
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-v7-synthetic-compatibility-proof
+          path: ${{ runner.temp }}/artifact-proof/proof.json
+          if-no-files-found: error
+          retention-days: 7
