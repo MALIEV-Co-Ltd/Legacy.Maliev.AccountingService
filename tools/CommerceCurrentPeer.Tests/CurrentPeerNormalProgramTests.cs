@@ -369,6 +369,17 @@ public sealed class CurrentPeerNormalProgramTests(CurrentPeerNormalPostgres data
                     uri.AbsolutePath.StartsWith("/internal/invoice-creation/operations/", StringComparison.Ordinal)
                     && uri.AbsolutePath.EndsWith("/financial-ownership", StringComparison.Ordinal))
                 {
+                    // Record only boolean predicates from the synthetic test JWT; never the JWT or claim values.
+                    var token = new JwtSecurityTokenHandler().ReadJwtToken(request.Headers.Authorization!.Parameter!);
+                    var subjects = token.Claims.Where(c => c.Type == "sub").Select(c => c.Value).ToArray();
+                    var kinds = token.Claims.Where(c => c.Type == "identity_kind").Select(c => c.Value).ToArray();
+                    var permissions = token.Claims.Where(c => c.Type == "permissions").Select(c => c.Value).ToArray();
+                    owner.BoundaryTrace.Enqueue("ownership-token predicates:" +
+                        $" expected-subject={subjects is ["service:legacy-auth"] or ["service:legacy-quotation"]}" +
+                        $" service-kind={kinds is ["service"]}" +
+                        $" exact-read-permission={permissions.Contains("legacy.accounting.invoice-financial-ownership.read")}" +
+                        $" wildcard={permissions.Any(p => p.Contains('*'))}" +
+                        $" forbidden-claim={token.Claims.Any(c => c.Type is "executor" or "sid" or "role" or System.Security.Claims.ClaimTypes.Role)}");
                     using var account = new HttpMessageInvoker(owner.Account.Server.CreateHandler());
                     return await account.SendAsync(request, cancellationToken);
                 }
@@ -405,6 +416,7 @@ public sealed class CurrentPeerNormalProgramTests(CurrentPeerNormalPostgres data
                         ("service:legacy-accounting", "legacy.quotations.update") => true,
                         _ => false
                     };
+                    owner.BoundaryTrace.Enqueue($"synthetic-IAM allowed={allowed}");
                     return new HttpResponseMessage(HttpStatusCode.OK)
                     {
                         Content = JsonContent.Create(new
