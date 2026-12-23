@@ -1,0 +1,1767 @@
+[
+  {
+    "path": ".dockerignore",
+    "mode": "100644",
+    "blob": "a57a86c6e090914913b753d06e6eb86d1d48d7bd"
+  },
+  {
+    "path": ".gitattributes",
+    "mode": "100644",
+    "blob": "eb143e5370a2461f96f4610df1f6e30828c5639f"
+  },
+  {
+    "path": ".github/dependabot.yml",
+    "mode": "100644",
+    "blob": "e3070bef6f76e19328b92aabd1f9bb89562b6728"
+  },
+  {
+    "path": ".github/workflows/_build-and-test.yml",
+    "mode": "100644",
+    "blob": "53e23fd79bc4fbf1e4a23c515b7f3b50c66c678b"
+  },
+  {
+    "path": ".github/workflows/accounting-child-list-source.yml",
+    "mode": "100644",
+    "blob": "781ce27076c98a6ca6c7fdef227c51d2671bf18c"
+  },
+  {
+    "path": ".github/workflows/accounting-custody-source-controls.yml",
+    "mode": "100644",
+    "blob": "586a7c7ff372779e10c93270586b8948217f0f52"
+  },
+  {
+    "path": ".github/workflows/atomic-focused-validation.yml",
+    "mode": "100644",
+    "blob": "e19cab750797f8fb8b17d277f746447e4d9b21bf"
+  },
+  {
+    "path": ".github/workflows/atomic-protocol-validation.yml",
+    "mode": "100644",
+    "blob": "50f2effe3577610d45f3b38e20034051bd5379fa"
+  },
+  {
+    "path": ".github/workflows/ci-develop.yml",
+    "mode": "100644",
+    "blob": "c1bf874ecf39eab2864889fb4f2d8b38d1017bb0"
+  },
+  {
+    "path": ".github/workflows/ci-main.yml",
+    "mode": "100644",
+    "blob": "278f2c0fc0960228a005b33ff5253bd364392d3e"
+  },
+  {
+    "path": ".github/workflows/ci-staging.yml",
+    "mode": "100644",
+    "blob": "a069e91ab4fbd614302a6a1f73e1182a181ebb2c"
+  },
+  {
+    "path": ".github/workflows/commerce-build-driver-controls.yml",
+    "mode": "100644",
+    "blob": "712d9c9a6e004e370c4b5a81e067a0fe79f2ab99"
+  },
+  {
+    "path": ".github/workflows/commerce-source-intake.yml",
+    "mode": "100644",
+    "blob": "cb6372434231bfbecd7ab583a1401958e7129af5"
+  },
+  {
+    "path": ".github/workflows/employee-completion.yml",
+    "mode": "100644",
+    "blob": "5cf24465287e03b3e7f5024ddb74124735de7785"
+  },
+  {
+    "path": ".github/workflows/invoice-master-query-source.yml",
+    "mode": "100644",
+    "blob": "84903f15f4bfa754ad5ed70739b36ceab61abe8c"
+  },
+  {
+    "path": ".github/workflows/invoice-notification-focused.yml",
+    "mode": "100644",
+    "blob": "4f2b89db3adf73c3ffc48aa4b3d0a17db8ca80ee"
+  },
+  {
+    "path": ".github/workflows/invoice-receipt-file-metadata-source.yml",
+    "mode": "100644",
+    "blob": "b8442da4005f946fb33e3a2461c7519804997019"
+  },
+  {
+    "path": ".github/workflows/invoice-receipt-file-parent-source.yml",
+    "mode": "100644",
+    "blob": "704fee95030bf4632eaede2a4bd620c57214b377"
+  },
+  {
+    "path": ".github/workflows/invoice-receipt-master-date-source.yml",
+    "mode": "100644",
+    "blob": "efce3a640b830a7d2477cad124affcc41768fbea"
+  },
+  {
+    "path": ".github/workflows/invoice-receipt-master-scalar-source.yml",
+    "mode": "100644",
+    "blob": "28090276c60a06a63a1d38fa0c239b68c8a8ea02"
+  },
+  {
+    "path": ".github/workflows/invoice-receipt-order-item-source.yml",
+    "mode": "100644",
+    "blob": "bbc7e2d06d9d1afc65d77bb3000c8ba468321938"
+  },
+  {
+    "path": ".github/workflows/joined-public-validation.yml",
+    "mode": "100644",
+    "blob": "db313b0dd78be0d808e09cbb1e66f9aad8355a7c"
+  },
+  {
+    "path": ".github/workflows/master-source-strings.yml",
+    "mode": "100644",
+    "blob": "99e43428dc7cefa2af32acba857f89a6e1886d3e"
+  },
+  {
+    "path": ".github/workflows/paid-invoice-wire.yml",
+    "mode": "100644",
+    "blob": "704b3625b4dd64b662110720569dc6e78fb00a01"
+  },
+  {
+    "path": ".github/workflows/payment-date-currency.yml",
+    "mode": "100644",
+    "blob": "b630bfb26b83c0fe43e163ab69a0ef2c22f7a206"
+  },
+  {
+    "path": ".github/workflows/payment-file-metadata-source.yml",
+    "mode": "100644",
+    "blob": "7f17c997a2ccc967a861f9dc8158c5520274e5e9"
+  },
+  {
+    "path": ".github/workflows/payment-master-query-source.yml",
+    "mode": "100644",
+    "blob": "24adc4372666fe00dd8f5a8cfb5bec8ceec20e6b"
+  },
+  {
+    "path": ".github/workflows/payment-read-defaults-source.yml",
+    "mode": "100644",
+    "blob": "c467054f69840469cd5b7e36464afbd27f608ad1"
+  },
+  {
+    "path": ".github/workflows/payment-summary-identity.yml",
+    "mode": "100644",
+    "blob": "f55103ecbc25b8e3fcdbfcc0e7767d1920f1f66c"
+  },
+  {
+    "path": ".github/workflows/pr-validation.yml",
+    "mode": "100644",
+    "blob": "ffd85ed0fe4bb9baf01ed01a4d17dd7c445169c3"
+  },
+  {
+    "path": ".github/workflows/publish-image.yml",
+    "mode": "100644",
+    "blob": "417d18792464bf954c9ae8946e6530dd523f7e95"
+  },
+  {
+    "path": ".github/workflows/receipt-create-retry.yml",
+    "mode": "100644",
+    "blob": "4a3b79a7870aaa69f60bafac486cd8659a096e7f"
+  },
+  {
+    "path": ".github/workflows/receipt-invoice-cache.yml",
+    "mode": "100644",
+    "blob": "0d4f01fd8293b49f3ca46a3c3f7033fe4d6c5e2e"
+  },
+  {
+    "path": ".github/workflows/receipt-master-query-source.yml",
+    "mode": "100644",
+    "blob": "2e9362e2f571043822f997e364f98be3dbdfe517"
+  },
+  {
+    "path": ".gitignore",
+    "mode": "100644",
+    "blob": "dbd5ead038f250ce988955e8d48c520aa42cde97"
+  },
+  {
+    "path": "AGENTS.md",
+    "mode": "100644",
+    "blob": "95eaf58a0bad02d5cd4da345209484244ead1748"
+  },
+  {
+    "path": "Directory.Build.props",
+    "mode": "100644",
+    "blob": "048a1e1ec94e4f6c9875563554eb159cc5b6ec41"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/Authorization/AccountingIamComposition.cs",
+    "mode": "100644",
+    "blob": "67c677fb26d479013d056d5afbde1857eb13a87a"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/Authorization/AccountingPermissions.cs",
+    "mode": "100644",
+    "blob": "c662f15ab3ce7db3afe8ee69058dd4a60089e8e8"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/Authorization/InvoiceCompletionCapabilityVerifier.cs",
+    "mode": "100644",
+    "blob": "4096f715b0ab771e4973bb0212564a9d4cdddf07"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/Authorization/InvoiceCreationDelegationVerifier.cs",
+    "mode": "100644",
+    "blob": "ecf694088203bb8d55d1e9250fdb1007cd3ec608"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/Controllers/CrudController.cs",
+    "mode": "100644",
+    "blob": "78fb47432c4a2c4a165e55b5f5d0559b029908d7"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/Controllers/InvoiceControllers.cs",
+    "mode": "100644",
+    "blob": "57c6774757de1713f10f51d1b17f87d24f02daa6"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/Controllers/InvoiceCreationController.cs",
+    "mode": "100644",
+    "blob": "b20bddfa64e18ebc13bc7cb0e4f3cb0b94663fae"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/Controllers/InvoiceFinancialOwnershipController.cs",
+    "mode": "100644",
+    "blob": "cbbcd44afd55ca832b6314f978259d5f5886a6d1"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/Controllers/InvoiceReceiptWorkflowController.cs",
+    "mode": "100644",
+    "blob": "f8889ef638d80106e0831fe0492ab6f2fc0607ca"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/Controllers/PaymentCatalogControllers.cs",
+    "mode": "100644",
+    "blob": "2435e813eb4d6bc7aef6f65c17d20920722e057d"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/Controllers/PaymentRecordControllers.cs",
+    "mode": "100644",
+    "blob": "e78df9085fa87b1981d0bf2555bd488f64cbb244"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/Controllers/ReceiptControllers.cs",
+    "mode": "100644",
+    "blob": "b7b7a21e4a2601d31ffbdbf452d85562b4139a9e"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/Dockerfile",
+    "mode": "100644",
+    "blob": "88eed4c2ba3f676fc1b1d06e765f1d7d677c9652"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/IdempotentCreates.cs",
+    "mode": "100644",
+    "blob": "63a1f42fc3065aa882d1caff06bbed3a2494e9bf"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/InvoiceNotificationRegistration.cs",
+    "mode": "100644",
+    "blob": "4de94ae7287fcd97d1e9e3fc4747ef7607be55cf"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/Legacy.Maliev.AccountingService.Api.csproj",
+    "mode": "100644",
+    "blob": "67085e0933e695ddc980a009276827d5dfbe08d3"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/Program.cs",
+    "mode": "100644",
+    "blob": "53ea629fada39fe0877a25cf78f56f38a1a86d35"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/Properties/launchSettings.json",
+    "mode": "100644",
+    "blob": "5b49ab6aa8f800b7ed4a376abb9ccf0942625251"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/appsettings.Development.json",
+    "mode": "100644",
+    "blob": "0c208ae9181e5e5717e47ec1bd59368aebc6066e"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Api/appsettings.json",
+    "mode": "100644",
+    "blob": "4d9911035e74b89b965606ac997f354ab7501561"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Interfaces/IAccountingBoundaries.cs",
+    "mode": "100644",
+    "blob": "afcbb60cf369da24905b28b58cf13f5b1aad0efb"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Interfaces/IInvoiceCreationBoundaries.cs",
+    "mode": "100644",
+    "blob": "e55ed3dec3d810ea44e5c43b9037435c68aedac1"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Interfaces/IInvoiceNotificationCorrelationStore.cs",
+    "mode": "100644",
+    "blob": "edf51d8e529a820159012c96448dc4cc08f6b33f"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Interfaces/IInvoiceNotificationPhaseStore.cs",
+    "mode": "100644",
+    "blob": "59d87949716c65129203828cf4455dd5a6dbe666"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Interfaces/IInvoiceNotificationWorkflow.cs",
+    "mode": "100644",
+    "blob": "3675f0b5cfd2b47de83ee8c2b72d82586286e368"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Interfaces/IReceiptWorkflowBoundaries.cs",
+    "mode": "100644",
+    "blob": "231642a13f189ca0b85aec79a4b4ff8fe0e401fd"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Legacy.Maliev.AccountingService.Application.csproj",
+    "mode": "100644",
+    "blob": "4baad241e1aea3bf003c241dfc90c3b5c95f242e"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Models/AccountingModels.cs",
+    "mode": "100644",
+    "blob": "bb840e073017dbe3269a32fadbecd3f17b5e3dbe"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Models/InvoiceCreationModels.cs",
+    "mode": "100644",
+    "blob": "a518c487edb504207dc39fe2dc6ef061ca327b03"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Models/InvoiceEmployeeCompletionPhase.cs",
+    "mode": "100644",
+    "blob": "2ac0a78b6916c43bb950d1c9f1ad6838d3d18dd9"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Models/InvoiceFinancialOwnership.cs",
+    "mode": "100644",
+    "blob": "fa229508b2098d71c11cf11b80b2cbc1b1cae5d8"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Models/InvoiceNotificationCorrelationModels.cs",
+    "mode": "100644",
+    "blob": "3c4baa484ec2edc823735033c1bd5f917f78e037"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Models/InvoiceNotificationPayloadSnapshot.cs",
+    "mode": "100644",
+    "blob": "4a55b0c3f69e6130b66dc3016b15c233ffdb8159"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Models/InvoiceNotificationPhaseModels.cs",
+    "mode": "100644",
+    "blob": "9cf03dcde004b29530a00358da8e52a63618a784"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Models/InvoiceNotificationReceiptModels.cs",
+    "mode": "100644",
+    "blob": "df15cf2309aa39dd871ef76652c7998c269e41a9"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Models/InvoiceQuotationOperationReceipt.cs",
+    "mode": "100644",
+    "blob": "e9ce8e9b061560d247901e4575c10009b116dd27"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Models/PaidInvoiceOutcomeReadback.cs",
+    "mode": "100644",
+    "blob": "8839bfbb1ed8290ff000e3caec21ade1f420d0ec"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Models/ReceiptWorkflowModels.cs",
+    "mode": "100644",
+    "blob": "7a123cc5681875baaf17cc7f67d4957f83258889"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Services/InvoiceCreationWorkflowService.cs",
+    "mode": "100644",
+    "blob": "012109740c07ef312d052d8a783206b9cf1b97bb"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Services/InvoiceNotificationCorrelationBinding.cs",
+    "mode": "100644",
+    "blob": "f77ddbb8e477434656208d8a3106aa0aa3e867a3"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Services/InvoiceNotificationReceiptBinding.cs",
+    "mode": "100644",
+    "blob": "af55539c98cd4f9841156121f9498ca72dc4dd9b"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Application/Services/ReceiptWorkflowService.cs",
+    "mode": "100644",
+    "blob": "696ee5565255af1fe3f9efd29b634b1b208bf8b5"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/AccountingDbContextFactories.cs",
+    "mode": "100644",
+    "blob": "903b7f0f8f3fc9f985ac92e47849a61ae61b7015"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/AccountingDbContexts.cs",
+    "mode": "100644",
+    "blob": "665036558aba09b6ed08a368f5d3bbbc03191c08"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/AccountingRepository.cs",
+    "mode": "100644",
+    "blob": "423475b881697c6ecf36dce07ab72e2c81947f4c"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/DistributedAccountingCache.cs",
+    "mode": "100644",
+    "blob": "c926f306f6bdc1859df7c17f2f36b0505705207d"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/InvoiceCreationAdmission.cs",
+    "mode": "100644",
+    "blob": "55efd48f0593f2f8bb686217f9c1b055ff107c17"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/InvoiceCreationDownstreamClients.cs",
+    "mode": "100644",
+    "blob": "a280f72a8d962bf86cce93805dcb44ab92c98f9c"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/InvoiceCreationJournal.cs",
+    "mode": "100644",
+    "blob": "fb61d8a78f85ee53e9808d30daac25c49af83a80"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/InvoiceCreationStore.cs",
+    "mode": "100644",
+    "blob": "2be331334901b80e648c0391e378fe9e31b6f21d"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/InvoiceEmployeeCompletionStore.cs",
+    "mode": "100644",
+    "blob": "e3f2dc4f44d91e961655c107b7dcc7f066097405"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/InvoiceEmployeeQuotationCompletionClient.cs",
+    "mode": "100644",
+    "blob": "73ba1ea148ac1a89ab8ec6f0720b92e59af65d4a"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/InvoiceFinancialOwnershipStore.cs",
+    "mode": "100644",
+    "blob": "91797b8d17aa4d49b35250093e5c4c7e94021e02"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/InvoiceNotificationCorrelationReadiness.cs",
+    "mode": "100644",
+    "blob": "9facf76077ba7a42fea659949b633fac22c2ad41"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/InvoiceNotificationCorrelationRow.cs",
+    "mode": "100644",
+    "blob": "0db7cb77c6d1217e58a31dbd9a220a787df6b239"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/InvoiceNotificationCorrelationStore.cs",
+    "mode": "100644",
+    "blob": "fe84d367fdbe57807beec1e69406f18ebd622635"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/InvoiceNotificationIntentClient.cs",
+    "mode": "100644",
+    "blob": "ed45e5fa005c480a2ea56bef3cc3ec9fd5d36b54"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/InvoiceNotificationWorkflow.cs",
+    "mode": "100644",
+    "blob": "5283b149c5e53c25108b65c8632af3517267269d"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Legacy.Maliev.AccountingService.Data.csproj",
+    "mode": "100644",
+    "blob": "7434ce2db9ecd174d55e8ec50d097a5293c46c83"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/MasterStringConstraints.cs",
+    "mode": "100644",
+    "blob": "56aae0846b8e4b43dab4aeb3b7d42014d235729d"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20260715055541_InitialPostgres.Designer.cs",
+    "mode": "100644",
+    "blob": "5999b92ab89c671b024bbe9e5a5fbbdd751071a9"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20260715055541_InitialPostgres.cs",
+    "mode": "100644",
+    "blob": "87712d304be34ca56c92834817c5323f1fc4862c"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20260721024204_FixTimestampAndInvoiceColumnCasing.Designer.cs",
+    "mode": "100644",
+    "blob": "6e3d1aae4fbb5bec74ddb31eab75fb2be315225f"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20260721024204_FixTimestampAndInvoiceColumnCasing.cs",
+    "mode": "100644",
+    "blob": "9a07f1386b7e2739688691472ad42ce828598c5d"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20260905113336_AddInvoiceMarketingAttribution.Designer.cs",
+    "mode": "100644",
+    "blob": "427e7d57442f01bec496218232159fac95ee2643"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20260905113336_AddInvoiceMarketingAttribution.cs",
+    "mode": "100644",
+    "blob": "93277a3d323077de6c863f2e445bbf6d8be8f8e5"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20260928094829_AddInvoiceCreationAdmission.Designer.cs",
+    "mode": "100644",
+    "blob": "7cb6a57cefc7dd2659c0081ccd65e00fe4623d03"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20260928094829_AddInvoiceCreationAdmission.cs",
+    "mode": "100644",
+    "blob": "7011da86623250a7163f99f9982ab81b62836e04"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20261001105037_AddInvoiceNotificationCorrelation.Designer.cs",
+    "mode": "100644",
+    "blob": "a4c55af7314b7485bbff01aa0a86e7b0d5bd5994"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20261001105037_AddInvoiceNotificationCorrelation.cs",
+    "mode": "100644",
+    "blob": "b4316ccadf7fefc36b6a66d60d1ab9e2dae39b0d"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20261001133820_RetainInvoiceNotificationReceipt.Designer.cs",
+    "mode": "100644",
+    "blob": "acb274f261d72ffe0df33848691a82923766abbe"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20261001133820_RetainInvoiceNotificationReceipt.cs",
+    "mode": "100644",
+    "blob": "06ac417c71ae2849610b0a602e6c3d7e9b6c961e"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20261005210000_RetainInvoiceCreationOriginAndFinancialResult.Designer.cs",
+    "mode": "100644",
+    "blob": "804b53bc6affebb8f60e24f8323a6fafa3cf4884"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20261005210000_RetainInvoiceCreationOriginAndFinancialResult.cs",
+    "mode": "100644",
+    "blob": "89c8bf835d8983ef5b86bd88810f174629369222"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20261006140000_RetainInvoiceFinancialOwnership.Designer.cs",
+    "mode": "100644",
+    "blob": "fe274a33ce52ade0d3818fc0f6a02234aa2aab70"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20261006140000_RetainInvoiceFinancialOwnership.cs",
+    "mode": "100644",
+    "blob": "e63f3ba63af5767af536b00ffbf11b746d7a8430"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20261006160000_RequireFileMetadata.Designer.cs",
+    "mode": "100644",
+    "blob": "5a7b02e37c7f2e6c1483c4f5c7930e12727e5fec"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20261006160000_RequireFileMetadata.cs",
+    "mode": "100644",
+    "blob": "c00034589bc63d1fbaa870c71bb75de16dd799b6"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20261007100000_RequireInvoiceMasterSourceStrings.Designer.cs",
+    "mode": "100644",
+    "blob": "ef2eff765409c2e5cf49379e638a7c67ce83f00e"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/20261007100000_RequireInvoiceMasterSourceStrings.cs",
+    "mode": "100644",
+    "blob": "5e9d2f38122d3f9dcffdeb00537c340b3dfe4c1b"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Invoice/InvoiceDbContextModelSnapshot.cs",
+    "mode": "100644",
+    "blob": "213df9120a8f3537a16579cc17ef45f4afc32d22"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Payment/20260715055536_InitialPostgres.Designer.cs",
+    "mode": "100644",
+    "blob": "5daac2915263712ee85336c53644fa7c596b8c43"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Payment/20260715055536_InitialPostgres.cs",
+    "mode": "100644",
+    "blob": "16624616db8159e0a6340d5720730d9ba11ce26d"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Payment/20260721024322_FixTimestampColumnType.Designer.cs",
+    "mode": "100644",
+    "blob": "02a41da322a8b9d4d38df1ac1d5864a52d17f638"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Payment/20260721024322_FixTimestampColumnType.cs",
+    "mode": "100644",
+    "blob": "fc1f6316b93dc9834d00849c73b07a6b4bd68959"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Payment/20261006180000_RequirePaymentFileMetadata.Designer.cs",
+    "mode": "100644",
+    "blob": "4101e41972d8a974e2348e08d67bcc05a71e910d"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Payment/20261006180000_RequirePaymentFileMetadata.cs",
+    "mode": "100644",
+    "blob": "c89143f6a4ffc1be752d4c5ca993685880f0921b"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Payment/20261007100000_RequirePaymentMasterSourceStrings.Designer.cs",
+    "mode": "100644",
+    "blob": "5d3944316cf5f567e153fa4ffbc8128d845d8144"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Payment/20261007100000_RequirePaymentMasterSourceStrings.cs",
+    "mode": "100644",
+    "blob": "18f48595a175c9e95362e386fa3f7774df4c58e6"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Payment/PaymentDbContextModelSnapshot.cs",
+    "mode": "100644",
+    "blob": "e001f80914e1a1995db393e6fb80f2adeaa7a64a"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Receipt/20260715055545_InitialPostgres.Designer.cs",
+    "mode": "100644",
+    "blob": "12b301ad726f39ca2d28f6346c634842beb3f6c7"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Receipt/20260715055545_InitialPostgres.cs",
+    "mode": "100644",
+    "blob": "a010935fc0348abe93a37b1d5986487707eed3ea"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Receipt/20260721024327_FixTimestampColumnType.Designer.cs",
+    "mode": "100644",
+    "blob": "cc0410c8a64de8a2092ea3d9e1b1ee19cd9da0e1"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Receipt/20260721024327_FixTimestampColumnType.cs",
+    "mode": "100644",
+    "blob": "4311ff4a14f817af182f0be8f0af685ac5b5b654"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Receipt/20260927184934_PreserveNullableAmountPaid.Designer.cs",
+    "mode": "100644",
+    "blob": "7f6f5db7b2223401ac3996f3762565ca6f10f915"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Receipt/20260927184934_PreserveNullableAmountPaid.cs",
+    "mode": "100644",
+    "blob": "fac458cc606496219541df5e07e1140694a95c15"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Receipt/20261006160000_RequireFileMetadata.Designer.cs",
+    "mode": "100644",
+    "blob": "23e6c9e9dd475b8497c51afb729d0c7f62178056"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Receipt/20261006160000_RequireFileMetadata.cs",
+    "mode": "100644",
+    "blob": "b83889c90dcfd591bd4fe5d539adc5342882c6cc"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Receipt/20261007100000_RequireReceiptMasterSourceStrings.Designer.cs",
+    "mode": "100644",
+    "blob": "f87aee2945d8788c346c5cec245f9fb20f90a7b8"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Receipt/20261007100000_RequireReceiptMasterSourceStrings.cs",
+    "mode": "100644",
+    "blob": "6f787a9553effc7cfe9140af6b810e8d4a5efd84"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/Migrations/Receipt/ReceiptDbContextModelSnapshot.cs",
+    "mode": "100644",
+    "blob": "fefe0c54ef5519a449a7a9e424eb4e46bb1841da"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/PostgresInvoiceCreationLock.cs",
+    "mode": "100644",
+    "blob": "8a2f562adb62b30894084b93c7d3b9684f474a7c"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/PostgresReceiptOperationLock.cs",
+    "mode": "100644",
+    "blob": "5b3c7e297841ffd4984ccf2e578ed153246f39fe"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/ReceiptDownstreamClients.cs",
+    "mode": "100644",
+    "blob": "004ccb2810ff95ed0f33bb152bb7483441259c06"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/ReceiptOperationJournal.cs",
+    "mode": "100644",
+    "blob": "bf6c0c1a23848c6adc3c72b4c08333d60a67cff5"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Data/ReceiptWorkflowStore.cs",
+    "mode": "100644",
+    "blob": "514376de0ad192b60db2dcab82740f510bf53209"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Domain/Invoice/Invoice.cs",
+    "mode": "100644",
+    "blob": "aa727c4178f9596225a5f9e7c68ef39f9ef9058b"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Domain/Invoice/InvoiceFile.cs",
+    "mode": "100644",
+    "blob": "a522ebe49f1f329b05d8b7e2806d76de425c089e"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Domain/Invoice/InvoiceOrderItem.cs",
+    "mode": "100644",
+    "blob": "fca554c87627eca780f994e03c4bf291022f2cfd"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Domain/Legacy.Maliev.AccountingService.Domain.csproj",
+    "mode": "100644",
+    "blob": "3126966b9fd5142a991d9a53e33bf6c9de8047c1"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Domain/Payment/Account.cs",
+    "mode": "100644",
+    "blob": "07a33af40190a30ad161fb1444f39176070455ce"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Domain/Payment/Payment.cs",
+    "mode": "100644",
+    "blob": "1e6eb18aef3410522127b0ae5af37d3da6762926"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Domain/Payment/PaymentDirection.cs",
+    "mode": "100644",
+    "blob": "69ed6d327bffe2b1cf50c081b2c3dc919f55b271"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Domain/Payment/PaymentFile.cs",
+    "mode": "100644",
+    "blob": "927efc3a06e3f21305181fca3a80708b00714037"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Domain/Payment/PaymentMethod.cs",
+    "mode": "100644",
+    "blob": "43607b0c0356f76f2aecc161f45c0f04ea9cc177"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Domain/Payment/PaymentType.cs",
+    "mode": "100644",
+    "blob": "b732cccabfc99f5a5aa413b6643b80e7a8e45f51"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Domain/Receipt/Receipt.cs",
+    "mode": "100644",
+    "blob": "4cefa19981cd6622b212be4965a46bfb697b6fd1"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Domain/Receipt/ReceiptFile.cs",
+    "mode": "100644",
+    "blob": "78c6d40532ef06792704fc541d7b9d2264015dcc"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Domain/Receipt/ReceiptOrderItem.cs",
+    "mode": "100644",
+    "blob": "feebaf07be6a56dd48c72f75908230981bfa73cd"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/AcceptedAuthProducerChainTests.cs",
+    "mode": "100644",
+    "blob": "b707ec413ffe83a63312cddba41e06f9e3a8f330"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/AccountingChildListSourceHttpTests.cs",
+    "mode": "100644",
+    "blob": "ffc5950c18aebc5f69beda290a11f2545e6f2af9"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/AccountingContractTests.cs",
+    "mode": "100644",
+    "blob": "9e07091f85a1b0420577d28869db351d2f5303ec"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/AccountingJwtExternalizationTests.cs",
+    "mode": "100644",
+    "blob": "a0d138b687e6a85bd13d0d35c5cd0b414f38900f"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/AccountingOpenApiHttpContractTests.cs",
+    "mode": "100644",
+    "blob": "d5bfbf5767d86269d5957e1544d23671f2dda4d3"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/AccountingOpenApiXmlHttpContractTests.cs",
+    "mode": "100644",
+    "blob": "3ec10886382872c6a46858012afcf678d877364e"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/AccountingPostgresMigrationTests.cs",
+    "mode": "100644",
+    "blob": "e904de7645436d8e0c6e033f9983d250d816ac7b"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/ApprovedInvoiceSchemaEvidenceTests.cs",
+    "mode": "100644",
+    "blob": "7ae0358b9028f32ff9379e4f6279fd4a53e5736c"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/ApprovedInvoiceSchemaFixture.cs",
+    "mode": "100644",
+    "blob": "bbd1feaf288398fb90adacf82b92b8d438502c97"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/Caching/DistributedAccountingCacheTests.cs",
+    "mode": "100644",
+    "blob": "76b7df9c29f464be2306ea742c7956658886ba91"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/Data/TimestampMigrationContractTests.cs",
+    "mode": "100644",
+    "blob": "840d43c69f317294c071108db438d45b83a86ae8"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/FinancialLoggingBoundaryTests.cs",
+    "mode": "100644",
+    "blob": "81abfc2ded933623b8095185f239ce4c9b18f5e0"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/Fixtures/AccountingBoundaryHttpFixture.cs",
+    "mode": "100644",
+    "blob": "e51cc65b32c2d95c3843d6a1a59bc657931e7e5c"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/Fixtures/ApprovedInvoiceSchema/approved-invoice-schema.json",
+    "mode": "100644",
+    "blob": "4599c0f822cd31d4fb47f45e63065be2863cac4a"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/Fixtures/ApprovedInvoiceSchema/approved-invoice-schema.sql",
+    "mode": "100644",
+    "blob": "80a75379f0d6e08544c4f4a37c8717e873cfdd43"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/Fixtures/ApprovedInvoiceSchema/origin.json",
+    "mode": "100644",
+    "blob": "8beef7adaab1178e954ddaa1bf7854cfcf6c2b7c"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/Fixtures/InvoiceDelegationChainFixture.cs",
+    "mode": "100644",
+    "blob": "11bb48d5ff6884f2d1a411d32dcc3d30d13cdd1b"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/Fixtures/PaymentListHttpFixture.cs",
+    "mode": "100644",
+    "blob": "cfc37a62046aa9b3db018687708bedcd91279b0f"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceCompletionCapabilityVerifierTests.cs",
+    "mode": "100644",
+    "blob": "cf5bd6845636f8cf97d36c2d209cbbd55a4ddd53"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceCreationAdmissionPostgresTests.cs",
+    "mode": "100644",
+    "blob": "8b511eaaf209742d70a70f30349b2ae098e45141"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceCreationControllerContractTests.cs",
+    "mode": "100644",
+    "blob": "9050ff5a1e71b818ae5601b5e093058a5b5ad105"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceCreationDelegationVerifierTests.cs",
+    "mode": "100644",
+    "blob": "5a6ffe6e9ca788f532f1fb47a6e30aaf4fcb3019"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceCreationDownstreamClientTests.cs",
+    "mode": "100644",
+    "blob": "b33245136612343663353b781c66b8152ef1aef4"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceCreationOriginAdmissionTests.cs",
+    "mode": "100644",
+    "blob": "abfcb82f8d0445a3b14c686830d6b7e0405b3bf8"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceCreationWorkflowTests.cs",
+    "mode": "100644",
+    "blob": "3b9771f11381e3641f52952826b8e9c0ecc73891"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceDelegationChainHttpTests.cs",
+    "mode": "100644",
+    "blob": "5a1ac1b6d07e4600b05ac125e837db74a7dc54db"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceEmployeeCompletionAuthorityHttpTests.cs",
+    "mode": "100644",
+    "blob": "40424bc90117953eeff1d661b0e83f842c82a5bb"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceEmployeeCompletionPhasePostgresTests.cs",
+    "mode": "100644",
+    "blob": "5655b8bfde1fe97427c8ca5cc14edd76f763600d"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceEmployeeCompletionRegisteredTransportTests.cs",
+    "mode": "100644",
+    "blob": "f7b1a31f04e373822ee37f268842accaa87bbb83"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceEmployeeCompletionWorkflowTests.cs",
+    "mode": "100644",
+    "blob": "64d1940b9ebd40f27f2fafe81ffb86a274cf9c1f"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceEmployeeDecisionResumeWorkflowTests.cs",
+    "mode": "100644",
+    "blob": "c44a4f43d76d3ecab58f8b3a21fa808a9223fa66"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceEmployeePreparationErrorHttpTests.cs",
+    "mode": "100644",
+    "blob": "a1d172ab380404879b07ca3f4d2b7fd62b421fad"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceEmployeeQuotationCompletionClientTests.cs",
+    "mode": "100644",
+    "blob": "4791fac9a9977fcc40632ad9cd199d7c85525556"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceFinancialOwnershipHttpTests.cs",
+    "mode": "100644",
+    "blob": "e1fc8cfdd43e3c50c61e0b442567580a13522d7c"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceFinancialOwnershipPostgresTests.cs",
+    "mode": "100644",
+    "blob": "edcce21b815509d71b1a3674bb893e35317bca8b"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceFinancialOwnershipRegisteredOptionsTests.cs",
+    "mode": "100644",
+    "blob": "df98cd2d4dcf771bb64df7ec820deaa1b48bb531"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceFinancialPreparationOwnershipTests.cs",
+    "mode": "100644",
+    "blob": "57f58f16768c301fb11e7548cff20574982ac3a1"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceMasterQuerySourceHttpTests.cs",
+    "mode": "100644",
+    "blob": "bb803e6b376663d66842bf7830efc0cac3ea5596"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceNotificationConsumerTests.cs",
+    "mode": "100644",
+    "blob": "7094910fb4c7e9822d011dad448bcf8f7906392a"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceNotificationControllerRecoveryTests.cs",
+    "mode": "100644",
+    "blob": "ab6eb18abe9e89ce0259e355b26945d93024f47b"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceNotificationCorrelationBindingTests.cs",
+    "mode": "100644",
+    "blob": "71a3b0e9f8f85e767cef2e6c00ff424ab0eff76a"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceNotificationCorrelationFoundationTests.cs",
+    "mode": "100644",
+    "blob": "61be852bdb392bc38f8f1fd406dba14d06a1369f"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceNotificationIntentAcceptanceTests.cs",
+    "mode": "100644",
+    "blob": "ae5a0b1efd86ac2d0496172aa7d926e27e79f1e3"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceNotificationIntentReceiptTests.cs",
+    "mode": "100644",
+    "blob": "dfa634edd8ff73e65ea2ef88d18e86a64e6150d9"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceNotificationPayloadSnapshotTests.cs",
+    "mode": "100644",
+    "blob": "26156ae241c74fab7d0f939d02503ae5c29c8692"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceNotificationPhaseFenceContractTests.cs",
+    "mode": "100644",
+    "blob": "fad854ff1bb8d2e299da9a03cceb1a99156036d5"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceNotificationPhaseStoreTests.cs",
+    "mode": "100644",
+    "blob": "3375abea3ee1d91cb9c8922d65d07051f515769e"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceNotificationReceiptBindingTests.cs",
+    "mode": "100644",
+    "blob": "dcadce174257576660764e9b49e57f4b873f6396"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceNotificationRegistrationTests.cs",
+    "mode": "100644",
+    "blob": "5af4b270518c83c2166b9606149c6284d690c75b"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceNumberSourceHttpTests.cs",
+    "mode": "100644",
+    "blob": "f23735f6472d92bc3aad7a8f8f7fe59e713393de"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceReceiptFileMetadataHttpTests.cs",
+    "mode": "100644",
+    "blob": "f69041c3e1cb8c180c18bb00eb06385f5c73b71a"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceReceiptFileMetadataMigrationTests.cs",
+    "mode": "100644",
+    "blob": "94c4d5f0b13c99708aec96e939ca38dadaf4c523"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceReceiptFileParentSourceHttpTests.cs",
+    "mode": "100644",
+    "blob": "ce9eb2d5446b68608d227bcaba654ac164e87535"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceReceiptHttpRejectionTests.cs",
+    "mode": "100644",
+    "blob": "ce0dc100e392530776d9faf31ea56a03b253fd8c"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceReceiptMasterScalarSourceHttpTests.cs",
+    "mode": "100644",
+    "blob": "775f2c9e8377c820e3132670849827e44d95417d"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceReceiptOrderItemSourceHttpTests.cs",
+    "mode": "100644",
+    "blob": "03e6c7a3192138082e023673bc83ae9b851de686"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceReceiptPaymentDateSourceHttpTests.cs",
+    "mode": "100644",
+    "blob": "0f533c851ddbec52c7f0b04bb3c90d0bc59de5fb"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/InvoiceSourceAttributionWireTests.cs",
+    "mode": "100644",
+    "blob": "c5aa60803c99a667da6236fad0d0cb93b6c93d8f"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj",
+    "mode": "100644",
+    "blob": "a14eec9b9ba5fc94ec291015c97f9e90bd14fc48"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/MasterStringSourceHttpTests.cs",
+    "mode": "100644",
+    "blob": "a5dd546d65d3a91ca5522db7e306872f959f3318"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/MasterStringSourceMigrationTests.cs",
+    "mode": "100644",
+    "blob": "f79aaac212193e22460bb989ff53d16f179dc8ed"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/MasterStringSourceStoreTests.cs",
+    "mode": "100644",
+    "blob": "9d8f1eaa7433c999a765c1985684a933d079476c"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PaidInvoiceOutcomeReadbackTests.cs",
+    "mode": "100644",
+    "blob": "85138e95422993e5f7d7bc2f627d7c1e7e428b19"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PaidInvoiceOutcomeWireTests.cs",
+    "mode": "100644",
+    "blob": "f5255d1ed9eeaf02ad66642de8d28e06dec87836"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PaidInvoiceSourceReadbackHttpTests.cs",
+    "mode": "100644",
+    "blob": "7d2440a7ab3d23aa5433d46bb4299cd18f085597"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PaymentAccountContractTests.cs",
+    "mode": "100644",
+    "blob": "fb0c202f27f0e0a6bd1aef0ee8c70da947234baa"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PaymentAtomicConcurrencyPostgresTests.cs",
+    "mode": "100644",
+    "blob": "2e62e89ea90746bf91c21d976e05199aba0791e9"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PaymentCatalogHttpContractTests.cs",
+    "mode": "100644",
+    "blob": "085aeec7fe379e47964e1f64fb75b48fafe1c9cd"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PaymentFileMetadataHttpTests.cs",
+    "mode": "100644",
+    "blob": "5cdeaa21a77e76c051d708418d38788eb9b93a6e"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PaymentFileMetadataMigrationTests.cs",
+    "mode": "100644",
+    "blob": "6d2e419ab05ffef6bd177b16dd67a5fd049ec820"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PaymentListHttpContractTests.cs",
+    "mode": "100644",
+    "blob": "a1e3eef49d29238925a68b8b01fac7cae208b014"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PaymentMasterQuerySourceHttpTests.cs",
+    "mode": "100644",
+    "blob": "ac22a1fd1769b62aad2e847638ae22d98108f569"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PaymentOffsetDateHttpTests.cs",
+    "mode": "100644",
+    "blob": "9084223dae86b4f13f4d98114c6d5f458636fb41"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PaymentProducerDateHttpTests.cs",
+    "mode": "100644",
+    "blob": "40d3ee9632919a3ac6886de1360d48bd10d5e2a9"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PaymentReadDefaultsSourceHttpTests.cs",
+    "mode": "100644",
+    "blob": "07b13937c9cbcd95755c0e65163baecedbac0e11"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PaymentRecordHttpBoundaryTests.cs",
+    "mode": "100644",
+    "blob": "2797de24cc40f164d307303d72818b363a685129"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PaymentSummaryCurrencyEdgeHttpTests.cs",
+    "mode": "100644",
+    "blob": "ec0b799ad6cb4f984669a6e31077ebe55835125a"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PaymentSummaryHttpContractTests.cs",
+    "mode": "100644",
+    "blob": "4d4add6431773644b1a4ede728c061abfb89aa0f"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PaymentSummaryLookupIdentityHttpTests.cs",
+    "mode": "100644",
+    "blob": "817ee35c73a1fc0427f666740ab6fc5047b91392"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PaymentSummarySourceWindowHttpTests.cs",
+    "mode": "100644",
+    "blob": "de7ad0cf2b568570a99ef90cc026d83efe06b59a"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PrivateRequestObservationHttpTests.cs",
+    "mode": "100644",
+    "blob": "ac2e403ca3e2879ec6ab230360f5c7d06009a9a2"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/PublishWorkflowPermissionContractTests.cs",
+    "mode": "100644",
+    "blob": "02dec1ce394994097a0000f4cf658c0ab0ad3ace"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/QuotationAtomicCompletionContractTests.cs",
+    "mode": "100644",
+    "blob": "05e3ddf38158ee0bd5b93c9bb0905fdacf4f36f5"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/ReceiptCreationRetryTests.cs",
+    "mode": "100644",
+    "blob": "b5b8065b63329cc48b0351fa59cc54b84abf18d8"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/ReceiptDownstreamClientContractTests.cs",
+    "mode": "100644",
+    "blob": "26f35d47ea9d4984e8f19ce4d155a9dc72ab9ef8"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/ReceiptInvoiceCacheHttpTests.cs",
+    "mode": "100644",
+    "blob": "6aaf1853208ee9110d511c5dd2fb3f046faa41a4"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/ReceiptMasterQuerySourceHttpTests.cs",
+    "mode": "100644",
+    "blob": "a7168604a62392f45bd4536eba287142ad25a098"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/ReceiptSortSourceHttpTests.cs",
+    "mode": "100644",
+    "blob": "d08ff751cda631989b2c47a4f1c64223ad46bbfe"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/ReceiptWorkflowControllerContractTests.cs",
+    "mode": "100644",
+    "blob": "0c93220d19b915da5445411f990d35e55c7c581f"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/ReceiptWorkflowTests.cs",
+    "mode": "100644",
+    "blob": "e561a89d4c44fcd1c30d11d72e2e313d3cf790af"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/SourceMutationProof.cs",
+    "mode": "100644",
+    "blob": "98ab642c4935be7e52d1c8593ea5225fb762008f"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.Tests/Workflows/WorkflowContractTests.cs",
+    "mode": "100644",
+    "blob": "086ec3cf20d2fbce5b0d9bb6eba9c68ed8a80681"
+  },
+  {
+    "path": "Legacy.Maliev.AccountingService.slnx",
+    "mode": "100644",
+    "blob": "b0cd316a0c710a98d476e5eb7f26f195104a49a3"
+  },
+  {
+    "path": "README.md",
+    "mode": "100644",
+    "blob": "ca571e4c2d7af68fe60cf04dd57fa8b4552d0f1a"
+  },
+  {
+    "path": "deploy/disabled/README.md",
+    "mode": "100644",
+    "blob": "fb2d29e97c81ee15f253d93cfa199b93f097c08a"
+  },
+  {
+    "path": "deploy/disabled/accounting-deployment.template.yaml",
+    "mode": "100644",
+    "blob": "c404b70a1e544df5156f3191b2645e273c17599b"
+  },
+  {
+    "path": "deploy/disabled/source-obligations.json",
+    "mode": "100644",
+    "blob": "4c36634f07c70ea035585ec3e5af73a59f4648dc"
+  },
+  {
+    "path": "docs/accepted-auth-session-chain-design-20261001.md",
+    "mode": "100644",
+    "blob": "c6ffc839f506c6a469fbd44e4703c0c7a4e6d7eb"
+  },
+  {
+    "path": "docs/invoice-delegation-chain-acceptance.md",
+    "mode": "100644",
+    "blob": "3c884786b33d5909bf97ea46687b81f5e30b2623"
+  },
+  {
+    "path": "docs/invoice-master-query-source.md",
+    "mode": "100644",
+    "blob": "b563f3dc0b001f65351c55ed05d6a7c23c763bd9"
+  },
+  {
+    "path": "docs/invoice-notification-correlation-foundation-design-20261001.md",
+    "mode": "100644",
+    "blob": "32b470b0a55492d850e3df2d3dc805e594f806ef"
+  },
+  {
+    "path": "docs/invoice-notification-intent-design-20261001.md",
+    "mode": "100644",
+    "blob": "f9bdad8c0efc50049792554097f3845cf7702d34"
+  },
+  {
+    "path": "docs/invoice-notification-phase-fences-design-20261001.md",
+    "mode": "100644",
+    "blob": "3abf9651927f92baee1155ee702829922ae69821"
+  },
+  {
+    "path": "docs/invoice-notification-v2-consumer-20261005.md",
+    "mode": "100644",
+    "blob": "111d730e06245cea35a3c733b696901aea4f59e7"
+  },
+  {
+    "path": "docs/invoice-number-source.md",
+    "mode": "100644",
+    "blob": "0353adf279736bf2ab346142e6317ba104a4b5c3"
+  },
+  {
+    "path": "docs/invoice-receipt-file-parent-source.md",
+    "mode": "100644",
+    "blob": "7ff8ca65535aa6c335f11c1e36171a3fcf92f14c"
+  },
+  {
+    "path": "docs/invoice-receipt-master-scalar-source.md",
+    "mode": "100644",
+    "blob": "64fea814ea336c7f1ee20e5b339c5f3fc49a2e12"
+  },
+  {
+    "path": "docs/invoice-receipt-order-item-source.md",
+    "mode": "100644",
+    "blob": "74e410d5de5e255c4a1bf6d4b9dd7e824afbaf28"
+  },
+  {
+    "path": "docs/invoice-receipt-paymentdate-source.md",
+    "mode": "100644",
+    "blob": "7c894688482e0b3c4c184cd6c5055572eaa01e1c"
+  },
+  {
+    "path": "docs/master-source-strings-boundary.md",
+    "mode": "100644",
+    "blob": "5cd5e2dfc2727f4309bc9a396b53bf6386a3732e"
+  },
+  {
+    "path": "docs/payment-date-currency-boundary.md",
+    "mode": "100644",
+    "blob": "64f288ece346aa826dcf69c1fe567abc8b9604d5"
+  },
+  {
+    "path": "docs/payment-list-contract-design-20261002.md",
+    "mode": "100644",
+    "blob": "4024cee77be594c27daab3de47b42651f4f4f5af"
+  },
+  {
+    "path": "docs/payment-read-defaults-source.md",
+    "mode": "100644",
+    "blob": "10f0aebbabf915aa72bc37858364bf2e737e5f4a"
+  },
+  {
+    "path": "docs/payment-summary-identity-design.md",
+    "mode": "100644",
+    "blob": "9a4fd9b0eb7985a3b4f5425270d7aaebb2a47c62"
+  },
+  {
+    "path": "docs/receipt-create-retry-design.md",
+    "mode": "100644",
+    "blob": "0523b3386327fd59a2485a48244c5ff89a884769"
+  },
+  {
+    "path": "eng/accounting-native-custody/README.md",
+    "mode": "100644",
+    "blob": "518d6cab856c386c1b0b9d0702414e1ca24f99b0"
+  },
+  {
+    "path": "eng/accounting-native-custody/accounting_docker_transport_v3_draft.py",
+    "mode": "100644",
+    "blob": "0bdd1b9b5d13b14b8fd6f948abf48cee2fe20444"
+  },
+  {
+    "path": "eng/accounting-native-custody/accounting_fixture_intents_v3_draft.py",
+    "mode": "100644",
+    "blob": "1e8cd26096bee314ea1add77af655a5a7c360739"
+  },
+  {
+    "path": "eng/accounting-native-custody/accounting_native_trx_v3.py",
+    "mode": "100644",
+    "blob": "a7f4a7ccf7da0e8a0ad7e7de5aec69621ed6ae70"
+  },
+  {
+    "path": "eng/accounting-native-custody/accounting_owned_sdk_v3_draft.py",
+    "mode": "100644",
+    "blob": "a86114e73802cb67ce8bcef5555c963dcfecfe20"
+  },
+  {
+    "path": "eng/accounting-native-custody/accounting_private_proxy_routes_v3_draft.py",
+    "mode": "100644",
+    "blob": "367448dd72c73c9dcbcae43d2a015198f6030e41"
+  },
+  {
+    "path": "eng/accounting-native-custody/accounting_private_proxy_server_v3_draft.py",
+    "mode": "100644",
+    "blob": "d74f0229c43edfbd56d15244ba3f657933cb2881"
+  },
+  {
+    "path": "eng/accounting-native-custody/accounting_sdk_logs_v3_draft.py",
+    "mode": "100644",
+    "blob": "86ff33b6578cb369e49c66a0d5cd38312e254c12"
+  },
+  {
+    "path": "eng/accounting-native-custody/accounting_source_controls_v3.py",
+    "mode": "100644",
+    "blob": "d152d52d0c2651f068da8d1190a8153231d1f8a0"
+  },
+  {
+    "path": "eng/accounting-native-custody/accounting_v3_guard_core.py",
+    "mode": "100644",
+    "blob": "0e3c214ef7f16491d47e22df4424b4e8239ef02b"
+  },
+  {
+    "path": "eng/accounting-native-custody/runtime-proof-proposal.json",
+    "mode": "100644",
+    "blob": "162ab76d03d6df8e4e04e89d00d30667fb3295f4"
+  },
+  {
+    "path": "eng/accounting-native-custody/test_accounting_fixture_producer_v3_draft.py",
+    "mode": "100644",
+    "blob": "648a62e17c8d891487cefcf9dc4be6214842164d"
+  },
+  {
+    "path": "eng/accounting-native-custody/test_accounting_native_trx_v3.py",
+    "mode": "100644",
+    "blob": "81188587bf855f6c0799ef35fabeee85775d573d"
+  },
+  {
+    "path": "eng/accounting-native-custody/test_accounting_private_proxy_routes_v3_draft.py",
+    "mode": "100644",
+    "blob": "76bc471c50ccc7a150a5b5a91489b9efd2c7677d"
+  },
+  {
+    "path": "eng/accounting-native-custody/test_accounting_v3_guard_core.py",
+    "mode": "100644",
+    "blob": "1cabf01652462a849eaa66f9b36b812b191bea4b"
+  },
+  {
+    "path": "eng/commerce-build-driver/README.md",
+    "mode": "100644",
+    "blob": "7bdc2eb05553a989d1a329afd9b852a7956dfe45"
+  },
+  {
+    "path": "eng/commerce-build-driver/commerce_native_build_stage_v3.py",
+    "mode": "100644",
+    "blob": "2d03dd55e6eba6cff08f5fb881b9ba9ad0772146"
+  },
+  {
+    "path": "eng/commerce-build-driver/prove_linux_command_lifecycle_v1.py",
+    "mode": "100644",
+    "blob": "819996d4ed64df610ec0f3256d06c2e54c1c90a0"
+  },
+  {
+    "path": "eng/commerce-build-driver/sealed_source_capsule.py",
+    "mode": "100644",
+    "blob": "cab6997ff2af48bdd4ac7e9240cd12d01e5b3190"
+  },
+  {
+    "path": "eng/commerce-source-intake/README.md",
+    "mode": "100644",
+    "blob": "a04580ca9cb02b6e70b85d9be695d70b65702263"
+  },
+  {
+    "path": "eng/commerce-source-intake/capsule.zip",
+    "mode": "100644",
+    "blob": "eab7aced65b19fbb9c76f0464a9e56dda244aaed"
+  },
+  {
+    "path": "eng/commerce-source-intake/commerce_lane_policy.py",
+    "mode": "100644",
+    "blob": "a17c71379c5bcf1e9a68cb2c9aef5503510207ec"
+  },
+  {
+    "path": "eng/commerce-source-intake/commerce_source_adapter_v1.py",
+    "mode": "100644",
+    "blob": "dbbfcc998a9773e2b0487019d43394e75496a528"
+  },
+  {
+    "path": "eng/commerce-source-intake/policy.json",
+    "mode": "100644",
+    "blob": "410c6753b75a4c9f762f03ca0891a8638045dcc7"
+  },
+  {
+    "path": "eng/commerce-source-intake/provenance.json",
+    "mode": "100644",
+    "blob": "cd2d83432cef85c00bb5a2fd56e85a084378e173"
+  },
+  {
+    "path": "eng/commerce-source-intake/run_commerce_source_intake_v1.py",
+    "mode": "100644",
+    "blob": "5628fef5f29bf4040a81cab091e174eb2c6263ff"
+  },
+  {
+    "path": "eng/commerce-source-intake/sealed_source_capsule.py",
+    "mode": "100644",
+    "blob": "cab6997ff2af48bdd4ac7e9240cd12d01e5b3190"
+  },
+  {
+    "path": "eng/commerce-source-intake/test_commerce_source_adapter_v1.py",
+    "mode": "100644",
+    "blob": "5401b7b6ba7c262aa7640cc872ac7264037b6068"
+  },
+  {
+    "path": "eng/commerce-source-intake/test_commerce_transport_entrypoint_v1.py",
+    "mode": "100644",
+    "blob": "0f0c70b33458d9afd5744f509493ce5039977e3d"
+  },
+  {
+    "path": "nuget.config",
+    "mode": "100644",
+    "blob": "765346e5343d46ac83654843869dc06b65b2bdc4"
+  },
+  {
+    "path": "scripts/Render-DormantLegacyAccountingDeployment.ps1",
+    "mode": "100644",
+    "blob": "60b28d95d726d1c3340d275230e720c18eca96d4"
+  },
+  {
+    "path": "scripts/employee-completion-expected.json",
+    "mode": "100644",
+    "blob": "97147b18a6cee6e85684d5b9386a3ffb7faef2ae"
+  },
+  {
+    "path": "scripts/file-metadata-expected.json",
+    "mode": "100644",
+    "blob": "aab75fbb680d511e0c098181c1bfdbb09d4e803d"
+  },
+  {
+    "path": "scripts/paid-invoice-wire-expected.json",
+    "mode": "100644",
+    "blob": "a791701130562c1f7982541f53887385c53547e0"
+  },
+  {
+    "path": "scripts/payment-file-metadata-expected.json",
+    "mode": "100644",
+    "blob": "1c79b98b0fd401c63f66950f68c65603c7e99f26"
+  },
+  {
+    "path": "scripts/retain-paid-invoice-wire.py",
+    "mode": "100644",
+    "blob": "cbba5b96055f262aec1dd5b8fe83125e0f7d9852"
+  },
+  {
+    "path": "scripts/test-paid-invoice-wire-reader.py",
+    "mode": "100644",
+    "blob": "ecd80aa529cbe1fed5269de1765e99d960acc693"
+  },
+  {
+    "path": "scripts/test_atomic_producer_inputs.py",
+    "mode": "100644",
+    "blob": "9d22ceb1a1c04cb355cca7eae5cdc15602859c2f"
+  },
+  {
+    "path": "scripts/test_master_source_strings_gate.py",
+    "mode": "100644",
+    "blob": "e522fcc1bf938ad73a83e6a931db854e87e81ef7"
+  },
+  {
+    "path": "scripts/tests/test_dormant_deployment.py",
+    "mode": "100644",
+    "blob": "074df6aad0ee8eecc9e338659d631b8d7524571e"
+  },
+  {
+    "path": "scripts/verify-accounting-child-lists.py",
+    "mode": "100644",
+    "blob": "0dc59964bbb6cdae900ae84c156f14731783373d"
+  },
+  {
+    "path": "scripts/verify-atomic-protocol-results.py",
+    "mode": "100644",
+    "blob": "8454b90592600948def426c62a76ed9e5aec06a1"
+  },
+  {
+    "path": "scripts/verify-defaults-cache-compat-results.py",
+    "mode": "100644",
+    "blob": "2c9c216b102fa71372ef1539902700fa42f12053"
+  },
+  {
+    "path": "scripts/verify-employee-completion.py",
+    "mode": "100644",
+    "blob": "85420385d929ebfbf92838ebf2d8d799852fb868"
+  },
+  {
+    "path": "scripts/verify-file-metadata.py",
+    "mode": "100644",
+    "blob": "49796b0cb662efc661e7000d1c622954294d3806"
+  },
+  {
+    "path": "scripts/verify-invoice-query.py",
+    "mode": "100644",
+    "blob": "2f0588101b7e70bd7f9fbe6b355942bf3e74145c"
+  },
+  {
+    "path": "scripts/verify-invoice-receipt-file-parent.py",
+    "mode": "100644",
+    "blob": "077157153b7680184221c822e7a9202db2598e92"
+  },
+  {
+    "path": "scripts/verify-invoice-receipt-master-date.py",
+    "mode": "100644",
+    "blob": "46d72e4c9264cd5add7e940b5a81c2b1f71c436e"
+  },
+  {
+    "path": "scripts/verify-invoice-receipt-master-scalar.py",
+    "mode": "100644",
+    "blob": "bd224e200a8f89028adbedb04d77d35c63498ea3"
+  },
+  {
+    "path": "scripts/verify-invoice-receipt-order-item.py",
+    "mode": "100644",
+    "blob": "76d03dc0d54b7a64ccf794d9231fe68438e47d57"
+  },
+  {
+    "path": "scripts/verify-joined-public-results.py",
+    "mode": "100644",
+    "blob": "22cf217809b308225befe5a5b7f878a515d1ac80"
+  },
+  {
+    "path": "scripts/verify-master-source-strings.py",
+    "mode": "100644",
+    "blob": "81f088e8ff3fe1d47906b8a9fbdabdcf4dc1ae09"
+  },
+  {
+    "path": "scripts/verify-paid-invoice-wire.py",
+    "mode": "100644",
+    "blob": "c8372bf114d4e46a7c59fa7b2ed73240436472a3"
+  },
+  {
+    "path": "scripts/verify-payment-date-currency.py",
+    "mode": "100644",
+    "blob": "795f41f6adad5bf74932c7acc63ddf30abb06413"
+  },
+  {
+    "path": "scripts/verify-payment-file-metadata.py",
+    "mode": "100644",
+    "blob": "2629330355ebcb8e4cbf1da946762f274d84361f"
+  },
+  {
+    "path": "scripts/verify-payment-query.py",
+    "mode": "100644",
+    "blob": "b95bec74f8822d7350aef116f0f688b8eda53c8f"
+  },
+  {
+    "path": "scripts/verify-payment-read-defaults.py",
+    "mode": "100644",
+    "blob": "f0480522ff93bd2d30bfe21e4c6fad6d3c5bd348"
+  },
+  {
+    "path": "scripts/verify-payment-summary-identity.py",
+    "mode": "100644",
+    "blob": "c3ba7e634db63ec3262e2cf3c523bdefbb485521"
+  },
+  {
+    "path": "scripts/verify-receipt-create-retry.py",
+    "mode": "100644",
+    "blob": "4d4fc4490d8ae4555e76c688a85205133160f4e2"
+  },
+  {
+    "path": "scripts/verify-receipt-invoice-cache.py",
+    "mode": "100644",
+    "blob": "70fb6e670bf5fc43673229e7299e19a8ef8ce378"
+  },
+  {
+    "path": "scripts/verify-receipt-query.py",
+    "mode": "100644",
+    "blob": "92865a67ff5c26276e49e40ad972de1723c1de13"
+  },
+  {
+    "path": "scripts/verify-runner-coverage.py",
+    "mode": "100644",
+    "blob": "b945eb3fd340581211cf4414f0b2f9688b2dd844"
+  },
+  {
+    "path": "scripts/verify_atomic_producer_inputs.py",
+    "mode": "100644",
+    "blob": "fea8de2e6021587459d1648af1074879d54dde4b"
+  },
+  {
+    "path": "tooling/prepare-delegation-auth-proof.ps1",
+    "mode": "100644",
+    "blob": "3be6a796bdd6955b9dac535ea2871ef6a88f0bc1"
+  },
+  {
+    "path": "tools/CommerceAtomicProtocol.Tests/AtomicProtocolHttpTests.cs",
+    "mode": "100644",
+    "blob": "4a754fa64b927d1fa2d4b298f437e3f3045654ea"
+  },
+  {
+    "path": "tools/CommerceAtomicProtocol.Tests/AtomicProtocolScenario.cs",
+    "mode": "100644",
+    "blob": "8656f78e6b8736a8a1c2ae99f4dfe62434c09247"
+  },
+  {
+    "path": "tools/CommerceAtomicProtocol.Tests/Commerce.AtomicProtocol.Tests.csproj",
+    "mode": "100644",
+    "blob": "7c02566238077a13595691906b47cce80dab6594"
+  },
+  {
+    "path": "tools/CommerceAtomicProtocol.Tests/README.md",
+    "mode": "100644",
+    "blob": "b7f32a68308ef60284f4dd48c384db9fbaee2111"
+  },
+  {
+    "path": "tools/CommerceAtomicProtocol.Tests/public-graph-accepted-da972.json",
+    "mode": "100644",
+    "blob": "7479a605abfad48be33688a5d3029d5d4007cc7b"
+  },
+  {
+    "path": "tools/CommerceAtomicProtocol.Tests/public-graph-accepted-f12.json",
+    "mode": "100644",
+    "blob": "9c28dca5f03a343570c6593ed6108a36df49c9cd"
+  },
+  {
+    "path": "tools/CommerceAtomicProtocol.Tests/public-graph-before-dependency-20261026.json",
+    "mode": "100644",
+    "blob": "a0765425da3af545156bbfd80283648a3e7580b8"
+  },
+  {
+    "path": "tools/CommerceAtomicProtocol.Tests/public-graph.json",
+    "mode": "100644",
+    "blob": "697676a15dffbfe03b3902efc49162bc46f85f2a"
+  },
+  {
+    "path": "tools/CommerceJoinedAuth.Tests/AccountingQuotationBaselineHttpTests.cs",
+    "mode": "100644",
+    "blob": "4f8cce7f6630804a3b997d4200b86523bc477b36"
+  },
+  {
+    "path": "tools/CommerceJoinedAuth.Tests/Commerce.JoinedAuth.Tests.csproj",
+    "mode": "100644",
+    "blob": "d38bd87a816734ee6bb9c6be95a1fa9cbf2be3bd"
+  },
+  {
+    "path": "tools/CommerceJoinedAuth.Tests/FrozenAuthHost.cs",
+    "mode": "100644",
+    "blob": "9cf5173fa58b0f8fd46e8d73da482ed187f60f70"
+  },
+  {
+    "path": "tools/CommerceJoinedAuth.Tests/FrozenQuotationHostFixture.cs",
+    "mode": "100644",
+    "blob": "746449a51f1da9c4cf22909a660a513fb2bcbdec"
+  },
+  {
+    "path": "tools/CommerceJoinedAuth.Tests/JoinedAuthFinancialBoundaryTests.cs",
+    "mode": "100644",
+    "blob": "c7fe60da233d1785345e233ccfa05ef2081a7d3b"
+  },
+  {
+    "path": "tools/CommerceJoinedAuth.Tests/README.md",
+    "mode": "100644",
+    "blob": "ebf0575ba2b2cd54d1c0f5ba2b966e21143cdf04"
+  },
+  {
+    "path": "tools/CommerceJoinedAuth.Tests/public-graph.json",
+    "mode": "100644",
+    "blob": "c380370beb54c0d99ddbc875a3fdbccaec9a5953"
+  },
+  {
+    "path": "tools/CommerceJoinedAuth.Tests/public-graphs/commerce-joined-normal-iam-public-20261005.json",
+    "mode": "100644",
+    "blob": "8be76229626ffba3b49ded2afbb3c2b54a7d805f"
+  },
+  {
+    "path": "tools/CommerceJoinedAuth.Tests/public-graphs/commerce-joined-public-20261005.json",
+    "mode": "100644",
+    "blob": "94ef8940e0f86c5b77e436d6caf6905bc2d1887b"
+  },
+  {
+    "path": "tools/PaidInvoiceOutcomeWire/README.md",
+    "mode": "100644",
+    "blob": "0089cd1ab3b4c94b54adfc3fe4176866b563f8d1"
+  }
+]
