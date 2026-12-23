@@ -1,0 +1,74 @@
+name: Accounting exact receipt binding (review-only not admission)
+on:
+  pull_request:
+    branches: [codex/accounting-exact-latest-current-main-20261223]
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+jobs:
+  verify-native-receipts-not-admission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact isolated receipt controls
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Checkout exact clean candidate source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+          path: exact-candidate
+          persist-credentials: false
+      - name: Checkout exact stage-one controls
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 56b496148c651727384a08bc554c7fb0cdc28f5f
+          path: stage-control
+          persist-credentials: false
+      - name: Checkout immutable current-peer fixture harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 50e963d278a46d603fb84664e89ababaa1884f1f
+          path: current-fixture
+          persist-credentials: false
+      - name: Checkout exact latest-current control
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fe60ec4a36f8a51c2ce87631d2a75b95b11f923b
+          path: latest-control
+          persist-credentials: false
+      - name: Require receipt binding mutations, authenticate and replay all raw native evidence
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ctl=tools/AccountingNativeReceiptBinding
+          python3 -B "$ctl/test-native-receipt-binding.py"
+          python3 -B "$ctl/download-native-receipts.py" "$ctl/receipt-binding.json" "$RUNNER_TEMP/accounting-native-receipts"
+          python3 -B "$ctl/verify-native-receipt-binding.py" "$ctl/receipt-binding.json" "$RUNNER_TEMP/accounting-native-receipts" exact-candidate stage-control current-fixture latest-control | tee "$RUNNER_TEMP/native-receipt-validation.log"
+      - name: Require authenticated independent-review precondition deny this isolated draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REVIEW_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          set +e
+          python3 -B stage-control/tools/AccountingSuccessorAdmission/verify-independent-review.py "$PR_NUMBER" "$REVIEW_HEAD" 2c7d2fe512a34b11151f1337313ab2529e7c8ca0 > "$RUNNER_TEMP/review-precondition.log" 2>&1
+          result=$?
+          set -e
+          test "$result" -ne 0
+          grep -Fq 'not a main-target PR' "$RUNNER_TEMP/review-precondition.log"
+          echo 'Expected isolated review denial; no admission, no publication.' | tee -a "$RUNNER_TEMP/native-receipt-validation.log"
+      - name: Preserve exact verification receipt
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-authenticated-native-receipt-replay-not-admitted
+          path: ${{ runner.temp }}/native-receipt-validation.log
+          if-no-files-found: error
+          retention-days: 7
