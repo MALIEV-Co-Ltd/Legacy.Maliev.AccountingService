@@ -401,7 +401,9 @@ public sealed class CurrentPeerNormalProgramTests(CurrentPeerNormalPostgres data
                     var principal = Text(root, "principalId");
                     var permission = Text(root, "permissionId");
                     var live = Element(root, "bypassCache").GetBoolean();
-                    var resource = Element(root, "resourcePath");
+                    // Detach the string/null from the disposable request JsonDocument before
+                    // JsonContent serializes the synthetic response on the receiving side.
+                    var resource = Element(root, "resourcePath").GetString();
                     if (live)
                     {
                         Assert.Equal(owner.liveCredential, request.Headers.GetValues("X-Maliev-IAM-Live-Check-Key").Single());
