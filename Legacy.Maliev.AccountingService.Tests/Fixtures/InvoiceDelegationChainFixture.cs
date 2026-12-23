@@ -82,7 +82,7 @@ public sealed class InvoiceDelegationChainFixture : IAsyncLifetime
             await using (var database = Database()) await database.Database.MigrateAsync();
             var root = Root();
             await SeedOwnerIdentities(root, authority.ConnectionString);
-            var dll = Path.Combine(root, ".dependencies", "delegation-chain", "auth-51afbbd", "Legacy.Maliev.AuthService.Api", "bin", "Release", "net10.0", "Legacy.Maliev.AuthService.Api.dll");
+            var dll = Path.Combine(root, ".dependencies", "delegation-chain", "auth-db6c03d", "Legacy.Maliev.AuthService.Api", "bin", "Release", "net10.0", "Legacy.Maliev.AuthService.Api.dll");
             if (!File.Exists(dll)) throw new InvalidOperationException("Build must prepare the exact-pinned Auth API before executing chain tests.");
             var start = new ProcessStartInfo("dotnet")
             {
@@ -215,7 +215,7 @@ public sealed class InvoiceDelegationChainFixture : IAsyncLifetime
 
     private async Task<int> RunOwnerUtility(string root, string authority, string? mutation = null, bool validateOnly = false)
     {
-        var dll = Path.Combine(root, ".dependencies", "delegation-chain", "seed-51afbbd-v5", "bin", "Release", "net10.0", "Seed.dll");
+        var dll = Path.Combine(root, ".dependencies", "delegation-chain", "seed-db6c03d-v5", "bin", "Release", "net10.0", "Seed.dll");
         if (!File.Exists(dll)) throw new InvalidOperationException("Build must prepare the private owner-migration utility.");
         var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
         var inherited = new Dictionary<string, string?>();
