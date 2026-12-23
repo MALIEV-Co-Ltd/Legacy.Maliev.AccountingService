@@ -104,7 +104,27 @@ def validate():
         assert inverse == original
         file.write_bytes(actual)
         assert subprocess.check_output(["git", "-C", str(repo_root), "diff", "--name-only"], text=True).splitlines() == [path]
-    print("18 explicit direct version increases in two disposable peer API projects; exact inverse byte equality and no other peer source differences.")
+    # Carry the one package audited in the 1661-case predecessor fixture. It
+    # resolves the now-vulnerable transitive 10.0.2 package without suppression.
+    backport = manifest["peerSecurityBackport"]
+    assert backport["repository"] == "Legacy.Maliev.AuthService"
+    assert backport["commit"] == references[backport["repository"]]
+    assert backport["package"] == "Microsoft.Bcl.Cryptography"
+    assert backport["directFixedVersion"] == "10.0.16"
+    peer_root = root / ".joined-public" / backport["repository"]
+    infra = "Legacy.Maliev.AuthService.Infrastructure/Legacy.Maliev.AuthService.Infrastructure.csproj"
+    assert backport["path"] == infra
+    target = peer_root / infra
+    original = target.read_bytes()
+    assert blob(original) == backport["beforeBlob"]
+    anchor = b'    <PackageReference Include="Google.Apis.Auth" Version="1.77.0" />\n'
+    addition = b'    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />\n'
+    assert original.count(anchor) == 1 and addition not in original
+    patched = original.replace(anchor, addition + anchor)
+    assert patched.replace(addition, b"") == original and blob(patched) == backport["afterBlob"]
+    target.write_bytes(patched)
+    assert set(subprocess.check_output(["git", "-C", str(peer_root), "diff", "--name-only"], text=True).splitlines()) == {expected_peers[backport["repository"]][0], infra}
+    print("18 explicit direct version increases and one exact prior BCL security backport in three disposable peer project files; exact inverse byte equality, no peer C# source differences.")
     # Only test project metadata may change in this disposable checkout.
     overlays = set()
     assert len(manifest["testProjectOverlay"]) == 2

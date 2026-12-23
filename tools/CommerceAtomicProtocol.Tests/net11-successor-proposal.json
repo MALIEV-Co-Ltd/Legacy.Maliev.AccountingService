@@ -267,5 +267,18 @@
       ]
     }
   ],
-  "peerOverlayScope": "Disposable fixture package version alignment only in the two peer API project files based on exact NU1605 run 51227657868; 18 direct version increases, all peer C# and production code untouched, original pinned peer revisions and historical manifest preserved. No current-peer integration claim."
+  "peerOverlayScope": "Disposable fixture package version alignment only: 18 exact NU1605 direct version increases in the two peer API projects plus the exact previously qualified one-line BCL cryptography vulnerability correction in Auth Infrastructure (NU1903). All C# production code untouched, original pinned peer revisions and historical manifest preserved. No current-peer integration claim.",
+  "peerSecurityBackport": {
+    "repository": "Legacy.Maliev.AuthService",
+    "commit": "74e5c9eda8696ebe9cf5c2dcd30321148b32ff0b",
+    "path": "Legacy.Maliev.AuthService.Infrastructure/Legacy.Maliev.AuthService.Infrastructure.csproj",
+    "beforeBlob": "9f86c182f2dd65f05d09a46feec26b80be515894",
+    "afterBlob": "4050539aed2a39a48082362f1a90b8596f522a3f",
+    "previouslyQualifiedBackport": "db6c03d6023aca6738c90c1b6fd052304beb2859",
+    "package": "Microsoft.Bcl.Cryptography",
+    "vulnerableTransitiveVersion": "10.0.2",
+    "directFixedVersion": "10.0.16",
+    "advisory": "GHSA-jhxf-6qff-p2jg",
+    "failingRun": 51228343683
+  }
 }
