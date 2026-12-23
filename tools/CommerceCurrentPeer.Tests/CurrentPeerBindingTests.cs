@@ -231,8 +231,13 @@ public sealed class CurrentPeerBindingTests(CurrentPeerPostgres database) : ICla
             invoice = db.Invoice();
             Quote = db.Quotation();
             requests = db.Request();
-            jwt = new() { Issuer = CurrentPeerBindingTests.Issuer, Audience = Audience,
-                KeyId = "current-peer-owned-proof", PrivateKeyPem = key.ExportPkcs8PrivateKeyPem() };
+            jwt = new()
+            {
+                Issuer = CurrentPeerBindingTests.Issuer,
+                Audience = Audience,
+                KeyId = "current-peer-owned-proof",
+                PrivateKeyPem = key.ExportPkcs8PrivateKeyPem()
+            };
             publicKey = new RsaSecurityKey(key) { CryptoProviderFactory = new CryptoProviderFactory { CacheSignatureProviders = false } };
             IssuerInstance = new(Options.Create(jwt));
             Config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
@@ -256,7 +261,7 @@ public sealed class CurrentPeerBindingTests(CurrentPeerPostgres database) : ICla
                     return IamUnavailable ? Task.FromException<bool>(new HttpRequestException("synthetic unavailable")) : Task.FromResult(IamAllowed);
                 });
             quoteFinancialHttp = new HttpClient(new AccountReadHandler(this, "service:legacy-quotation"))
-                { BaseAddress = new Uri("https://accounting-proof.invalid") };
+            { BaseAddress = new Uri("https://accounting-proof.invalid") };
             services = new ServiceCollection().AddSingleton(new QuoteFinancial(quoteFinancialHttp)).BuildServiceProvider();
             quoteAuthority = new(new QuoteVerifier(Config, Clock), live.Object, Clock, Config, services);
         }
@@ -267,8 +272,18 @@ public sealed class CurrentPeerBindingTests(CurrentPeerPostgres database) : ICla
             try
             {
                 var baseDate = new DateTime(2026, 10, 6, 1, 2, 3, DateTimeKind.Unspecified);
-                var quote = new Quotation { CustomerId = 42, EmployeeId = 42, CurrencyId = 764, Period = 30,
-                    ExpirationDate = baseDate.AddDays(30), Subtotal = 12, Total = 12, CreatedDate = baseDate, ModifiedDate = baseDate };
+                var quote = new Quotation
+                {
+                    CustomerId = 42,
+                    EmployeeId = 42,
+                    CurrencyId = 764,
+                    Period = 30,
+                    ExpirationDate = baseDate.AddDays(30),
+                    Subtotal = 12,
+                    Total = 12,
+                    CreatedDate = baseDate,
+                    ModifiedDate = baseDate
+                };
                 s.Quote.Quotations.Add(quote);
                 await s.Quote.SaveChangesAsync();
                 s.Quote.OrderLinks.AddRange(new QuotationOrderLink { QuotationId = quote.Id, OrderId = 101 },
@@ -298,9 +313,17 @@ public sealed class CurrentPeerBindingTests(CurrentPeerPostgres database) : ICla
             var monitor = new Mock<IOptionsMonitor<JwtBearerOptions>>(MockBehavior.Strict);
             monitor.Setup(x => x.Get(JwtBearerDefaults.AuthenticationScheme)).Returns(new JwtBearerOptions
             {
-                TokenValidationParameters = new TokenValidationParameters { ValidateIssuerSigningKey = true, IssuerSigningKey = publicKey,
-                    ValidateIssuer = true, ValidIssuer = jwt.Issuer, ValidateAudience = true, ValidAudience = jwt.Audience,
-                    RequireSignedTokens = true, ValidAlgorithms = [SecurityAlgorithms.RsaSha256] }
+                TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = publicKey,
+                    ValidateIssuer = true,
+                    ValidIssuer = jwt.Issuer,
+                    ValidateAudience = true,
+                    ValidAudience = jwt.Audience,
+                    RequireSignedTokens = true,
+                    ValidAlgorithms = [SecurityAlgorithms.RsaSha256]
+                }
             });
             var environment = new Mock<IHostEnvironment>();
             environment.SetupGet(x => x.EnvironmentName).Returns("Testing");
@@ -337,7 +360,7 @@ public sealed class CurrentPeerBindingTests(CurrentPeerPostgres database) : ICla
                 var operation = Guid.ParseExact(segments[3], "D");
                 var context = new DefaultHttpContext { User = Principal(subject, AuthContract.ReadPermission) };
                 var controller = new AccountController(new InvoiceFinancialOwnershipStore(owner.invoice))
-                    { ControllerContext = new ControllerContext { HttpContext = context } };
+                { ControllerContext = new ControllerContext { HttpContext = context } };
                 var result = await controller.ReadAsync(operation, cancellationToken);
                 return Response(result.Result!);
             }
@@ -358,7 +381,7 @@ public sealed class CurrentPeerBindingTests(CurrentPeerPostgres database) : ICla
                 var expected = new DateTimeOffset(DateTime.ParseExact(request.Headers.GetValues("X-Expected-Modified-Date").Single(), "O", CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind));
                 var controller = new QuotationController(owner.Repository, Mock.Of<IIdempotencyStore>(), Mock.Of<IAuthorizationService>(),
                     owner.workflow, owner.quoteAuthority, owner.Repository)
-                    { ControllerContext = new ControllerContext { HttpContext = context } };
+                { ControllerContext = new ControllerContext { HttpContext = context } };
                 IActionResult result;
                 if (request.Method == HttpMethod.Get)
                 {
