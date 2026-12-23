@@ -1,0 +1,89 @@
+name: Accounting strict graph route review proof (not admission)
+on:
+  pull_request:
+    branches: [codex/accounting-successor-graph-integration-source-20261223]
+permissions:
+  contents: read
+jobs:
+  historical-original-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout original accepted source root
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 04780ec77eb451a1fa103dc7488d1cdc1435c51d
+          persist-credentials: false
+      - name: Checkout original historical producer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6c668ea8a16cbc14ba92d5a17f9fe04d85826eed
+          path: .reviewed-historical
+          persist-credentials: false
+      - name: Original guard and mutation tests unchanged
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest discover -s scripts -p test_atomic_producer_inputs.py
+          python3 -B scripts/verify_atomic_producer_inputs.py .reviewed-historical
+  integration-route-proof-not-admission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      pull-requests: read
+    steps:
+      - name: Checkout exact proposed integration source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0d53172ab32df34f7008a87fe5d1171cf5e14bca
+          persist-credentials: false
+      - name: Checkout immutable clean qualified source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+          path: .qualified-candidate
+          persist-credentials: false
+      - name: Checkout immutable original historical producer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6c668ea8a16cbc14ba92d5a17f9fe04d85826eed
+          path: .reviewed-historical
+          persist-credentials: false
+      - name: Verify exact integration delta and all routing mutations
+        run: |
+          set -euo pipefail
+          python3 -B tools/AccountingSuccessorGraph/test-select-atomic-graph.py
+          python3 -B - <<'PY'
+          import importlib.util,pathlib
+          root=pathlib.Path.cwd().resolve()
+          spec=importlib.util.spec_from_file_location("selector",root/"tools/AccountingSuccessorGraph/select-atomic-graph.py")
+          m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+          candidate=root/".qualified-candidate"
+          assert m.git(root,"rev-parse","HEAD").strip()=="0d53172ab32df34f7008a87fe5d1171cf5e14bca"
+          assert m.git(root,"rev-parse","HEAD^{tree}").strip()=="a4e298fff4cedca133ae8dd193d2c95b60b4b623"
+          assert m.git(candidate,"rev-parse","HEAD").strip()==m.CANDIDATE
+          m.require_delta(m.tree(candidate),m.tree(root));m.require_original_evidence(root)
+          print("Exact integration delta: one workflow modified; five reviewed controls added; original guard/manifest and historical workflow archive byte-identical.")
+          PY
+      - name: Authenticated real isolated event must not admit successor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          python3 -B tools/AccountingSuccessorGraph/select-atomic-graph.py . .qualified-candidate .reviewed-historical tools/AccountingSuccessorGraph/graph-envelope.json > "$RUNNER_TEMP/route-denial.log" 2>&1
+          result=$?
+          set -e
+          test "$result" -ne 0
+          grep -Fq 'checked-out source not reviewed PR head' "$RUNNER_TEMP/route-denial.log"
+          echo 'Actual isolated event denied by exact-head review binding; owner disposition remains absent; no admission.' | tee "$RUNNER_TEMP/integration-proof.log"
+      - name: Preserve review-only proof
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-strict-graph-route-proof-not-admitted
+          path: ${{ runner.temp }}/integration-proof.log
+          if-no-files-found: error
+          retention-days: 7
