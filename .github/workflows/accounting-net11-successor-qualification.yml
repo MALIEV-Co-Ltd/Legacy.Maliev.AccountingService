@@ -1,0 +1,117 @@
+name: Accounting .NET 11 proposed graph qualification
+on:
+  pull_request:
+    branches: [codex/no-publish-accounting-net11-20261217]
+    paths: ['.github/workflows/accounting-net11-successor-qualification.yml']
+permissions:
+  contents: read
+jobs:
+  financial-graph:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      TreatWarningsAsErrors: 'true'
+      BuildInParallel: 'false'
+      DOTNET_PROCESSOR_COUNT: '1'
+      DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER: '1'
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      MalievWorkspaceRoot: ${{ github.workspace }}/.joined-public
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/atomic-successor-results
+    steps:
+      - name: Checkout proposed review-only harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout immutable reviewed Accounting producer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AccountingService
+          ref: 6c668ea8a16cbc14ba92d5a17f9fe04d85826eed
+          path: .reviewed-atomic-producer
+          persist-credentials: false
+      - name: Checkout exact candidate Accounting producer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AccountingService
+          ref: deeed3c87c28e78858e34f10384625607f3db21d
+          path: .joined-public/Legacy.Maliev.AccountingService
+          persist-credentials: false
+      - name: Checkout unchanged Auth peer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AuthService
+          ref: 74e5c9eda8696ebe9cf5c2dcd30321148b32ff0b
+          path: .joined-public/Legacy.Maliev.AuthService
+          persist-credentials: false
+      - name: Checkout unchanged Quotation peer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.QuotationService
+          ref: 36c4babc80b11541a7e14fe7513683afc02a887d
+          path: .joined-public/Legacy.Maliev.QuotationService
+          persist-credentials: false
+      - name: Checkout candidate ServiceDefaults
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+          ref: f938b4b6cb9976ea94fb190f753f77dc84948b56
+          path: .joined-public/Legacy.Maliev.ServiceDefaults
+          persist-credentials: false
+      - name: Checkout candidate CompatibilityContracts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+          ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613
+          path: .joined-public/Legacy.Maliev.CompatibilityContracts
+          persist-credentials: false
+      - name: Run unchanged producer guard mutations
+        run: python3 -B -m unittest discover -s scripts -p test_atomic_producer_inputs.py
+      - name: Check successor inventory and prepare disposable test project overlay
+        run: python3 -B scripts/prepare-accounting-net11-successor.py
+      - name: Execute unchanged 17 exact prospective financial assertions
+        uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+        with:
+          solution: tools/CommerceAtomicProtocol.Tests/Commerce.AtomicProtocol.Tests.csproj
+          dotnet-version: 11.0.100
+          use-local-maliev-dependencies: 'true'
+      - name: Verify original exact 17 cases and native raw results
+        if: always()
+        run: python3 -B scripts/verify-atomic-protocol-results.py atomic-successor-results
+      - name: Compile candidate Defaults cache fixture in .NET 11
+        working-directory: .joined-public/Legacy.Maliev.ServiceDefaults
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/defaults-cache-successor-results"
+          dotnet build tests/Legacy.Maliev.ServiceDefaults.Tests/Legacy.Maliev.ServiceDefaults.Tests.csproj \
+            --framework net11.0 --configuration Release --nologo --disable-build-servers -warnaserror \
+            -p:TreatWarningsAsErrors=true -p:UseLocalMalievDependencies=true -p:GITHUB_ACTIONS=false \
+            | tee "$GITHUB_WORKSPACE/defaults-cache-successor-results/build.log"
+      - name: Execute exact nine IAM cache tests on .NET 11
+        working-directory: .joined-public/Legacy.Maliev.ServiceDefaults
+        env:
+          VSTestResultsDirectory: ${{ github.workspace }}/defaults-cache-successor-results
+        run: |
+          dotnet test tests/Legacy.Maliev.ServiceDefaults.Tests/Legacy.Maliev.ServiceDefaults.Tests.csproj \
+            --framework net11.0 --configuration Release --no-build --no-restore \
+            -p:UseLocalMalievDependencies=true -p:GITHUB_ACTIONS=false \
+            --filter "FullyQualifiedName~IamPermissionCacheIsolationTests" \
+            --logger "trx;LogFileName=defaults-cache.trx" \
+            --results-directory "$GITHUB_WORKSPACE/defaults-cache-successor-results"
+      - name: Verify original nine exact cases and observed candidate identity
+        if: always()
+        run: python3 -B scripts/verify-accounting-net11-cache-successor.py defaults-cache-successor-results
+      - name: Preserve actual qualification evidence (not admission)
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-net11-proposed-graph-${{ github.sha }}
+          path: |
+            atomic-successor-results
+            defaults-cache-successor-results
+            tools/CommerceAtomicProtocol.Tests/net11-successor-proposal.json
+          if-no-files-found: warn
+          retention-days: 7
