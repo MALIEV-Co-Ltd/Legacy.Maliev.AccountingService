@@ -56,6 +56,55 @@ def validate():
     expected = {k: references[k] for k in ("Legacy.Maliev.ServiceDefaults", "Legacy.Maliev.CompatibilityContracts")}
     for workflow in ("_build-and-test.yml", "atomic-focused-validation.yml"):
         require_dependency_pins((root / ".github/workflows" / workflow).read_text(), expected)
+    # Historical peer source remains immutable. Adapt ONLY the exact direct package
+    # versions that blocked the native restore, in disposable clone working trees.
+    expected_peers = {
+        "Legacy.Maliev.AuthService": ("Legacy.Maliev.AuthService.Api/Legacy.Maliev.AuthService.Api.csproj", 17),
+        "Legacy.Maliev.QuotationService": ("Legacy.Maliev.QuotationService.Api/Legacy.Maliev.QuotationService.Api.csproj", 1),
+    }
+    seen = set()
+    assert len(manifest["peerPackageOverlay"]) == 2
+    for entry in manifest["peerPackageOverlay"]:
+        assert set(entry) == {"repository", "commit", "path", "beforeBlob", "afterBlob", "packageVersions"}
+        repository = entry["repository"]
+        assert repository not in seen and repository in expected_peers
+        seen.add(repository)
+        path, expected_count = expected_peers[repository]
+        assert entry["path"] == path and entry["commit"] == references[repository]
+        assert len(entry["packageVersions"]) == expected_count
+        repo_root = root / ".joined-public" / repository
+        assert not subprocess.check_output(["git", "-C", str(repo_root), "diff", "--name-only"], text=True).strip()
+        def blob(data):
+            return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+        file = repo_root / path
+        original = file.read_bytes()
+        actual = original
+        assert re.fullmatch(r"[0-9a-f]{40}", entry["beforeBlob"]) and blob(original) == entry["beforeBlob"]
+        assert re.fullmatch(r"[0-9a-f]{40}", entry["afterBlob"])
+        edits = []
+        packages = set()
+        for version in entry["packageVersions"]:
+            assert set(version) == {"package", "from", "to"}
+            package = version["package"]
+            assert re.fullmatch(r"[A-Za-z0-9_.-]+", package) and package not in packages
+            packages.add(package)
+            assert re.fullmatch(r"[0-9]+(?:\.[0-9]+){2}", version["from"])
+            assert re.fullmatch(r"[0-9]+(?:\.[0-9]+){2}", version["to"])
+            assert tuple(map(int, version["from"].split("."))) < tuple(map(int, version["to"].split(".")))
+            before = f'Include="{package}" Version="{version["from"]}"'.encode()
+            after = f'Include="{package}" Version="{version["to"]}"'.encode()
+            assert actual.count(before) == 1
+            actual = actual.replace(before, after)
+            edits.append((before, after))
+        assert blob(actual) == entry["afterBlob"]
+        inverse = actual
+        for before, after in reversed(edits):
+            assert inverse.count(after) == 1
+            inverse = inverse.replace(after, before)
+        assert inverse == original
+        file.write_bytes(actual)
+        assert subprocess.check_output(["git", "-C", str(repo_root), "diff", "--name-only"], text=True).splitlines() == [path]
+    print("18 explicit direct version increases in two disposable peer API projects; exact inverse byte equality and no other peer source differences.")
     # Only test project metadata may change in this disposable checkout.
     overlays = set()
     assert len(manifest["testProjectOverlay"]) == 2

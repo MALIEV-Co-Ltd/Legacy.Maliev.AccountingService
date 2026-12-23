@@ -156,5 +156,116 @@
   "expectedCases": 17,
   "expectedCacheCases": 9,
   "review": "Pending independent source and financial review. Native execution is qualification evidence only and does not admit the successor or change historical assertions. Auth and Quotation peer pins remain unchanged.",
-  "digestRecordProvenance": "Canonical repository/commit and path/sha256 records: deterministic Git identity and source-file hashes only. Previous map-key representation caused credential-scanner false positives on Auth-named keys. All exact values retained; no scan exception."
+  "digestRecordProvenance": "Canonical repository/commit and path/sha256 records: deterministic Git identity and source-file hashes only. Previous map-key representation caused credential-scanner false positives on Auth-named keys. All exact values retained; no scan exception.",
+  "peerPackageOverlay": [
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "commit": "74e5c9eda8696ebe9cf5c2dcd30321148b32ff0b",
+      "path": "Legacy.Maliev.AuthService.Api/Legacy.Maliev.AuthService.Api.csproj",
+      "beforeBlob": "8d10a9c6181ba5a1119d4eb846f94c56bb41067d",
+      "afterBlob": "c9be6a2edc5a76d0f1fae40fdc9f625e5af24b40",
+      "packageVersions": [
+        {
+          "package": "Microsoft.Extensions.Http.Resilience",
+          "from": "10.10.0",
+          "to": "11.1.0"
+        },
+        {
+          "package": "Microsoft.Extensions.ServiceDiscovery",
+          "from": "10.10.0",
+          "to": "11.1.0"
+        },
+        {
+          "package": "OpenTelemetry.Exporter.OpenTelemetryProtocol",
+          "from": "1.19.1",
+          "to": "1.21.0"
+        },
+        {
+          "package": "OpenTelemetry.Extensions.Hosting",
+          "from": "1.19.1",
+          "to": "1.21.0"
+        },
+        {
+          "package": "OpenTelemetry.Instrumentation.AspNetCore",
+          "from": "1.19.0",
+          "to": "1.21.0"
+        },
+        {
+          "package": "OpenTelemetry.Instrumentation.Http",
+          "from": "1.19.0",
+          "to": "1.21.0"
+        },
+        {
+          "package": "OpenTelemetry.Instrumentation.Runtime",
+          "from": "1.19.0",
+          "to": "1.21.0"
+        },
+        {
+          "package": "MassTransit.RabbitMQ",
+          "from": "9.2.2",
+          "to": "9.3.0"
+        },
+        {
+          "package": "MassTransit.Abstractions",
+          "from": "9.2.2",
+          "to": "9.3.0"
+        },
+        {
+          "package": "Microsoft.Extensions.Caching.StackExchangeRedis",
+          "from": "10.0.12",
+          "to": "11.0.1"
+        },
+        {
+          "package": "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore",
+          "from": "10.0.12",
+          "to": "10.0.16"
+        },
+        {
+          "package": "Npgsql.EntityFrameworkCore.PostgreSQL",
+          "from": "10.0.3",
+          "to": "10.0.4"
+        },
+        {
+          "package": "Microsoft.AspNetCore.Authentication.JwtBearer",
+          "from": "10.0.12",
+          "to": "10.0.16"
+        },
+        {
+          "package": "System.IdentityModel.Tokens.Jwt",
+          "from": "8.23.0",
+          "to": "8.25.0"
+        },
+        {
+          "package": "Microsoft.AspNetCore.OpenApi",
+          "from": "10.0.12",
+          "to": "10.0.16"
+        },
+        {
+          "package": "Microsoft.OpenApi",
+          "from": "2.12.2",
+          "to": "2.13.1"
+        },
+        {
+          "package": "Scalar.AspNetCore",
+          "from": "2.17.10",
+          "to": "3.5.0"
+        }
+      ]
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "commit": "36c4babc80b11541a7e14fe7513683afc02a887d",
+      "path": "Legacy.Maliev.QuotationService.Api/Legacy.Maliev.QuotationService.Api.csproj",
+      "beforeBlob": "2925748f4dec2ab1feeb9a4dacbe9671523aba93",
+      "afterBlob": "30b0f02488780b1927a88c680f5365f8e65fd93f",
+      "packageVersions": [
+        {
+          "package": "Microsoft.AspNetCore.OpenApi",
+          "from": "10.0.12",
+          "to": "10.0.16"
+        }
+      ]
+    }
+  ],
+  "peerOverlayScope": "Disposable fixture package version alignment only in the two peer API project files based on exact NU1605 run 51227657868; 18 direct version increases, all peer C# and production code untouched, original pinned peer revisions and historical manifest preserved. No current-peer integration claim."
 }
