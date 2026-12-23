@@ -1,0 +1,234 @@
+{
+  "status": "PROPOSED_TEST_FIXTURE_NOT_ADMITTED",
+  "repositories": [
+    {
+      "repository": "Legacy.Maliev.AccountingService",
+      "commit": "deeed3c87c28e78858e34f10384625607f3db21d"
+    },
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "commit": "78788777046d6ce1d19672e2522578b5fc04b8bd"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "commit": "7c88ff12b6051048e4d7c9e2ac1075d1dec35f31"
+    },
+    {
+      "repository": "Legacy.Maliev.ServiceDefaults",
+      "commit": "f938b4b6cb9976ea94fb190f753f77dc84948b56"
+    },
+    {
+      "repository": "Legacy.Maliev.CompatibilityContracts",
+      "commit": "fe17b8cea8ace3eef5434f8b29c9038f5c975613"
+    }
+  ],
+  "sourceInventory": [
+    {
+      "repository": "Legacy.Maliev.AccountingService",
+      "path": "Legacy.Maliev.AccountingService.Api/Controllers/InvoiceFinancialOwnershipController.cs",
+      "blob": "cbbcd44afd55ca832b6314f978259d5f5886a6d1"
+    },
+    {
+      "repository": "Legacy.Maliev.AccountingService",
+      "path": "Legacy.Maliev.AccountingService.Api/Authorization/InvoiceCompletionCapabilityVerifier.cs",
+      "blob": "4096f715b0ab771e4973bb0212564a9d4cdddf07"
+    },
+    {
+      "repository": "Legacy.Maliev.AccountingService",
+      "path": "Legacy.Maliev.AccountingService.Data/InvoiceFinancialOwnershipStore.cs",
+      "blob": "91797b8d17aa4d49b35250093e5c4c7e94021e02"
+    },
+    {
+      "repository": "Legacy.Maliev.AccountingService",
+      "path": "Legacy.Maliev.AccountingService.Data/InvoiceCreationStore.cs",
+      "blob": "2be331334901b80e648c0391e378fe9e31b6f21d"
+    },
+    {
+      "repository": "Legacy.Maliev.AccountingService",
+      "path": "Legacy.Maliev.AccountingService.Data/InvoiceEmployeeQuotationCompletionClient.cs",
+      "blob": "73ba1ea148ac1a89ab8ec6f0720b92e59af65d4a"
+    },
+    {
+      "repository": "Legacy.Maliev.AccountingService",
+      "path": "Legacy.Maliev.AccountingService.Application/Models/InvoiceFinancialOwnership.cs",
+      "blob": "fa229508b2098d71c11cf11b80b2cbc1b1cae5d8"
+    },
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "path": "Legacy.Maliev.AuthService.Api/Authorization/InvoiceFinancialOwnershipClient.cs",
+      "blob": "45458e3ec305905e8ea8dfab6725ee029bc62ae7"
+    },
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "path": "Legacy.Maliev.AuthService.Api/Authorization/QuotationInvoiceLiveAuthorityClient.cs",
+      "blob": "a76481d2df15786028d339d24bec722eb1fc3ae5"
+    },
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "path": "Legacy.Maliev.AuthService.Application/InvoiceFinancialOwnership.cs",
+      "blob": "269410dcd13c27f7a80d6ee6a609e84d69044a9e"
+    },
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "path": "Legacy.Maliev.AuthService.Infrastructure/RsaAccessTokenIssuer.cs",
+      "blob": "53bef32c7860a813d804d86ac55d859f5777dd3b"
+    },
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "path": "Legacy.Maliev.AuthService.Infrastructure/JwtOptions.cs",
+      "blob": "61aa8d957a248dc068629cef003b566302e1c4e3"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Api/Authorization/QuotationInvoiceCapabilityVerifier.cs",
+      "blob": "4661d1f528f3eae542bf6ed36c5924a3f3f5299c"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Api/Authorization/QuotationInvoiceCompletionAuthority.cs",
+      "blob": "e8e3feffaf77adc6572f58d8a689bfb30cefc483"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Api/Authorization/QuotationInvoiceFinancialAuthorityClient.cs",
+      "blob": "6e7463b0e880be0f7ad9cdf3bc13deceb0aeff29"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Api/Controllers/QuotationsController.cs",
+      "blob": "3beb2bbcc205c451dc2cc6b54d64e05a7258ebc8"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Application/Models/QuotationInvoiceCompletion.cs",
+      "blob": "12fcf964443de77546e10ed1d97c659e217feba6"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Application/Services/QuotationDecisionWorkflow.cs",
+      "blob": "763b17268077b6571ef1da955aa2f4567c90c6be"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Data/QuotationInvoiceCompletionRepository.cs",
+      "blob": "36ad5e41eb55ec7ad2d5b6c5f025491fe1ee24b9"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Data/QuotationRepositories.cs",
+      "blob": "40d9caa3fdb4eec34fa55c86acfdbc43b5951ca7"
+    }
+  ],
+  "packageOnlyOverlay": [
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "path": "Legacy.Maliev.AuthService.Api/Legacy.Maliev.AuthService.Api.csproj",
+      "beforeBlob": "5808ad1e614d23b6d6b75a19b29bb9b1512adf36",
+      "afterBlob": "fca63f4c15c8b11bd8de0165c16cca31f31e7777",
+      "versions": [
+        {
+          "package": "Microsoft.Extensions.Http.Resilience",
+          "from": "10.10.0",
+          "to": "11.1.0"
+        },
+        {
+          "package": "Microsoft.Extensions.ServiceDiscovery",
+          "from": "10.10.0",
+          "to": "11.1.0"
+        },
+        {
+          "package": "OpenTelemetry.Exporter.OpenTelemetryProtocol",
+          "from": "1.19.1",
+          "to": "1.21.0"
+        },
+        {
+          "package": "OpenTelemetry.Extensions.Hosting",
+          "from": "1.19.1",
+          "to": "1.21.0"
+        },
+        {
+          "package": "OpenTelemetry.Instrumentation.AspNetCore",
+          "from": "1.19.0",
+          "to": "1.21.0"
+        },
+        {
+          "package": "OpenTelemetry.Instrumentation.Http",
+          "from": "1.19.0",
+          "to": "1.21.0"
+        },
+        {
+          "package": "OpenTelemetry.Instrumentation.Runtime",
+          "from": "1.19.0",
+          "to": "1.21.0"
+        },
+        {
+          "package": "MassTransit.RabbitMQ",
+          "from": "9.2.3",
+          "to": "9.3.0"
+        },
+        {
+          "package": "MassTransit.Abstractions",
+          "from": "9.2.3",
+          "to": "9.3.0"
+        },
+        {
+          "package": "Microsoft.Extensions.Caching.StackExchangeRedis",
+          "from": "10.0.12",
+          "to": "11.0.1"
+        },
+        {
+          "package": "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore",
+          "from": "10.0.12",
+          "to": "10.0.16"
+        },
+        {
+          "package": "Npgsql.EntityFrameworkCore.PostgreSQL",
+          "from": "10.0.3",
+          "to": "10.0.4"
+        },
+        {
+          "package": "Microsoft.AspNetCore.Authentication.JwtBearer",
+          "from": "10.0.15",
+          "to": "10.0.16"
+        },
+        {
+          "package": "Microsoft.AspNetCore.OpenApi",
+          "from": "10.0.12",
+          "to": "10.0.16"
+        },
+        {
+          "package": "Microsoft.OpenApi",
+          "from": "2.12.2",
+          "to": "2.13.1"
+        },
+        {
+          "package": "Scalar.AspNetCore",
+          "from": "2.17.13",
+          "to": "3.5.0"
+        }
+      ]
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Api/Legacy.Maliev.QuotationService.Api.csproj",
+      "beforeBlob": "8faf5fc6b5962d148ea6647f7d08013221294340",
+      "afterBlob": "72fa0f13390c3af4167d2310d5132f4c6a3d2f69",
+      "versions": [
+        {
+          "package": "Microsoft.AspNetCore.OpenApi",
+          "from": "10.0.12",
+          "to": "10.0.16"
+        }
+      ]
+    }
+  ],
+  "historicalQualification": {
+    "pr": 104,
+    "head": "fd72e8c6e4d5a827ce925032d953c4172dcad2da",
+    "run": 51228891548,
+    "atomicCount": 17,
+    "cacheCount": 9
+  },
+  "expectedCases": 9,
+  "scope": "Actual current source peer action/transport bridge and real owned PostgreSQL, test-only synthetic IAM and in-memory dispatch. No normal Program/routing/authentication middleware/live IAM or production integration claim. Common Defaults package alignment is disposable and independent admission pending."
+}

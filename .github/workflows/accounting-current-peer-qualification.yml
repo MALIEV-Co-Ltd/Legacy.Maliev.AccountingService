@@ -1,0 +1,89 @@
+name: Accounting current-peer transport and persistence qualification
+on:
+  pull_request:
+    branches: [codex/no-publish-accounting-net11-20261217]
+    paths: ['.github/workflows/accounting-current-peer-qualification.yml']
+permissions:
+  contents: read
+jobs:
+  proposed-current-peer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TreatWarningsAsErrors: 'true'
+      BuildInParallel: 'false'
+      DOTNET_PROCESSOR_COUNT: '1'
+      DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER: '1'
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      MalievWorkspaceRoot: ${{ github.workspace }}/.joined-current
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/current-peer-results
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact Accounting no-publish candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AccountingService
+          ref: deeed3c87c28e78858e34f10384625607f3db21d
+          path: .joined-current/Legacy.Maliev.AccountingService
+          persist-credentials: false
+      - name: Checkout exact current Auth main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AuthService
+          ref: 78788777046d6ce1d19672e2522578b5fc04b8bd
+          path: .joined-current/Legacy.Maliev.AuthService
+          persist-credentials: false
+      - name: Checkout exact current Quotation qualification candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.QuotationService
+          ref: 7c88ff12b6051048e4d7c9e2ac1075d1dec35f31
+          path: .joined-current/Legacy.Maliev.QuotationService
+          persist-credentials: false
+      - name: Checkout proposed common ServiceDefaults
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+          ref: f938b4b6cb9976ea94fb190f753f77dc84948b56
+          path: .joined-current/Legacy.Maliev.ServiceDefaults
+          persist-credentials: false
+      - name: Checkout proposed common CompatibilityContracts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+          ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613
+          path: .joined-current/Legacy.Maliev.CompatibilityContracts
+          persist-credentials: false
+      - name: Verify exact current source pins, preserve historical references, align disposable package pins
+        run: python3 -B tools/CommerceCurrentPeer.Tests/verify-and-align-current-peers.py
+      - name: Require isolated Linux GitHub-hosted local Docker
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${RUNNER_ENVIRONMENT:-}" = "github-hosted"
+          test -z "${DOCKER_HOST:-}" && test -z "${DOCKER_CONTEXT:-}"
+          test "$(docker context inspect "$(docker context show)" --format '{{.Endpoints.docker.Host}}')" = "unix:///var/run/docker.sock"
+      - name: Execute exact current-peer action and owned PostgreSQL contracts
+        uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+        with:
+          solution: tools/CommerceCurrentPeer.Tests/Commerce.CurrentPeer.Tests.csproj
+          dotnet-version: 11.0.100
+          use-local-maliev-dependencies: 'true'
+      - name: Require nine native test names and raw proof
+        if: always()
+        run: python3 -B tools/CommerceCurrentPeer.Tests/verify-current-peer-results.py current-peer-results
+      - name: Preserve qualification evidence (not graph admission)
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-current-peer-proposed-${{ github.sha }}
+          path: |
+            current-peer-results
+            tools/CommerceCurrentPeer.Tests/current-peer-proposal.json
+          if-no-files-found: warn
+          retention-days: 7
