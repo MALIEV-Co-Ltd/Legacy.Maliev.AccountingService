@@ -1,0 +1,85 @@
+name: Accounting legacy registration security diagnostic (disposable only)
+on:
+  pull_request:
+    branches: [codex/accounting-registration-legacy-guard-review-20261223]
+permissions:
+  contents: read
+jobs:
+  exact-fixed-package-diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TreatWarningsAsErrors: 'true'
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/focused-results
+      VSTestTestCaseFilter: FullyQualifiedName~Legacy.Maliev.AccountingService.Tests.Workflows.WorkflowContractTests|FullyQualifiedName~Legacy.Maliev.AccountingService.Tests.PublishWorkflowPermissionContractTests
+    steps:
+      - name: Checkout exact failing inert registration source (not main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 4d785f9478c045d451b6bb7b285cf5c9dcacef2c
+          persist-credentials: false
+      - name: Checkout isolated diagnostic controls
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: .security-diagnostic
+          persist-credentials: false
+      - name: Checkout unchanged old ServiceDefaults (disposable)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+          ref: 7edcd961024868513fd5f373cab3dcb261197f77
+          path: .dependencies/Legacy.Maliev.ServiceDefaults
+          persist-credentials: false
+      - name: Checkout unchanged old CompatibilityContracts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+          ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+          path: .dependencies/Legacy.Maliev.CompatibilityContracts
+          persist-credentials: false
+      - name: Verify exact reversible disposable package-only backports
+        run: |
+          set -euo pipefail
+          ctl=.security-diagnostic/tools/AccountingRegistrationLegacySecurityDiagnostic
+          python3 -B "$ctl/test-security-fixture.py"
+          python3 -B "$ctl/security-fixture.py" prepare . | tee "$RUNNER_TEMP/legacy-security-source.json"
+      - name: Execute unchanged 18 legacy workflow and authority contracts
+        uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+        with:
+          solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+          use-local-maliev-dependencies: 'true'
+      - name: Explicit full transitive NuGet audit without suppression
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/legacy-security-audit"
+          for label in api tests defaults; do
+            case "$label" in
+              api) project=Legacy.Maliev.AccountingService.Api/Legacy.Maliev.AccountingService.Api.csproj ;;
+              tests) project=Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj ;;
+              defaults) project=.dependencies/Legacy.Maliev.ServiceDefaults/src/Legacy.Maliev.ServiceDefaults/Legacy.Maliev.ServiceDefaults.csproj ;;
+            esac
+            dotnet restore "$project" --force-evaluate -p:UseLocalMalievDependencies=true -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror
+            dotnet package list --project "$project" --include-transitive --format json --no-restore > "$RUNNER_TEMP/legacy-security-audit/$label-inventory.json"
+            dotnet package list --project "$project" --vulnerable --include-transitive --format json --no-restore > "$RUNNER_TEMP/legacy-security-audit/$label-vulnerabilities.json"
+          done
+          python3 -B .security-diagnostic/tools/AccountingRegistrationLegacySecurityDiagnostic/security-fixture.py audit . "$RUNNER_TEMP/legacy-security-audit" | tee "$RUNNER_TEMP/legacy-security-audit/result.json"
+      - name: Verify all named native focused results (diagnostic only)
+        run: |
+          python3 -B .security-diagnostic/tools/AccountingRegistrationLegacyProof/verify-registration-contract.py focused-results | tee "$RUNNER_TEMP/legacy-security-native.json"
+      - name: Preserve disposable diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-legacy-security-diagnostic
+          path: |
+            focused-results
+            ${{ runner.temp }}/legacy-security-source.json
+            ${{ runner.temp }}/legacy-security-native.json
+            ${{ runner.temp }}/legacy-security-audit
+          if-no-files-found: warn
+          retention-days: 7
