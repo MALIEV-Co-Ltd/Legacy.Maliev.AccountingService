@@ -230,5 +230,17 @@
     "cacheCount": 9
   },
   "expectedCases": 9,
-  "scope": "Actual current source peer action/transport bridge and real owned PostgreSQL, test-only synthetic IAM and in-memory dispatch. No normal Program/routing/authentication middleware/live IAM or production integration claim. Common Defaults package alignment is disposable and independent admission pending."
+  "scope": "Actual current source peer action/transport bridge and real owned PostgreSQL, test-only synthetic IAM and in-memory dispatch. No normal Program/routing/authentication middleware/live IAM or production integration claim. Common Defaults package alignment is disposable and independent admission pending.",
+  "securityBackport": {
+    "repository": "Legacy.Maliev.AuthService",
+    "commit": "78788777046d6ce1d19672e2522578b5fc04b8bd",
+    "path": "Legacy.Maliev.AuthService.Infrastructure/Legacy.Maliev.AuthService.Infrastructure.csproj",
+    "beforeBlob": "4cb97bc568746adc0d203c63a4e67096d02c04ad",
+    "afterBlob": "81e3b0868641bbc96386cb52107e1acbcec55be8",
+    "advisory": "GHSA-jhxf-6qff-p2jg",
+    "observedRun": 51231299273,
+    "package": "Microsoft.Bcl.Cryptography",
+    "fixedVersion": "10.0.16",
+    "fromTransitiveVersion": "10.0.2"
+  }
 }

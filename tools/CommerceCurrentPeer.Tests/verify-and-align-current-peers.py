@@ -66,4 +66,19 @@ for entry in data["packageOnlyOverlay"]:
     assert inverse == original
     (paths[repo] / path).write_bytes(patched)
     assert git(paths[repo], "diff", "--name-only").splitlines() == [path]
-print("Exact current-peer source identities and 19 source files verified; 17 known direct package-only upgrades in two disposable API project files. No peer C# changes, no production grant.")
+backport = data["securityBackport"]
+assert backport["repository"] == "Legacy.Maliev.AuthService" and backport["commit"] == refs[backport["repository"]]
+assert backport["package"] == "Microsoft.Bcl.Cryptography" and backport["fixedVersion"] == "10.0.16"
+infra = "Legacy.Maliev.AuthService.Infrastructure/Legacy.Maliev.AuthService.Infrastructure.csproj"
+assert backport["path"] == infra
+peer = paths[backport["repository"]]
+original = (peer / infra).read_bytes()
+assert blob(original) == backport["beforeBlob"]
+anchor = b'    <PackageReference Include="Google.Apis.Auth" Version="1.78.0" />\n'
+extra = b'    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />\n'
+assert original.count(anchor) == 1 and extra not in original
+patched = original.replace(anchor, extra + anchor)
+assert patched.replace(extra, b"") == original and blob(patched) == backport["afterBlob"]
+(peer / infra).write_bytes(patched)
+assert set(git(peer, "diff", "--name-only").splitlines()) == {infra, "Legacy.Maliev.AuthService.Api/Legacy.Maliev.AuthService.Api.csproj"}
+print("Exact current-peer source and 19 source files verified; 17 direct version floors and one BCL security backport in three disposable project files. No peer C# changes, no production grant.")

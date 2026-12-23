@@ -68,7 +68,7 @@ public sealed class CurrentPeerBindingTests(CurrentPeerPostgres database) : ICla
         Assert.Equal(scenario.Ownership.FinancialBinding, authority.Ownership.FinancialBinding);
         Assert.Equal(scenario.Ownership.OperationId.ToString("D"), authority.Ownership.OperationId);
         var compact = scenario.IssuerInstance.IssueQuotationInvoiceAttachment(authority.Ownership.EmployeeSubject,
-            authority.Ownership, scenario.Clock.GetUtcNow(), 90).AccessToken;
+            authority.Ownership, scenario.Clock.GetUtcNow(), 90).Value;
         var requester = Principal("service:legacy-intranet");
         var verifier = new AccountVerifier(scenario.Config, scenario.Clock);
         Assert.True(verifier.Verify(compact, requester, scenario.Ownership));
@@ -187,7 +187,7 @@ public sealed class CurrentPeerBindingTests(CurrentPeerPostgres database) : ICla
         if (mutation == "live-denied") scenario.IamAllowed = false;
         if (mutation == "live-unavailable") scenario.IamUnavailable = true;
         var proof = mutation == "wrong-binding" ? scenario.IssuerInstance.IssueQuotationInvoiceAttachment(
-            mutated.EmployeeSubject, ToAuth(mutated), scenario.Clock.GetUtcNow(), 90).AccessToken : scenario.Capability;
+            mutated.EmployeeSubject, ToAuth(mutated), scenario.Clock.GetUtcNow(), 90).Value : scenario.Capability;
         var error = await Record.ExceptionAsync(() => client.CompleteAsync(mutated, proof, CancellationToken.None));
         Assert.True(error is InvoiceCreationConflictException or InvoiceCreationUnavailableException);
         Assert.Equal(puts, transport.PutCount);
@@ -293,7 +293,7 @@ public sealed class CurrentPeerBindingTests(CurrentPeerPostgres database) : ICla
             var factory = new Mock<IHttpClientFactory>(MockBehavior.Strict);
             factory.Setup(x => x.CreateClient(AuthReader.HttpClientName)).Returns(http);
             var provider = new Mock<ILegacyServiceAccessTokenProvider>(MockBehavior.Strict);
-            var issued = IssuerInstance.IssueService("legacy-auth", [AuthContract.ReadPermission], Clock.GetUtcNow()).AccessToken;
+            var issued = IssuerInstance.IssueService("legacy-auth", [AuthContract.ReadPermission], Clock.GetUtcNow()).Value;
             provider.Setup(x => x.GetAccessTokenAsync(It.IsAny<CancellationToken>())).Returns(ValueTask.FromResult<string?>(issued));
             var monitor = new Mock<IOptionsMonitor<JwtBearerOptions>>(MockBehavior.Strict);
             monitor.Setup(x => x.Get(JwtBearerDefaults.AuthenticationScheme)).Returns(new JwtBearerOptions
@@ -315,7 +315,7 @@ public sealed class CurrentPeerBindingTests(CurrentPeerPostgres database) : ICla
             Assert.Equal(AuthStatus.Verified, result.Status);
             Assert.NotNull(result.Ownership);
             Capability = IssuerInstance.IssueQuotationInvoiceAttachment(result.Ownership.EmployeeSubject,
-                result.Ownership, Clock.GetUtcNow(), 120).AccessToken;
+                result.Ownership, Clock.GetUtcNow(), 120).Value;
         }
 
         public QuotationHandler CreateQuotationHandler() => new(this);
