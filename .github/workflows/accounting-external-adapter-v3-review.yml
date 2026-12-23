@@ -1,0 +1,44 @@
+name: Accounting external admission adapter v3 two-stage draft review
+on:
+  pull_request:
+    branches: [codex/accounting-external-admission-policy-v2-review-20261223]
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  pull-requests: read
+jobs:
+  external-exact-control-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout independent review controller (not candidate)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          path: external-controller
+      - name: Checkout exact isolated candidate #114
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6d4dfdc54d65dbd840c7a81ee9ab33b3d7d56ed1
+          persist-credentials: false
+          path: candidate
+      - name: Test review-only external authority controls
+        run: |
+          set -euo pipefail
+          python3 -B external-controller/tools/AccountingExternalAdmissionV3/test-external-admission.py
+          python3 -OB external-controller/tools/AccountingExternalAdmissionV3/test-external-admission.py
+      - name: Verify exact tree/controller bytes and authenticated current denial
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -B external-controller/tools/AccountingExternalAdmissionV3/verify-external-admission.py candidate | tee "$RUNNER_TEMP/accounting-external-preview.jsonl"
+      - name: Preserve draft-only exact source and denied graph observations
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-external-adapter-v3-preview
+          path: ${{ runner.temp }}/accounting-external-preview.jsonl
+          if-no-files-found: error
+          retention-days: 7
