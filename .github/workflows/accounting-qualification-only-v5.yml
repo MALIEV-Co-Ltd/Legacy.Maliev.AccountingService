@@ -1,0 +1,14 @@
+name: Accounting qualification-only dispatcher registration (disabled)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  registration-hard-deny:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Deny all qualification runs (activation null)
+        run: |
+          echo "QUALIFICATION_ONLY_REGISTRATION_DISABLED: activation=null; no financial execution, publication, admission or deployment"
+          exit 1
