@@ -1,0 +1,138 @@
+name: Accounting exact CI disposition and unchanged .NET validation (INERT REVIEW)
+description: Exact reviewed strict red scanner disposition; inactive until independently reviewed authorization wiring.
+
+inputs:
+  solution:
+    description: Path to the solution or solution filter to validate.
+    required: true
+  working-directory:
+    description: Directory from which validation commands run.
+    required: false
+    default: .
+  dotnet-version:
+    description: .NET SDK version installed for validation.
+    required: false
+    default: 10.0.x
+  use-local-maliev-dependencies:
+    description: Set to true when sibling MALIEV projects must be resolved from the caller workspace.
+    required: false
+    default: 'false'
+
+  evidence-lane:
+    description: Unique immutable native job/matrix artifact suffix.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Set up .NET
+      uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+      with:
+        dotnet-version: ${{ inputs.dotnet-version }}
+
+    - name: Cache NuGet packages
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.nuget/packages
+        key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', '**/*.csproj', '**/*.props') }}
+        restore-keys: |
+          ${{ runner.os }}-nuget-
+
+    - name: Validate local MALIEV dependency mode
+      shell: bash
+      env:
+        USE_LOCAL_MALIEV_DEPENDENCIES_INPUT: ${{ inputs.use-local-maliev-dependencies }}
+      run: |
+        case "$USE_LOCAL_MALIEV_DEPENDENCIES_INPUT" in
+          true|false)
+            echo "USE_LOCAL_MALIEV_DEPENDENCIES=$USE_LOCAL_MALIEV_DEPENDENCIES_INPUT" >> "$GITHUB_ENV"
+            ;;
+          *)
+            echo "use-local-maliev-dependencies must be exactly 'true' or 'false'." >&2
+            exit 1
+            ;;
+        esac
+
+    - name: Install exact Gitleaks source pin in fresh private directory
+      shell: bash
+      run: |
+        install_dir="$RUNNER_TEMP/accounting-ci-disposition-bin"
+        test ! -e "$install_dir"
+        mkdir -p "$install_dir"
+        GOBIN="$install_dir" go install github.com/zricethezav/gitleaks/v8@6eaad039603a4de39fddd1cf5f727391efe9974e # v8.30.0
+
+    - name: Run strict scanner and evaluate exact owner-approved CI-only disposition (inert)
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: python3 -B "$GITHUB_ACTION_PATH/disposition.py"
+
+    - name: Retain strict scanner exit and reviewed redacted evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: exact-accounting-ci-disposition-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.evidence-lane }}
+        path: ${{ runner.temp }}/accounting-ci-disposition-public
+        if-no-files-found: error
+        retention-days: 7
+
+    - name: Scan JWT signing resources
+      shell: pwsh
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        & (Join-Path $env:GITHUB_ACTION_PATH 'scripts/Invoke-JwtSigningResourceScan.ps1') -RepositoryPath (Get-Location).Path
+
+    - name: Scan tracked current-tree credentials
+      shell: pwsh
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        $runner = Join-Path $env:GITHUB_ACTION_PATH 'scripts/Invoke-CurrentTreeCredentialScan.ps1'
+        if (-not (Test-Path -LiteralPath $runner -PathType Leaf)) {
+          [Console]::Error.WriteLine('[current-tree-scan] FAILED: trusted scanner unavailable; details redacted')
+          exit 2
+        }
+        & $runner -RepositoryPath (Get-Location).Path
+
+    - name: Restore
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        if [[ "$USE_LOCAL_MALIEV_DEPENDENCIES" == "true" ]]; then
+          export GITHUB_ACTIONS=false
+        fi
+        dotnet restore "${{ inputs.solution }}"
+
+    - name: Build
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        if [[ "$USE_LOCAL_MALIEV_DEPENDENCIES" == "true" ]]; then
+          export GITHUB_ACTIONS=false
+        fi
+        dotnet build "${{ inputs.solution }}" --configuration Release --no-restore
+
+    - name: Test
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        if [[ "$USE_LOCAL_MALIEV_DEPENDENCIES" == "true" ]]; then
+          export GITHUB_ACTIONS=false
+        fi
+        dotnet test "${{ inputs.solution }}" --configuration Release --no-build --no-restore
+
+    - name: Verify formatting
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        if [[ "$USE_LOCAL_MALIEV_DEPENDENCIES" == "true" ]]; then
+          export GITHUB_ACTIONS=false
+        fi
+        dotnet format "${{ inputs.solution }}" --verify-no-changes --no-restore
+
+    - name: Audit vulnerable packages
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        if [[ "$USE_LOCAL_MALIEV_DEPENDENCIES" == "true" ]]; then
+          export GITHUB_ACTIONS=false
+        fi
+        dotnet list "${{ inputs.solution }}" package --vulnerable --include-transitive --no-restore
