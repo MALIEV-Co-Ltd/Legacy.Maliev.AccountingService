@@ -164,8 +164,8 @@ public sealed class WorkflowContractTests
     public void BuildAndTest_RejectsCommentedDependencySha()
     {
         AssertMutationRejected(
-            "ref: 7edcd961024868513fd5f373cab3dcb261197f77",
-            "ref: main # 7edcd961024868513fd5f373cab3dcb261197f77");
+            $"ref: {WorkflowContractValidator.ExpectedServiceDefaultsRef}",
+            $"ref: main # {WorkflowContractValidator.ExpectedServiceDefaultsRef}");
     }
 
     [Fact]
@@ -273,6 +273,8 @@ public sealed class WorkflowContractTests
 
 internal static partial class WorkflowContractValidator
 {
+    // Exact reviewed BCL-only ServiceDefaults successor; independent of workflow YAML.
+    internal const string ExpectedServiceDefaultsRef = "1190b6358befd4b5c4ad0a16252cbf4055926557";
     private const string CheckoutAction = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1";
     private const string SharedValidationAction = "MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8";
 
@@ -405,7 +407,7 @@ internal static partial class WorkflowContractValidator
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 ["repository"] = "MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults",
-                ["ref"] = "7edcd961024868513fd5f373cab3dcb261197f77",
+                ["ref"] = ExpectedServiceDefaultsRef,
                 ["path"] = ".dependencies/Legacy.Maliev.ServiceDefaults",
                 ["persist-credentials"] = "false",
             });
