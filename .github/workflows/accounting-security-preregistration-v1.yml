@@ -9,17 +9,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      authorized: ${{ steps.denied.outputs.authorized }}
+      authorized: ${{ steps.ready_gate.outputs.authorized }}
     steps:
-    - name: Deny all actual execution until separate exact owner and controller review
-      id: denied
-      run: 'echo "authorized=false" >> "$GITHUB_OUTPUT"
-
-        echo "PRE_REGISTRATION_DRAFT_DENIED: no actual remote source, PR or native execution authority"
-
-        exit 1
-
-        '
+    - name: Check out exact readiness PR head without credentials
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        fetch-depth: 6
+        persist-credentials: false
+    - name: Require independently bound ready-for-review authorization
+      id: ready_gate
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
+      run: |
+        echo "authorized=false" >> "$GITHUB_OUTPUT"
+        python3 -B tools/AccountingSecurityPreRegistrationV1/ready-authorization-v1.py
   build-and-test:
     name: 'Legacy native: build-and-test'
     runs-on: ubuntu-latest
@@ -1197,7 +1202,7 @@ jobs:
     branches:
     - codex/accounting-preregistration-control-base-20261224
     types:
-    - opened
+    - ready_for_review
     paths:
     - .github/workflows/accounting-security-preregistration-v1.yml
     - tools/AccountingSecurityPreRegistrationV1/**
