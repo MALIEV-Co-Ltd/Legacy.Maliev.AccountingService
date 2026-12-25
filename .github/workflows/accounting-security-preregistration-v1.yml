@@ -9,15 +9,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      authorized: ${{ steps.denied.outputs.authorized }}
+      authorized: ${{ steps.ready_gate.outputs.authorized }}
     steps:
-    - name: Deny all actual execution until separate exact owner and controller review
-      id: denied
+    - name: Check out exact readiness PR head without credentials
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        fetch-depth: 6
+        persist-credentials: false
+    - name: Require independently bound ready-for-review authorization
+      id: ready_gate
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
       run: 'echo "authorized=false" >> "$GITHUB_OUTPUT"
 
-        echo "PRE_REGISTRATION_DRAFT_DENIED: no actual remote source, PR or native execution authority"
-
-        exit 1
+        python3 -B tools/AccountingSecurityPreRegistrationV1/ready-authorization-v1.py
 
         '
   build-and-test:
@@ -49,11 +56,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.slnx
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Gate owned production coverage
       run: python3 scripts/verify-runner-coverage.py runner-results
     - name: Verify full 1661 executions and employee inventory
@@ -102,11 +124,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate authenticated PostgreSQL child list boundaries
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify all 24 source child list executions and raw evidence
       run: python3 -B scripts/verify-accounting-child-lists.py child-results
     - name: Preserve child list evidence
@@ -149,11 +186,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Preserve validation evidence
       if: always()
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -193,11 +245,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify all 168 actual employee cases and raw evidence
       run: python3 -B scripts/verify-employee-completion.py employee-results
     - name: Preserve employee completion evidence
@@ -241,11 +308,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify all 39 query and number cases and raw evidence
       run: python3 -B scripts/verify-invoice-query.py query-results
     - name: Preserve query evidence
@@ -288,11 +370,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Preserve validation evidence
       if: always()
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -332,11 +429,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify all 46 actual file metadata cases and raw evidence
       run: python3 -B scripts/verify-file-metadata.py file-metadata-results
     - name: Preserve file metadata evidence
@@ -378,11 +490,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify all 24 Invoice and Receipt file parent cases and raw evidence
       run: python3 -B scripts/verify-invoice-receipt-file-parent.py file-parent-results
     - name: Preserve file parent evidence
@@ -424,11 +551,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify all 24 Invoice and Receipt master date cases and raw evidence
       run: python3 -B scripts/verify-invoice-receipt-master-date.py master-date-results
     - name: Preserve master date evidence
@@ -470,11 +612,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify all 24 Invoice and Receipt master scalar cases and raw evidence
       run: python3 -B scripts/verify-invoice-receipt-master-scalar.py master-scalar-results
     - name: Preserve master scalar evidence
@@ -517,11 +674,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify all 34 Invoice and Receipt order item cases and raw evidence
       run: python3 -B scripts/verify-invoice-receipt-order-item.py order-item-results
     - name: Preserve order item evidence
@@ -565,11 +737,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify native evidence gate mutation controls
       run: python3 -B -m unittest discover -s scripts -p test_master_source_strings_gate.py
     - name: Verify all 474 actual master source string cases and raw evidence
@@ -615,11 +802,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify all 6 actual PaidInvoice wire cases, raw and source/export provenance
       run: python3 -B scripts/verify-paid-invoice-wire.py paid-invoice-wire-results --wire
     - name: Preserve actual DTO wire evidence
@@ -671,11 +873,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}-${{ matrix.artifact }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify all 56 date and currency cases and raw evidence
       run: python3 -B scripts/verify-payment-date-currency.py boundary-results
     - name: Preserve date and currency evidence
@@ -718,11 +935,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify all 23 actual Payment file metadata cases and raw evidence
       run: python3 -B scripts/verify-payment-file-metadata.py payment-file-metadata-results
     - name: Preserve file metadata evidence
@@ -766,11 +998,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify all 10 query cases and raw evidence
       run: python3 -B scripts/verify-payment-query.py query-results
     - name: Preserve query evidence
@@ -812,11 +1059,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify all 24 Payment read cases and raw evidence
       run: python3 -B scripts/verify-payment-read-defaults.py read-results
     - name: Preserve Payment read evidence
@@ -859,11 +1121,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify all 47 summary cases and raw evidence
       run: python3 -B scripts/verify-payment-summary-identity.py summary-results
     - name: Preserve summary evidence
@@ -905,11 +1182,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify all nine creation cases and raw evidence
       run: python3 -B scripts/verify-receipt-create-retry.py create-results
     - name: Preserve receipt creation evidence
@@ -951,11 +1243,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify all nine receipt cache cases and raw evidence
       run: python3 -B scripts/verify-receipt-invoice-cache.py cache-results
     - name: Preserve receipt cache evidence
@@ -999,11 +1306,26 @@ jobs:
         ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
         path: .dependencies/Legacy.Maliev.CompatibilityContracts
         persist-credentials: false
+    - name: Check out exact controller CI disposition source only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .ci-disposition-control
+        persist-credentials: false
+        fetch-depth: 6
+        sparse-checkout: |
+          tools/AccountingCiDispositionV1/
+          tools/AccountingSecurityPreRegistrationV1/
+        sparse-checkout-cone-mode: false
     - name: Validate .NET solution
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.ci-disposition-control/tools/AccountingCiDispositionV1
       with:
         solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify all 41 query and sort cases and raw evidence
       run: python3 -B scripts/verify-receipt-query.py query-results
     - name: Preserve query evidence
@@ -1102,8 +1424,10 @@ jobs:
         ref: ${{ github.event.pull_request.head.sha }}
         path: .preregistration-control
         persist-credentials: false
+        fetch-depth: 6
     - name: Require versioned exact successor source and raw predecessor refusal
-      run: python3 -B .preregistration-control/tools/AccountingSecurityPreRegistrationV1/verify-successor-source.py . .joined-public successor-source-results
+      run: python3 -B .preregistration-control/tools/AccountingSecurityPreRegistrationV1/verify-successor-source.py . .joined-public
+        successor-source-results
     - name: Preserve actual successor source evidence separately
       if: always()
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -1113,10 +1437,14 @@ jobs:
         if-no-files-found: error
         retention-days: 7
     - name: Validate prospective protocol graph
-      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      uses: ./.preregistration-control/tools/AccountingCiDispositionV1
       with:
         solution: tools/CommerceAtomicProtocol.Tests/Commerce.AtomicProtocol.Tests.csproj
         use-local-maliev-dependencies: 'true'
+        evidence-lane: ${{ github.job }}
+      env:
+        NATIVE_AUTHORIZED: ${{ needs.authorization.outputs.authorized }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
     - name: Verify every declared prospective execution and raw evidence
       if: always()
       run: python3 scripts/verify-atomic-protocol-results.py atomic-results
@@ -1124,16 +1452,18 @@ jobs:
       shell: bash
       working-directory: .joined-public/Legacy.Maliev.ServiceDefaults
       run: "mkdir -p \"$GITHUB_WORKSPACE/defaults-cache-results\"\ndotnet build tests/Legacy.Maliev.ServiceDefaults.Tests/Legacy.Maliev.ServiceDefaults.Tests.csproj\
-        \ \\\n  --configuration Release --nologo --disable-build-servers -warnaserror \\\n  -p:TreatWarningsAsErrors=true -p:UseLocalMalievDependencies=true\
-        \ -p:GITHUB_ACTIONS=false \\\n  | tee \"$GITHUB_WORKSPACE/defaults-cache-results/build.log\"\n"
+        \ \\\n  --configuration Release --nologo --disable-build-servers -warnaserror \\\n  -p:TreatWarningsAsErrors=true\
+        \ -p:UseLocalMalievDependencies=true -p:GITHUB_ACTIONS=false \\\n  | tee \"$GITHUB_WORKSPACE/defaults-cache-results/build.log\"\
+        \n"
     - name: Execute all nine pinned IAM cache compatibility cases
       shell: bash
       working-directory: .joined-public/Legacy.Maliev.ServiceDefaults
       env:
         VSTestResultsDirectory: ${{ github.workspace }}/defaults-cache-results
-      run: "dotnet test tests/Legacy.Maliev.ServiceDefaults.Tests/Legacy.Maliev.ServiceDefaults.Tests.csproj \\\n  --configuration Release --no-build\
-        \ --no-restore -p:UseLocalMalievDependencies=true -p:GITHUB_ACTIONS=false \\\n  --filter \"FullyQualifiedName~IamPermissionCacheIsolationTests\"\
-        \ \\\n  --logger \"trx;LogFileName=defaults-cache.trx\" \\\n  --results-directory \"$GITHUB_WORKSPACE/defaults-cache-results\"\n"
+      run: "dotnet test tests/Legacy.Maliev.ServiceDefaults.Tests/Legacy.Maliev.ServiceDefaults.Tests.csproj \\\n  --configuration\
+        \ Release --no-build --no-restore -p:UseLocalMalievDependencies=true -p:GITHUB_ACTIONS=false \\\n  --filter \"FullyQualifiedName~IamPermissionCacheIsolationTests\"\
+        \ \\\n  --logger \"trx;LogFileName=defaults-cache.trx\" \\\n  --results-directory \"$GITHUB_WORKSPACE/defaults-cache-results\"\
+        \n"
     - name: Require exact Defaults cache compatibility evidence
       if: always()
       run: python3 -B scripts/verify-defaults-cache-compat-results.py defaults-cache-results
@@ -1188,16 +1518,16 @@ jobs:
       NEEDS_JSON: ${{ toJSON(needs) }}
     steps:
     - name: Require all authorized native lanes successful, never infer admission
-      run: "python3 - <<'PYC'\nimport json,os\nx=json.loads(os.environ['NEEDS_JSON'])\nif any(v['result'] != 'success' for v in x.values()):\n\
-        \    raise SystemExit('REQUIRE ALL NATIVE RESULTS: failed or skipped')\nif x['authorization']['outputs'].get('authorized') != 'true':\n\
-        \    raise SystemExit('AUTHORIZATION NOT GRANTED')\nprint('Native job status aggregate only; raw verification and separate admission required')\n\
-        PYC\n"
+      run: "python3 - <<'PYC'\nimport json,os\nx=json.loads(os.environ['NEEDS_JSON'])\nif any(v['result'] != 'success' for\
+        \ v in x.values()):\n    raise SystemExit('REQUIRE ALL NATIVE RESULTS: failed or skipped')\nif x['authorization']['outputs'].get('authorized')\
+        \ != 'true':\n    raise SystemExit('AUTHORIZATION NOT GRANTED')\nprint('Native job status aggregate only; raw verification\
+        \ and separate admission required')\nPYC\n"
 'on':
   pull_request:
     branches:
-    - codex/accounting-preregistration-control-base-20261224
+    - codex/accounting-preregistration-control-base-rearm-v3
     types:
-    - opened
+    - ready_for_review
     paths:
     - .github/workflows/accounting-security-preregistration-v1.yml
     - tools/AccountingSecurityPreRegistrationV1/**
