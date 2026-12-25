@@ -1,0 +1,32 @@
+name: Accounting runner read-only diagnostic (NO QUALIFICATION)
+'on':
+  pull_request:
+    branches:
+      - codex/accounting-runner-diagnostic-base-v1
+    types:
+      - ready_for_review
+    paths:
+      - .github/workflows/accounting-runner-readonly-diagnostic-v1.yml
+      - tools/AccountingRunnerDiagnosticsV1/**
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+  actions: read
+jobs:
+  diagnostic:
+    if: github.event.sender.id == 18647332 && github.actor_id == '18647332' && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out exact diagnostic head without persisted credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 6
+          persist-credentials: false
+      - name: Probe read-only runner context and historical endpoint shapes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
+        run: python3 -B tools/AccountingRunnerDiagnosticsV1/probe.py
