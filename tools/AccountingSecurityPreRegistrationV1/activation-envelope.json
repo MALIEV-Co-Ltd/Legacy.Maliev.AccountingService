@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "nativePR": 141,
+  "template": {
+    "head": "2a4580b6bf92fc7b3e538da8ec5d9209184784c1",
+    "tree": "ce312d74809bfe7e878cd612b399ef6e965c1e91",
+    "manifestSHA256": "32933818e6d11ebe0d30d233d7cd54d3532728cb8fe8385832d89f675422c769"
+  },
+  "firstCommentId": 8057429847,
+  "firstBodySHA256": "3915f02c79fa851368e583ddd028392643368b5d91c08214723e7a12abf21291"
+}
