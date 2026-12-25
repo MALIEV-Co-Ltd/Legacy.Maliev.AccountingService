@@ -1,0 +1,264 @@
+{
+  "schema": "legacy-security-registration-successor-v3-proposal",
+  "status": "NONEXECUTABLE_REVIEW_ONLY",
+  "sourceCandidate": {
+    "head": "696d633693441b551a1de480bb07cf71c85cf8ae",
+    "tree": "2013c07b00b9d8965ccc8e4f12d62f05d3b26ad5",
+    "parent": "742c29610b5563c1c287d5453594698cc33eb0b8",
+    "originalMain": "04780ec77eb451a1fa103dc7488d1cdc1435c51d"
+  },
+  "scope": "Legacy net10 dependency-security baseline and inert registration prerequisite only; not .NET11 admission",
+  "historicalGuard": {
+    "controlFiles": {
+      ".github/workflows/atomic-protocol-validation.yml": {
+        "blob": "50f2effe3577610d45f3b38e20034051bd5379fa",
+        "sha256": "1d7b77adc5d44e8ff5dec1509a90330a34066b405ab9d56069a99b67ae92b7d0"
+      },
+      ".github/workflows/joined-public-validation.yml": {
+        "blob": "db313b0dd78be0d808e09cbb1e66f9aad8355a7c",
+        "sha256": "ba2b4cdb8ac9ec8f558c0507886e91e1298ae0d9fa74a4201fde0101c50812c8"
+      },
+      "scripts/verify_atomic_producer_inputs.py": {
+        "blob": "fea8de2e6021587459d1648af1074879d54dde4b",
+        "sha256": "975e54b2d6e538733ee839bba08abb7640ba052ec9ab3ca11889859eed7c28b4"
+      },
+      "scripts/test_atomic_producer_inputs.py": {
+        "blob": "9d22ceb1a1c04cb355cca7eae5cdc15602859c2f",
+        "sha256": "972e2ad0b0ac04031034adc90ad4cbd722f549545586051a7448016e14841c8d"
+      },
+      "scripts/verify-atomic-protocol-results.py": {
+        "blob": "8454b90592600948def426c62a76ed9e5aec06a1",
+        "sha256": "828e77b7198cf3b397f120131f26e18a24d908426f51108584c4031ac85e0f3b"
+      },
+      "scripts/verify-defaults-cache-compat-results.py": {
+        "blob": "2c9c216b102fa71372ef1539902700fa42f12053",
+        "sha256": "643da0db0e9cefede0ceb684a94056a7c091b285164242e0dffe1053a520a103"
+      },
+      "tools/CommerceAtomicProtocol.Tests/public-graph.json": {
+        "blob": "697676a15dffbfe03b3902efc49162bc46f85f2a",
+        "sha256": "848ad5cedbbe8d9a323b9bbbf5f98d5d25c1591b846707bd9715478f56668c3f"
+      }
+    },
+    "originalReferences": [
+      {
+        "repository": "Legacy.Maliev.AuthService",
+        "commit": "74e5c9eda8696ebe9cf5c2dcd30321148b32ff0b"
+      },
+      {
+        "repository": "Legacy.Maliev.AccountingService",
+        "commit": "6c668ea8a16cbc14ba92d5a17f9fe04d85826eed"
+      },
+      {
+        "repository": "Legacy.Maliev.QuotationService",
+        "commit": "36c4babc80b11541a7e14fe7513683afc02a887d"
+      },
+      {
+        "repository": "Legacy.Maliev.ServiceDefaults",
+        "commit": "7edcd961024868513fd5f373cab3dcb261197f77"
+      },
+      {
+        "repository": "Legacy.Maliev.CompatibilityContracts",
+        "commit": "78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7"
+      }
+    ],
+    "baselineGuardMustPassOnHistoricalSource": true,
+    "currentOriginalGuardExpectedRefusal": "Ordinary validation dependencies differ from the prospective graph",
+    "mustPreserveOriginalRefusalArtifact": true,
+    "oldGraphAcceptanceNotInferred": true,
+    "producerInputsUnchanged": 122
+  },
+  "securitySuccessorGraph": {
+    "actualGraph": {
+      "historicalHarnessCommit": "04780ec77eb451a1fa103dc7488d1cdc1435c51d",
+      "historicalHarnessTree": "0f52f1825b1e11274b17fddab2f243d0f533ef2e",
+      "originalGraphBlob": "697676a15dffbfe03b3902efc49162bc46f85f2a",
+      "originalGuardBlob": "fea8de2e6021587459d1648af1074879d54dde4b",
+      "protectedAccountingInputs": 122,
+      "references": [
+        {
+          "commit": "fc528184349badd635961d30b4643611c70748ea",
+          "repository": "Legacy.Maliev.AuthService",
+          "tree": "1d519d76f9ef35d3adf23d637f1c1a894eb6e1a4"
+        },
+        {
+          "commit": "6c668ea8a16cbc14ba92d5a17f9fe04d85826eed",
+          "repository": "Legacy.Maliev.AccountingService",
+          "tree": "0f6100f926afe1319471bba88e15a38cbe8e9220"
+        },
+        {
+          "commit": "36c4babc80b11541a7e14fe7513683afc02a887d",
+          "repository": "Legacy.Maliev.QuotationService",
+          "tree": "eb1af4d47615c66e6e98ba824bdb7258fa52d48a"
+        },
+        {
+          "commit": "1190b6358befd4b5c4ad0a16252cbf4055926557",
+          "repository": "Legacy.Maliev.ServiceDefaults",
+          "tree": "3460eaae904a2e7ca0e21df71853e83ab1807736"
+        },
+        {
+          "commit": "78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7",
+          "repository": "Legacy.Maliev.CompatibilityContracts",
+          "tree": "b8172e57562f2e276554e47d4fa0964736c8cbe8"
+        }
+      ],
+      "version": "legacy-security-successor-actual-source-v2"
+    },
+    "actualGraphSHA256": "7e0288cb3ac175893f617c4c97bbd257d3100c62c12725abbbf8d727e4116f8d",
+    "exactDirectChildPackageOnlyBackports": [
+      {
+        "repository": "Legacy.Maliev.AuthService",
+        "oldCommit": "74e5c9eda8696ebe9cf5c2dcd30321148b32ff0b",
+        "newCommit": "fc528184349badd635961d30b4643611c70748ea",
+        "newTree": "1d519d76f9ef35d3adf23d637f1c1a894eb6e1a4",
+        "path": "Legacy.Maliev.AuthService.Infrastructure/Legacy.Maliev.AuthService.Infrastructure.csproj",
+        "oldBlob": "9f86c182f2dd65f05d09a46feec26b80be515894",
+        "newBlob": "4050539aed2a39a48082362f1a90b8596f522a3f"
+      },
+      {
+        "repository": "Legacy.Maliev.ServiceDefaults",
+        "oldCommit": "7edcd961024868513fd5f373cab3dcb261197f77",
+        "newCommit": "1190b6358befd4b5c4ad0a16252cbf4055926557",
+        "newTree": "3460eaae904a2e7ca0e21df71853e83ab1807736",
+        "path": "src/Legacy.Maliev.ServiceDefaults/Legacy.Maliev.ServiceDefaults.csproj",
+        "oldBlob": "2ee01f0ae21206add1f6ee39931362e1346c4a6f",
+        "newBlob": "98d8fa0199fe06f2c1b46ffeec22bb9a497b782c"
+      }
+    ],
+    "ordinaryAndFocusedCheckoutPinChanges": 21,
+    "testOnlyYamlDotNetVersion": "18.1.2",
+    "nestedProofTargetUnchangedExceptExactPins": true
+  },
+  "nativeAssertions": {
+    "ordinary1661": {
+      "required": true,
+      "executed": false
+    },
+    "historicalProspective17": {
+      "expectedTests": [
+        {
+          "name": "Commerce.AtomicProtocol.Tests.AtomicProtocolHttpTests.PersistedInvoice_ActualDiCompletionUsesExactAtomicCustomerWire",
+          "executions": 1
+        },
+        {
+          "name": "Commerce.AtomicProtocol.Tests.AtomicProtocolHttpTests.OrdinaryAndRealDelegatedHttpCreationPersistInvoiceAndCustomerOutcome",
+          "executions": 1
+        },
+        {
+          "name": "Commerce.AtomicProtocol.Tests.AtomicProtocolHttpTests.SameInvoiceReplayPreservesOutcomeTimestampAndOrderKeys",
+          "executions": 1
+        },
+        {
+          "name": "Commerce.AtomicProtocol.Tests.AtomicProtocolHttpTests.DifferentInvoiceCannotRebindAcceptedQuotation",
+          "executions": 1
+        },
+        {
+          "name": "Commerce.AtomicProtocol.Tests.AtomicProtocolHttpTests.PriorDeclineRejectsCustomerInvoiceDecision",
+          "executions": 1
+        },
+        {
+          "name": "Commerce.AtomicProtocol.Tests.AtomicProtocolHttpTests.AcceptedUnlinkedQuotationRejectsLateCustomerInvoiceAttachment",
+          "executions": 1
+        },
+        {
+          "name": "Commerce.AtomicProtocol.Tests.AtomicProtocolHttpTests.ParentScalarEditAfterSourceConflictsWithOriginalVersionAndFencesDelegatedReplay",
+          "executions": 1
+        },
+        {
+          "name": "Commerce.AtomicProtocol.Tests.AtomicProtocolHttpTests.MissingSourceVersionReturns409BeforeInvoicePersistence",
+          "executions": 1
+        },
+        {
+          "name": "Commerce.AtomicProtocol.Tests.AtomicProtocolHttpTests.VersionlessCompatibilityCallFailsBeforeProducerHttp",
+          "executions": 1
+        },
+        {
+          "name": "Commerce.AtomicProtocol.Tests.AtomicProtocolHttpTests.LostProducerAcknowledgmentLeavesAcceptedInvoiceAndNeedsReconciliationFence",
+          "executions": 1
+        },
+        {
+          "name": "Commerce.AtomicProtocol.Tests.AtomicProtocolHttpTests.ConcurrentSameAndDifferentInvoiceIntentsRespectPersistedBinding",
+          "executions": 1
+        },
+        {
+          "name": "Commerce.AtomicProtocol.Tests.AtomicProtocolHttpTests.MalformedCompletionResponseNeverIssuesDecision",
+          "executions": 1
+        },
+        {
+          "name": "Commerce.AtomicProtocol.Tests.AtomicProtocolHttpTests.MissingProducerQuotationNeverIssuesDecision",
+          "executions": 1
+        },
+        {
+          "name": "Commerce.AtomicProtocol.Tests.AtomicProtocolHttpTests.LiveIamDenialCannotUseTokenPermissionOrWrite",
+          "executions": 1
+        },
+        {
+          "name": "Commerce.AtomicProtocol.Tests.AtomicProtocolHttpTests.LiveIamUnavailableCannotUseTokenPermissionOrWrite",
+          "executions": 1
+        },
+        {
+          "name": "Commerce.AtomicProtocol.Tests.AtomicProtocolHttpTests.LinkedOrderPartialFailureKeepsProducerPersistenceAndDelegatedFenceWithoutLaterEffects",
+          "executions": 1
+        },
+        {
+          "name": "Commerce.AtomicProtocol.Tests.AtomicProtocolHttpTests.ChildItemEditDoesNotAdvanceParentVersion_CharacterizesAggregateProtectionGap",
+          "executions": 1
+        }
+      ],
+      "executed": false,
+      "rawCoverageRequired": true,
+      "originalResultVerifierUnchanged": true
+    },
+    "defaultsCache9": {
+      "expectedNames": [
+        "Maliev.Aspire.Tests.Unit.IamPermissionCacheIsolationTests.IndependentHosts_CachedResultCannotReplaceOwnDecision(sameOrigin: False, firstAllowed: False)",
+        "Maliev.Aspire.Tests.Unit.IamPermissionCacheIsolationTests.IndependentHosts_CachedResultCannotReplaceOwnDecision(sameOrigin: False, firstAllowed: True)",
+        "Maliev.Aspire.Tests.Unit.IamPermissionCacheIsolationTests.IndependentHosts_CachedResultCannotReplaceOwnDecision(sameOrigin: True, firstAllowed: False)",
+        "Maliev.Aspire.Tests.Unit.IamPermissionCacheIsolationTests.IndependentHosts_CachedResultCannotReplaceOwnDecision(sameOrigin: True, firstAllowed: True)",
+        "Maliev.Aspire.Tests.Unit.IamPermissionCacheIsolationTests.IndependentHosts_InFlightAllowCannotReplaceDenial",
+        "Maliev.Aspire.Tests.Unit.IamPermissionCacheIsolationTests.IndependentHosts_LiveRefreshDoesNotOverwriteOtherHost",
+        "Maliev.Aspire.Tests.Unit.IamPermissionCacheIsolationTests.SameHost_CanceledScopedWaiterDoesNotCancelSharedFetch",
+        "Maliev.Aspire.Tests.Unit.IamPermissionCacheIsolationTests.SameHost_IndependentScopesReuseCachedResult",
+        "Maliev.Aspire.Tests.Unit.IamPermissionCacheIsolationTests.SameHost_IndependentScopesShareInFlightRequest"
+      ],
+      "executed": false,
+      "originalResultVerifierUnchanged": true,
+      "originalVerifierReportsHistoricalPin": "7edcd961024868513fd5f373cab3dcb261197f77",
+      "actualSuccessorPin": "1190b6358befd4b5c4ad0a16252cbf4055926557",
+      "futureSeparateActualRefEvidenceRequired": true,
+      "neverRewriteOriginalRawProof": true
+    }
+  },
+  "evidence": {
+    "legacy17CompileOnlyArchiveSHA256": "080bb387c50d2bcce0848e78d37e320edc465697dad5677782703ab696244578",
+    "ordinary14CompileOnlyArchiveSHA256": "30c2c83020f8c2e67cff4f20a015ddd1060b5a7a6f1529a79ec597548465bb05",
+    "reviewedCurrentPeerControlDraftSHA256": "3c20c16daa0caf54836cde2b59603fbb24b0100a235c1226660c9aa433cc78cb",
+    "privateRegistrationSourceDraftSHA256": "2120c0aa61e158366e7d6860546a01a427f96db341da24f83cdd15eae878bad1"
+  },
+  "futureRegistration": {
+    "inertStubBlob": "769e77bff92110bec4f1558b87e1212ed2a05e81",
+    "defaultRegistrationAbsent": true,
+    "registrationAuthorized": false,
+    "defaultStubHardDeny": true,
+    "actualRegistrationHead": null,
+    "reviewedControllerHead": null,
+    "reviewedControllerTree": null,
+    "preRegistrationNativeRouteApproval": null,
+    "ownerRemoteSourceAndPRNativeApproval": null,
+    "ownerStageA": null,
+    "ownerStageB": null
+  },
+  "currentPeerMainRefRefresh": {
+    "AccountingService": "04780ec77eb451a1fa103dc7488d1cdc1435c51d",
+    "AuthService": "78788777046d6ce1d19672e2522578b5fc04b8bd",
+    "QuotationService": "337a13ef1c991380ca558594e61332ae0f8598a4",
+    "ServiceDefaults": "208eb24d302600a64560b6565fde335cca3ca831",
+    "CompatibilityContracts": "8446b6698bc3aecb6de830f37102212539231a29"
+  },
+  "productionPermissions": {
+    "financialExecutionAuthorized": false,
+    "admissionGranted": false,
+    "deploymentAuthorized": false,
+    "publicationAuthorized": false,
+    "registrationActivated": false
+  }
+}
