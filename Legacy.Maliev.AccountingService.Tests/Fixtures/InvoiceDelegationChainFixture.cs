@@ -29,6 +29,10 @@ public sealed class InvoiceDelegationChainFixture : IAsyncLifetime
     public const string Audience = "maliev-services";
     public const string Service = "service:legacy-intranet";
     public const string Permission = "legacy.accounting.create";
+    // Exact security-serviced child used by PrepareInvoiceDelegationAuthProof; no legacy-path fallback.
+    private const string PreparedAuthProofCommit = "db6c03d6023aca6738c90c1b6fd052304beb2859";
+    private static string PreparedAuthDirectory => $"auth-{PreparedAuthProofCommit[..7]}";
+    private static string PreparedSeedDirectory => $"seed-{PreparedAuthProofCommit[..7]}-v5";
     private readonly PostgreSqlContainer postgres = new PostgreSqlBuilder("postgres:18-alpine").Build();
     private readonly RSA rsa = RSA.Create(2048);
     private Process? auth;
@@ -82,7 +86,7 @@ public sealed class InvoiceDelegationChainFixture : IAsyncLifetime
             await using (var database = Database()) await database.Database.MigrateAsync();
             var root = Root();
             await SeedOwnerIdentities(root, authority.ConnectionString);
-            var dll = Path.Combine(root, ".dependencies", "delegation-chain", "auth-51afbbd", "Legacy.Maliev.AuthService.Api", "bin", "Release", "net10.0", "Legacy.Maliev.AuthService.Api.dll");
+            var dll = Path.Combine(root, ".dependencies", "delegation-chain", PreparedAuthDirectory, "Legacy.Maliev.AuthService.Api", "bin", "Release", "net10.0", "Legacy.Maliev.AuthService.Api.dll");
             if (!File.Exists(dll)) throw new InvalidOperationException("Build must prepare the exact-pinned Auth API before executing chain tests.");
             var start = new ProcessStartInfo("dotnet")
             {
@@ -215,7 +219,7 @@ public sealed class InvoiceDelegationChainFixture : IAsyncLifetime
 
     private async Task<int> RunOwnerUtility(string root, string authority, string? mutation = null, bool validateOnly = false)
     {
-        var dll = Path.Combine(root, ".dependencies", "delegation-chain", "seed-51afbbd-v5", "bin", "Release", "net10.0", "Seed.dll");
+        var dll = Path.Combine(root, ".dependencies", "delegation-chain", PreparedSeedDirectory, "bin", "Release", "net10.0", "Seed.dll");
         if (!File.Exists(dll)) throw new InvalidOperationException("Build must prepare the private owner-migration utility.");
         var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
         var inherited = new Dictionary<string, string?>();
