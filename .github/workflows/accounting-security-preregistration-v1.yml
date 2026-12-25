@@ -1,0 +1,1208 @@
+name: Accounting pre-registration native qualification (INACTIVE REVIEW TEMPLATE)
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+  actions: read
+jobs:
+  authorization:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      authorized: ${{ steps.ready_gate.outputs.authorized }}
+    steps:
+    - name: Check out exact readiness PR head without credentials
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        fetch-depth: 6
+        persist-credentials: false
+    - name: Require independently bound ready-for-review authorization
+      id: ready_gate
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
+      run: |
+        echo "authorized=false" >> "$GITHUB_OUTPUT"
+        python3 -B tools/AccountingSecurityPreRegistrationV1/ready-authorization-v1.py
+  build-and-test:
+    name: 'Legacy native: build-and-test'
+    runs-on: ubuntu-latest
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/runner-results
+      PAID_INVOICE_WIRE_OUTPUT_DIRECTORY: ${{ github.workspace }}/runner-results/paid-invoice-wire
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.slnx
+        use-local-maliev-dependencies: 'true'
+    - name: Gate owned production coverage
+      run: python3 scripts/verify-runner-coverage.py runner-results
+    - name: Verify full 1661 executions and employee inventory
+      run: python3 -B scripts/verify-employee-completion.py runner-results --full
+    - name: Verify full 1661 executions and file metadata inventory
+      run: python3 -B scripts/verify-file-metadata.py runner-results --full
+    - name: Verify full 1661 executions and Payment file metadata inventory
+      run: python3 -B scripts/verify-payment-file-metadata.py runner-results --full
+    - name: Verify full 1661 executions and actual PaidInvoice wire provenance
+      run: python3 -B scripts/verify-paid-invoice-wire.py runner-results --full --wire
+    - name: Preserve validation evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: accounting-validation-${{ github.sha }}
+        path: runner-results
+        if-no-files-found: warn
+        retention-days: 7
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  accounting-child-list-source:
+    runs-on: ubuntu-latest
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/child-results
+      VSTestTestCaseFilter: FullyQualifiedName~AccountingChildListSourceHttpTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate authenticated PostgreSQL child list boundaries
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify all 24 source child list executions and raw evidence
+      run: python3 -B scripts/verify-accounting-child-lists.py child-results
+    - name: Preserve child list evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: accounting-child-lists-${{ github.sha }}
+        path: child-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy native: accounting-child-list-source'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  atomic-focused-validation:
+    name: 'Legacy native: atomic-focused-validation'
+    runs-on: ubuntu-latest
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/focused-results
+      VSTestTestCaseFilter: FullyQualifiedName~QuotationAtomicCompletionContractTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Preserve validation evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: accounting-focused-${{ github.sha }}
+        path: focused-results
+        if-no-files-found: warn
+        retention-days: 7
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  employee-completion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/employee-results
+      VSTestTestCaseFilter: FullyQualifiedName~InvoiceFinancialOwnershipPostgresTests|FullyQualifiedName~InvoiceCompletionCapabilityVerifierTests|FullyQualifiedName~InvoiceFinancialOwnershipRegisteredOptionsTests|FullyQualifiedName~InvoiceFinancialPreparationOwnershipTests|FullyQualifiedName~InvoiceFinancialOwnershipHttpTests|FullyQualifiedName~InvoiceEmployeeQuotationCompletionClientTests|FullyQualifiedName~InvoiceEmployeeCompletionRegisteredTransportTests|FullyQualifiedName~InvoiceEmployeeDecisionResumeWorkflowTests|FullyQualifiedName~InvoiceEmployeeCompletionPhasePostgresTests|FullyQualifiedName~InvoiceEmployeeCompletionWorkflowTests|FullyQualifiedName~InvoiceEmployeeCompletionAuthorityHttpTests|FullyQualifiedName~InvoiceEmployeePreparationErrorHttpTests|FullyQualifiedName~Legacy.Maliev.AccountingService.Tests.InvoiceCreationWorkflowTests.EmployeePrepareRetainsAuthorityWithoutDecisionDocumentOrNotification|FullyQualifiedName~Legacy.Maliev.AccountingService.Tests.InvoiceCreationWorkflowTests.EmployeePrepareUnknownAcknowledgementReadsCommittedOwnershipBeforeAnyRecreation|FullyQualifiedName~Legacy.Maliev.AccountingService.Tests.InvoiceCreationWorkflowTests.EmployeePrepareUnboundSameNumberRefusesDespiteMatchingCustomerAndTotal|FullyQualifiedName~Legacy.Maliev.AccountingService.Tests.InvoiceCreationWorkflowTests.LegacyCustomerByNumberCannotBypassRetainedEmployeeFinancialFence
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify all 168 actual employee cases and raw evidence
+      run: python3 -B scripts/verify-employee-completion.py employee-results
+    - name: Preserve employee completion evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: employee-completion-${{ github.sha }}
+        path: employee-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy native: employee-completion'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  invoice-master-query-source:
+    runs-on: ubuntu-latest
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/query-results
+      VSTestTestCaseFilter: FullyQualifiedName~InvoiceMasterQuerySourceHttpTests|FullyQualifiedName~InvoiceNumberSourceHttpTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check exact query fixture encoding
+      run: python3 -B scripts/verify-invoice-query.py --encoding
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify all 39 query and number cases and raw evidence
+      run: python3 -B scripts/verify-invoice-query.py query-results
+    - name: Preserve query evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: invoice-query-${{ github.sha }}
+        path: query-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy native: invoice-master-query-source'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  invoice-notification-focused:
+    name: 'Legacy native: invoice-notification-focused'
+    runs-on: ubuntu-latest
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/invoice-v2-focused-results
+      VSTestTestCaseFilter: FullyQualifiedName~InvoiceNotification|FullyQualifiedName~InvoiceCreationOriginAdmissionTests|FullyQualifiedName~InvoiceCreationWorkflowTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Preserve validation evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: invoice-notification-focused-${{ github.sha }}
+        path: invoice-v2-focused-results
+        if-no-files-found: warn
+        retention-days: 7
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  invoice-receipt-file-metadata-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/file-metadata-results
+      VSTestTestCaseFilter: FullyQualifiedName~InvoiceReceiptFileMetadataMigrationTests|FullyQualifiedName~InvoiceReceiptFileMetadataHttpTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify all 46 actual file metadata cases and raw evidence
+      run: python3 -B scripts/verify-file-metadata.py file-metadata-results
+    - name: Preserve file metadata evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: file-metadata-${{ github.sha }}
+        path: file-metadata-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy native: invoice-receipt-file-metadata-source'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  invoice-receipt-file-parent-source:
+    runs-on: ubuntu-latest
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/file-parent-results
+      VSTestTestCaseFilter: FullyQualifiedName~InvoiceReceiptFileParentSourceHttpTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify all 24 Invoice and Receipt file parent cases and raw evidence
+      run: python3 -B scripts/verify-invoice-receipt-file-parent.py file-parent-results
+    - name: Preserve file parent evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: invoice-receipt-file-parent-${{ github.sha }}
+        path: file-parent-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy native: invoice-receipt-file-parent-source'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  invoice-receipt-master-date-source:
+    runs-on: ubuntu-latest
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/master-date-results
+      VSTestTestCaseFilter: FullyQualifiedName~InvoiceReceiptPaymentDateSourceHttpTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify all 24 Invoice and Receipt master date cases and raw evidence
+      run: python3 -B scripts/verify-invoice-receipt-master-date.py master-date-results
+    - name: Preserve master date evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: invoice-receipt-master-date-${{ github.sha }}
+        path: master-date-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy native: invoice-receipt-master-date-source'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  invoice-receipt-master-scalar-source:
+    runs-on: ubuntu-latest
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/master-scalar-results
+      VSTestTestCaseFilter: FullyQualifiedName~InvoiceReceiptMasterScalarSourceHttpTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify all 24 Invoice and Receipt master scalar cases and raw evidence
+      run: python3 -B scripts/verify-invoice-receipt-master-scalar.py master-scalar-results
+    - name: Preserve master scalar evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: invoice-receipt-master-scalar-${{ github.sha }}
+        path: master-scalar-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy native: invoice-receipt-master-scalar-source'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  invoice-receipt-order-item-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/order-item-results
+      VSTestTestCaseFilter: FullyQualifiedName~InvoiceReceiptOrderItemSourceHttpTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify all 34 Invoice and Receipt order item cases and raw evidence
+      run: python3 -B scripts/verify-invoice-receipt-order-item.py order-item-results
+    - name: Preserve order item evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: invoice-receipt-order-item-${{ github.sha }}
+        path: order-item-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy native: invoice-receipt-order-item-source'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  master-source-strings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: UTC
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/master-source-strings-results
+      VSTestTestCaseFilter: FullyQualifiedName~MasterStringSourceHttpTests|FullyQualifiedName~MasterStringSourceMigrationTests|FullyQualifiedName~MasterStringSourceStoreTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify native evidence gate mutation controls
+      run: python3 -B -m unittest discover -s scripts -p test_master_source_strings_gate.py
+    - name: Verify all 474 actual master source string cases and raw evidence
+      run: python3 -B scripts/verify-master-source-strings.py master-source-strings-results
+    - name: Preserve source string evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: master-source-strings-${{ github.sha }}
+        path: master-source-strings-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy native: master-source-strings'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  paid-invoice-wire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/paid-invoice-wire-results
+      PAID_INVOICE_WIRE_OUTPUT_DIRECTORY: ${{ github.workspace }}/paid-invoice-wire-results/paid-invoice-wire
+      VSTestTestCaseFilter: FullyQualifiedName~PaidInvoiceOutcomeWireTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify all 6 actual PaidInvoice wire cases, raw and source/export provenance
+      run: python3 -B scripts/verify-paid-invoice-wire.py paid-invoice-wire-results --wire
+    - name: Preserve actual DTO wire evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: paid-invoice-wire-${{ github.sha }}
+        path: paid-invoice-wire-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy native: paid-invoice-wire'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  payment-date-currency:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - timezone: UTC
+          artifact: utc
+        - timezone: Asia/Bangkok
+          artifact: bangkok
+    env:
+      TZ: ${{ matrix.timezone }}
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/boundary-results
+      VSTestTestCaseFilter: FullyQualifiedName~PaymentOffsetDateHttpTests|FullyQualifiedName~PaymentSummaryCurrencyEdgeHttpTests|FullyQualifiedName~PaymentProducerDateHttpTests|FullyQualifiedName~PaymentSummarySourceWindowHttpTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify all 56 date and currency cases and raw evidence
+      run: python3 -B scripts/verify-payment-date-currency.py boundary-results
+    - name: Preserve date and currency evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: payment-date-currency-${{ matrix.artifact }}-${{ github.sha }}
+        path: boundary-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy native: payment-date-currency'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  payment-file-metadata-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/payment-file-metadata-results
+      VSTestTestCaseFilter: FullyQualifiedName~PaymentFileMetadataMigrationTests|FullyQualifiedName~PaymentFileMetadataHttpTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify all 23 actual Payment file metadata cases and raw evidence
+      run: python3 -B scripts/verify-payment-file-metadata.py payment-file-metadata-results
+    - name: Preserve file metadata evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: payment-file-metadata-${{ github.sha }}
+        path: payment-file-metadata-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy native: payment-file-metadata-source'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  payment-master-query-source:
+    runs-on: ubuntu-latest
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/query-results
+      VSTestTestCaseFilter: FullyQualifiedName~PaymentMasterQuerySourceHttpTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check exact query fixture encoding
+      run: python3 -B scripts/verify-payment-query.py --encoding
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify all 10 query cases and raw evidence
+      run: python3 -B scripts/verify-payment-query.py query-results
+    - name: Preserve query evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: payment-query-${{ github.sha }}
+        path: query-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy native: payment-master-query-source'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  payment-read-defaults-source:
+    runs-on: ubuntu-latest
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/read-results
+      VSTestTestCaseFilter: FullyQualifiedName~PaymentReadDefaultsSourceHttpTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify all 24 Payment read cases and raw evidence
+      run: python3 -B scripts/verify-payment-read-defaults.py read-results
+    - name: Preserve Payment read evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: payment-read-defaults-${{ github.sha }}
+        path: read-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy native: payment-read-defaults-source'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  payment-summary-identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/summary-results
+      VSTestTestCaseFilter: FullyQualifiedName~PaymentSummaryLookupIdentityHttpTests|FullyQualifiedName~PaymentSummaryHttpContractTests|FullyQualifiedName~PaymentSummarySourceWindowHttpTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify all 47 summary cases and raw evidence
+      run: python3 -B scripts/verify-payment-summary-identity.py summary-results
+    - name: Preserve summary evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: payment-summary-identity-${{ github.sha }}
+        path: summary-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy native: payment-summary-identity'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  receipt-create-retry:
+    runs-on: ubuntu-latest
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/create-results
+      VSTestTestCaseFilter: FullyQualifiedName~ReceiptCreationRetryTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify all nine creation cases and raw evidence
+      run: python3 -B scripts/verify-receipt-create-retry.py create-results
+    - name: Preserve receipt creation evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: receipt-create-retry-${{ github.sha }}
+        path: create-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy native: receipt-create-retry'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  receipt-invoice-cache:
+    runs-on: ubuntu-latest
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/cache-results
+      VSTestTestCaseFilter: FullyQualifiedName~ReceiptInvoiceCacheHttpTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify all nine receipt cache cases and raw evidence
+      run: python3 -B scripts/verify-receipt-invoice-cache.py cache-results
+    - name: Preserve receipt cache evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: receipt-invoice-cache-${{ github.sha }}
+        path: cache-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy native: receipt-invoice-cache'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  receipt-master-query-source:
+    runs-on: ubuntu-latest
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/query-results
+      VSTestTestCaseFilter: FullyQualifiedName~ReceiptMasterQuerySourceHttpTests|FullyQualifiedName~ReceiptSortSourceHttpTests
+    steps:
+    - name: Check out AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check exact query fixture encoding
+      run: python3 -B scripts/verify-receipt-query.py --encoding
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .dependencies/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .dependencies/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Validate .NET solution
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify all 41 query and sort cases and raw evidence
+      run: python3 -B scripts/verify-receipt-query.py query-results
+    - name: Preserve query evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: receipt-query-${{ github.sha }}
+        path: query-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy native: receipt-master-query-source'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  legacy-security-prospective:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TreatWarningsAsErrors: 'true'
+      BuildInParallel: 'false'
+      DOTNET_PROCESSOR_COUNT: '1'
+      DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER: '1'
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      MalievWorkspaceRoot: ${{ github.workspace }}/.joined-public
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/atomic-results
+    steps:
+    - name: Check out owned harness
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: 696d633693441b551a1de480bb07cf71c85cf8ae
+    - name: Check out Legacy.Maliev.AuthService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.AuthService
+        ref: fc528184349badd635961d30b4643611c70748ea
+        path: .joined-public/Legacy.Maliev.AuthService
+        persist-credentials: false
+        fetch-depth: 2
+    - name: Check out Legacy.Maliev.AccountingService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.AccountingService
+        ref: 6c668ea8a16cbc14ba92d5a17f9fe04d85826eed
+        path: .joined-public/Legacy.Maliev.AccountingService
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.QuotationService
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.QuotationService
+        ref: 36c4babc80b11541a7e14fe7513683afc02a887d
+        path: .joined-public/Legacy.Maliev.QuotationService
+        persist-credentials: false
+    - name: Check out Legacy.Maliev.ServiceDefaults
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+        ref: 1190b6358befd4b5c4ad0a16252cbf4055926557
+        path: .joined-public/Legacy.Maliev.ServiceDefaults
+        persist-credentials: false
+        fetch-depth: 2
+    - name: Check out Legacy.Maliev.CompatibilityContracts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+        ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+        path: .joined-public/Legacy.Maliev.CompatibilityContracts
+        persist-credentials: false
+    - name: Verify producer guard mutation controls
+      run: python3 -B -m unittest discover -s scripts -p test_atomic_producer_inputs.py
+    - name: Preserve original historical guard refusal verbatim and require expected refusal
+      shell: bash
+      run: 'mkdir -p successor-source-results
+
+        set +e
+
+        python3 -B scripts/verify_atomic_producer_inputs.py .joined-public/Legacy.Maliev.AccountingService > successor-source-results/original-guard.log
+        2>&1
+
+        status=$?
+
+        set -e
+
+        printf ''%s\n'' "$status" > successor-source-results/original-guard.exit
+
+        test "$status" -eq 1
+
+        grep -Fx ''ValueError: Ordinary validation dependencies differ from the prospective graph'' successor-source-results/original-guard.log
+
+        '
+    - name: Check out exact controller event source separately
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        path: .preregistration-control
+        persist-credentials: false
+    - name: Require versioned exact successor source and raw predecessor refusal
+      run: python3 -B .preregistration-control/tools/AccountingSecurityPreRegistrationV1/verify-successor-source.py . .joined-public successor-source-results
+    - name: Preserve actual successor source evidence separately
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: legacy-security-successor-source-${{ github.sha }}
+        path: successor-source-results
+        if-no-files-found: error
+        retention-days: 7
+    - name: Validate prospective protocol graph
+      uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+      with:
+        solution: tools/CommerceAtomicProtocol.Tests/Commerce.AtomicProtocol.Tests.csproj
+        use-local-maliev-dependencies: 'true'
+    - name: Verify every declared prospective execution and raw evidence
+      if: always()
+      run: python3 scripts/verify-atomic-protocol-results.py atomic-results
+    - name: Build pinned Defaults cache compatibility tests with zero warnings
+      shell: bash
+      working-directory: .joined-public/Legacy.Maliev.ServiceDefaults
+      run: "mkdir -p \"$GITHUB_WORKSPACE/defaults-cache-results\"\ndotnet build tests/Legacy.Maliev.ServiceDefaults.Tests/Legacy.Maliev.ServiceDefaults.Tests.csproj\
+        \ \\\n  --configuration Release --nologo --disable-build-servers -warnaserror \\\n  -p:TreatWarningsAsErrors=true -p:UseLocalMalievDependencies=true\
+        \ -p:GITHUB_ACTIONS=false \\\n  | tee \"$GITHUB_WORKSPACE/defaults-cache-results/build.log\"\n"
+    - name: Execute all nine pinned IAM cache compatibility cases
+      shell: bash
+      working-directory: .joined-public/Legacy.Maliev.ServiceDefaults
+      env:
+        VSTestResultsDirectory: ${{ github.workspace }}/defaults-cache-results
+      run: "dotnet test tests/Legacy.Maliev.ServiceDefaults.Tests/Legacy.Maliev.ServiceDefaults.Tests.csproj \\\n  --configuration Release --no-build\
+        \ --no-restore -p:UseLocalMalievDependencies=true -p:GITHUB_ACTIONS=false \\\n  --filter \"FullyQualifiedName~IamPermissionCacheIsolationTests\"\
+        \ \\\n  --logger \"trx;LogFileName=defaults-cache.trx\" \\\n  --results-directory \"$GITHUB_WORKSPACE/defaults-cache-results\"\n"
+    - name: Require exact Defaults cache compatibility evidence
+      if: always()
+      run: python3 -B scripts/verify-defaults-cache-compat-results.py defaults-cache-results
+    - name: Preserve Defaults cache compatibility evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: defaults-cache-compatibility-${{ github.sha }}
+        path: defaults-cache-results
+        if-no-files-found: warn
+        retention-days: 7
+    - name: Preserve joined evidence
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: atomic-protocol-${{ github.sha }}
+        path: atomic-results
+        if-no-files-found: warn
+        retention-days: 7
+    name: 'Legacy security successor: prospective 17 + IAM cache 9'
+    needs: authorization
+    if: ${{ needs.authorization.result == 'success' && needs.authorization.outputs.authorized == 'true' }}
+  native-receipt-aggregate:
+    needs:
+    - authorization
+    - build-and-test
+    - accounting-child-list-source
+    - atomic-focused-validation
+    - employee-completion
+    - invoice-master-query-source
+    - invoice-notification-focused
+    - invoice-receipt-file-metadata-source
+    - invoice-receipt-file-parent-source
+    - invoice-receipt-master-date-source
+    - invoice-receipt-master-scalar-source
+    - invoice-receipt-order-item-source
+    - master-source-strings
+    - paid-invoice-wire
+    - payment-date-currency
+    - payment-file-metadata-source
+    - payment-master-query-source
+    - payment-read-defaults-source
+    - payment-summary-identity
+    - receipt-create-retry
+    - receipt-invoice-cache
+    - receipt-master-query-source
+    - legacy-security-prospective
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      NEEDS_JSON: ${{ toJSON(needs) }}
+    steps:
+    - name: Require all authorized native lanes successful, never infer admission
+      run: "python3 - <<'PYC'\nimport json,os\nx=json.loads(os.environ['NEEDS_JSON'])\nif any(v['result'] != 'success' for v in x.values()):\n\
+        \    raise SystemExit('REQUIRE ALL NATIVE RESULTS: failed or skipped')\nif x['authorization']['outputs'].get('authorized') != 'true':\n\
+        \    raise SystemExit('AUTHORIZATION NOT GRANTED')\nprint('Native job status aggregate only; raw verification and separate admission required')\n\
+        PYC\n"
+'on':
+  pull_request:
+    branches:
+    - codex/accounting-preregistration-control-base-20261224
+    types:
+    - ready_for_review
+    paths:
+    - .github/workflows/accounting-security-preregistration-v1.yml
+    - tools/AccountingSecurityPreRegistrationV1/**
