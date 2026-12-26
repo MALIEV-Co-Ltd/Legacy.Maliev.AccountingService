@@ -1,0 +1,55 @@
+name: Accounting .NET11 exact source strict scanner (DIAGNOSTIC ONLY)
+'on':
+  pull_request:
+    branches:
+      - codex/accounting-net11-source-scan-base-v1
+    types:
+      - opened
+    paths:
+      - .github/workflows/accounting-net11-source-scan-v1.yml
+      - tools/AccountingNet11SourceScanV1/**
+permissions:
+  contents: read
+jobs:
+  scanner-digest-probe:
+    if: github.event.pull_request.draft == true && github.event.sender.id == 18647332 && github.actor_id == '18647332'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      LEGACY_DEPLOY_ENABLED: ${{ vars.LEGACY_DEPLOY_ENABLED }}
+    steps:
+      - name: Initialize fail-closed diagnostic receipt before checkout
+        run: |
+          mkdir -p "$RUNNER_TEMP/accounting-net11-source-scan-public"
+          printf '%s\n' '{"status":"DIAGNOSTIC_NOT_EXECUTED","scannerExit":null,"admissionGranted":false,"nativeExecutionAuthorized":false,"registrationAuthorized":false,"publicationAuthorized":false,"deploymentAuthorized":false}' > "$RUNNER_TEMP/accounting-net11-source-scan-public/digest-receipt.json"
+      - name: Check out exact reviewed probe source without credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+          path: probe
+      - name: Check out exactly one immutable candidate commit without credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+          fetch-depth: 1
+          persist-credentials: false
+          path: candidate
+      - name: Verify exact source-only diagnostic scope
+        run: python3 -B probe/tools/AccountingNet11SourceScanV1/probe.py preflight
+      - name: Install original exact strict Gitleaks source pin
+        run: |
+          mkdir -p "$RUNNER_TEMP/accounting-net11-source-scan-bin"
+          test ! -e "$RUNNER_TEMP/accounting-net11-source-scan-bin/gitleaks"
+          GOBIN="$RUNNER_TEMP/accounting-net11-source-scan-bin" go install github.com/zricethezav/gitleaks/v8@6eaad039603a4de39fddd1cf5f727391efe9974e
+      - name: Run unchanged strict scanner and retain aggregate digest evidence
+        run: python3 -B probe/tools/AccountingNet11SourceScanV1/probe.py scan
+      - name: Always retain sanitized digest receipt (not admission)
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-net11-source-scan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/accounting-net11-source-scan-public/digest-receipt.json
+          if-no-files-found: error
+          retention-days: 7
