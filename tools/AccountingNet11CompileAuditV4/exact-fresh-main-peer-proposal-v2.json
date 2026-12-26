@@ -1,0 +1,354 @@
+{
+  "status": "PROPOSED_FRESH_CURRENT_MAIN_FIXTURE_V2_NOT_ADMITTED",
+  "repositories": [
+    {
+      "repository": "Legacy.Maliev.AccountingService",
+      "commit": "2c7d2fe512a34b11151f1337313ab2529e7c8ca0"
+    },
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "commit": "78788777046d6ce1d19672e2522578b5fc04b8bd"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "commit": "337a13ef1c991380ca558594e61332ae0f8598a4"
+    },
+    {
+      "repository": "Legacy.Maliev.ServiceDefaults",
+      "commit": "322b973e4e293d9d78bc28219b0fe94edc87c1b8"
+    },
+    {
+      "repository": "Legacy.Maliev.CompatibilityContracts",
+      "commit": "023bf48c464d2492511ac731c5015b9981004be4"
+    }
+  ],
+  "sourceInventory": [
+    {
+      "repository": "Legacy.Maliev.AccountingService",
+      "path": "Legacy.Maliev.AccountingService.Api/Controllers/InvoiceFinancialOwnershipController.cs",
+      "blob": "cbbcd44afd55ca832b6314f978259d5f5886a6d1"
+    },
+    {
+      "repository": "Legacy.Maliev.AccountingService",
+      "path": "Legacy.Maliev.AccountingService.Api/Authorization/InvoiceCompletionCapabilityVerifier.cs",
+      "blob": "4096f715b0ab771e4973bb0212564a9d4cdddf07"
+    },
+    {
+      "repository": "Legacy.Maliev.AccountingService",
+      "path": "Legacy.Maliev.AccountingService.Data/InvoiceFinancialOwnershipStore.cs",
+      "blob": "91797b8d17aa4d49b35250093e5c4c7e94021e02"
+    },
+    {
+      "repository": "Legacy.Maliev.AccountingService",
+      "path": "Legacy.Maliev.AccountingService.Data/InvoiceCreationStore.cs",
+      "blob": "2be331334901b80e648c0391e378fe9e31b6f21d"
+    },
+    {
+      "repository": "Legacy.Maliev.AccountingService",
+      "path": "Legacy.Maliev.AccountingService.Data/InvoiceEmployeeQuotationCompletionClient.cs",
+      "blob": "73ba1ea148ac1a89ab8ec6f0720b92e59af65d4a"
+    },
+    {
+      "repository": "Legacy.Maliev.AccountingService",
+      "path": "Legacy.Maliev.AccountingService.Application/Models/InvoiceFinancialOwnership.cs",
+      "blob": "fa229508b2098d71c11cf11b80b2cbc1b1cae5d8"
+    },
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "path": "Legacy.Maliev.AuthService.Api/Authorization/InvoiceFinancialOwnershipClient.cs",
+      "blob": "45458e3ec305905e8ea8dfab6725ee029bc62ae7"
+    },
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "path": "Legacy.Maliev.AuthService.Api/Authorization/QuotationInvoiceLiveAuthorityClient.cs",
+      "blob": "a76481d2df15786028d339d24bec722eb1fc3ae5"
+    },
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "path": "Legacy.Maliev.AuthService.Application/InvoiceFinancialOwnership.cs",
+      "blob": "269410dcd13c27f7a80d6ee6a609e84d69044a9e"
+    },
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "path": "Legacy.Maliev.AuthService.Infrastructure/RsaAccessTokenIssuer.cs",
+      "blob": "53bef32c7860a813d804d86ac55d859f5777dd3b"
+    },
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "path": "Legacy.Maliev.AuthService.Infrastructure/JwtOptions.cs",
+      "blob": "61aa8d957a248dc068629cef003b566302e1c4e3"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Api/Authorization/QuotationInvoiceCapabilityVerifier.cs",
+      "blob": "4661d1f528f3eae542bf6ed36c5924a3f3f5299c"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Api/Authorization/QuotationInvoiceCompletionAuthority.cs",
+      "blob": "e8e3feffaf77adc6572f58d8a689bfb30cefc483"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Api/Authorization/QuotationInvoiceFinancialAuthorityClient.cs",
+      "blob": "6e7463b0e880be0f7ad9cdf3bc13deceb0aeff29"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Api/Controllers/QuotationsController.cs",
+      "blob": "3beb2bbcc205c451dc2cc6b54d64e05a7258ebc8"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Application/Models/QuotationInvoiceCompletion.cs",
+      "blob": "12fcf964443de77546e10ed1d97c659e217feba6"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Application/Services/QuotationDecisionWorkflow.cs",
+      "blob": "763b17268077b6571ef1da955aa2f4567c90c6be"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Data/QuotationInvoiceCompletionRepository.cs",
+      "blob": "36ad5e41eb55ec7ad2d5b6c5f025491fe1ee24b9"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Data/QuotationRepositories.cs",
+      "blob": "40d9caa3fdb4eec34fa55c86acfdbc43b5951ca7"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Api/Workers/ExpiredQuotationWorker.cs",
+      "blob": "dc4156d4cdf1f6b1967b58cadbc6d8248fac3b49"
+    },
+    {
+      "repository": "Legacy.Maliev.CompatibilityContracts",
+      "path": "src/Legacy.Maliev.CompatibilityContracts/Legacy.Maliev.CompatibilityContracts.csproj",
+      "blob": "8be67aa6b72bc2e18921f528768417341252fb43"
+    }
+  ],
+  "packageOnlyOverlay": [
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "path": "Legacy.Maliev.AuthService.Api/Legacy.Maliev.AuthService.Api.csproj",
+      "beforeBlob": "5808ad1e614d23b6d6b75a19b29bb9b1512adf36",
+      "afterBlob": "d4cbab8f63f861bc9f7f73c363e3a66849402b1f",
+      "versions": [
+        {
+          "from": "10.10.0",
+          "package": "Microsoft.Extensions.Http.Resilience",
+          "to": "11.1.0"
+        },
+        {
+          "from": "10.10.0",
+          "package": "Microsoft.Extensions.ServiceDiscovery",
+          "to": "11.1.0"
+        },
+        {
+          "from": "1.19.1",
+          "package": "OpenTelemetry.Exporter.OpenTelemetryProtocol",
+          "to": "1.22.0"
+        },
+        {
+          "from": "1.19.1",
+          "package": "OpenTelemetry.Extensions.Hosting",
+          "to": "1.22.0"
+        },
+        {
+          "from": "1.19.0",
+          "package": "OpenTelemetry.Instrumentation.AspNetCore",
+          "to": "1.22.0"
+        },
+        {
+          "from": "1.19.0",
+          "package": "OpenTelemetry.Instrumentation.Http",
+          "to": "1.22.0"
+        },
+        {
+          "from": "1.19.0",
+          "package": "OpenTelemetry.Instrumentation.Runtime",
+          "to": "1.22.0"
+        },
+        {
+          "from": "9.2.3",
+          "package": "MassTransit.RabbitMQ",
+          "to": "9.3.1"
+        },
+        {
+          "from": "9.2.3",
+          "package": "MassTransit.Abstractions",
+          "to": "9.3.1"
+        },
+        {
+          "from": "10.0.12",
+          "package": "Microsoft.Extensions.Caching.StackExchangeRedis",
+          "to": "11.0.1"
+        },
+        {
+          "from": "10.0.12",
+          "package": "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore",
+          "to": "10.0.16"
+        },
+        {
+          "from": "10.0.3",
+          "package": "Npgsql.EntityFrameworkCore.PostgreSQL",
+          "to": "10.0.4"
+        },
+        {
+          "from": "10.0.15",
+          "package": "Microsoft.AspNetCore.Authentication.JwtBearer",
+          "to": "10.0.16"
+        },
+        {
+          "from": "10.0.12",
+          "package": "Microsoft.AspNetCore.OpenApi",
+          "to": "10.0.16"
+        },
+        {
+          "from": "2.12.2",
+          "package": "Microsoft.OpenApi",
+          "to": "2.13.1"
+        },
+        {
+          "from": "2.17.13",
+          "package": "Scalar.AspNetCore",
+          "to": "3.6.0"
+        },
+        {
+          "from": "8.25.0",
+          "package": "System.IdentityModel.Tokens.Jwt",
+          "to": "8.26.0"
+        }
+      ]
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "path": "Legacy.Maliev.QuotationService.Api/Legacy.Maliev.QuotationService.Api.csproj",
+      "beforeBlob": "8faf5fc6b5962d148ea6647f7d08013221294340",
+      "afterBlob": "72fa0f13390c3af4167d2310d5132f4c6a3d2f69",
+      "versions": [
+        {
+          "from": "10.0.12",
+          "package": "Microsoft.AspNetCore.OpenApi",
+          "to": "10.0.16"
+        }
+      ]
+    }
+  ],
+  "historicalQualification": {
+    "pr": 104,
+    "head": "fd72e8c6e4d5a827ce925032d953c4172dcad2da",
+    "run": 51228891548,
+    "atomicCount": 17,
+    "cacheCount": 9
+  },
+  "expectedCases": 9,
+  "scope": "Separate review-only current peer successor: actual native 9 dispatch + 2 normal Program synthetic isolated fixtures are required after independent review; no current native results or admission; not production.",
+  "securityBackport": {
+    "repository": "Legacy.Maliev.AuthService",
+    "commit": "78788777046d6ce1d19672e2522578b5fc04b8bd",
+    "path": "Legacy.Maliev.AuthService.Infrastructure/Legacy.Maliev.AuthService.Infrastructure.csproj",
+    "beforeBlob": "4cb97bc568746adc0d203c63a4e67096d02c04ad",
+    "afterBlob": "81e3b0868641bbc96386cb52107e1acbcec55be8",
+    "advisory": "GHSA-jhxf-6qff-p2jg",
+    "observedRun": 51231299273,
+    "package": "Microsoft.Bcl.Cryptography",
+    "fixedVersion": "10.0.16",
+    "fromTransitiveVersion": "10.0.2"
+  },
+  "priorNativeEvidence": {
+    "dispatchRun": 51232451574,
+    "normalProgramRun": 51237000790,
+    "quotationReference": "7c88ff12b6051048e4d7c9e2ac1075d1dec35f31",
+    "contractsReference": "fe17b8cea8ace3eef5434f8b29c9038f5c975613",
+    "immutable": true
+  },
+  "currentMainDifference": {
+    "quotationActualTarget": "net11.0",
+    "quotationSourceCommit": "337a13ef1c991380ca558594e61332ae0f8598a4",
+    "previousCurrentPeerManifestBlob": "2c70faa00f06c532b7dc043ec2abc35907098723",
+    "previousCurrentPeerRun": 51254592090,
+    "defaultsCurrentMain": "322b973e4e293d9d78bc28219b0fe94edc87c1b8",
+    "contractsCurrentMain": "023bf48c464d2492511ac731c5015b9981004be4",
+    "financialFileInventoryUnchanged": true,
+    "productionAcceptance": false,
+    "freshNativeResult": null
+  },
+  "priorActualMainNativeEvidence": {
+    "run": 51246486726,
+    "dispatch": 9,
+    "normal": 2,
+    "quotation": "fb1f8d76e9fb52c823b3900fcf5b0e52ab23b3aa",
+    "immutable": true
+  },
+  "exactCandidateSourceTree": "b81253cfa7e3f1d6ea9ce21da48e6790c15eb1ea",
+  "fixtureHarnessCommit": "50e963d278a46d603fb84664e89ababaa1884f1f",
+  "fixtureHarnessSourceInventory": [
+    {
+      "path": "tools/CommerceCurrentPeer.Tests/Commerce.CurrentPeer.Tests.csproj",
+      "blob": "23ed5038781e440a4fb1e6b9aa137b680aea5f89"
+    },
+    {
+      "path": "tools/CommerceCurrentPeer.Tests/CurrentPeerBindingTests.cs",
+      "blob": "72dcc60f66b8fac0435beab8ed6cacef826c3460"
+    },
+    {
+      "path": "tools/CommerceCurrentPeer.Tests/CurrentPeerNormalPostgres.cs",
+      "blob": "0e54c11eff3d55ded99f32eedf57025a78a19748"
+    },
+    {
+      "path": "tools/CommerceCurrentPeer.Tests/CurrentPeerNormalProgramTests.cs",
+      "blob": "67c71987e944751c0b84908b62c0410637f1f09c"
+    },
+    {
+      "path": "tools/CommerceCurrentPeer.Tests/CurrentPeerPostgres.cs",
+      "blob": "d140966c2367f45ba37fa361fdfa8c6310e6b4f2"
+    },
+    {
+      "path": "tools/CommerceCurrentPeer.Tests/verify-and-align-current-main-peers.py",
+      "blob": "e3e997fc45f5c8681a2780f445d99451a03f058b"
+    },
+    {
+      "path": "tools/CommerceCurrentPeer.Tests/verify-and-align-current-peers.py",
+      "blob": "41cb98eb177b0be830e719c085cfcdd348846a1e"
+    },
+    {
+      "path": "tools/CommerceCurrentPeer.Tests/verify-current-peer-results.py",
+      "blob": "bcadde037f032ad9790741332e130b50adab9a77"
+    },
+    {
+      "path": "tools/CommerceCurrentPeer.Tests/verify-normal-program-results.py",
+      "blob": "36ea693006b2ee2095bf6c73f83e4c2fabf94a89"
+    }
+  ],
+  "freshJwtOverlay": {
+    "repository": "Legacy.Maliev.AuthService",
+    "path": "Legacy.Maliev.AuthService.Infrastructure/Legacy.Maliev.AuthService.Infrastructure.csproj",
+    "afterBackportBlob": "81e3b0868641bbc96386cb52107e1acbcec55be8",
+    "afterBlob": "32ab160c45cbc25bf9ff07e7b311a804ced188d8",
+    "version": {
+      "from": "8.25.0",
+      "package": "System.IdentityModel.Tokens.Jwt",
+      "to": "8.26.0"
+    }
+  },
+  "freshTokensOverlay": {
+    "repository": "Legacy.Maliev.AuthService",
+    "path": "Legacy.Maliev.AuthService.Infrastructure/Legacy.Maliev.AuthService.Infrastructure.csproj",
+    "afterJwtBlob": "32ab160c45cbc25bf9ff07e7b311a804ced188d8",
+    "afterBlob": "3a04bd7f88714e524c2d1e460c85493016169a39",
+    "version": {
+      "package": "Microsoft.IdentityModel.Tokens",
+      "from": "8.25.0",
+      "to": "8.26.0"
+    },
+    "observedRestoreFailure": {
+      "run": 51914907465,
+      "job": 160508422729,
+      "error": "NU1605",
+      "status": "FAILED_STRICT_RESTORE; NO_BUILD_OR_TEST"
+    }
+  }
+}
