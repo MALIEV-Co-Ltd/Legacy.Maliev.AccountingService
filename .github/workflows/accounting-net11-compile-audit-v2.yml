@@ -1,0 +1,165 @@
+name: Accounting NET11 fresh peer compile and package audit only
+on:
+  pull_request:
+    types: [opened]
+    branches: [codex/accounting-net11-compile-audit-base-v2]
+permissions:
+  contents: read
+jobs:
+  compile-audit:
+    if: github.repository == 'MALIEV-Co-Ltd/Legacy.Maliev.AccountingService' && github.event.action == 'opened' && github.event.pull_request.draft == true && github.event.pull_request.head.ref == 'codex/accounting-net11-compile-audit-head-v2' && github.event.pull_request.head.repo.id == 1301261058 && github.event.pull_request.base.repo.id == 1301261058
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER: '1'
+      MSBUILDDISABLENODEREUSE: '1'
+      DOTNET_PROCESSOR_COUNT: '1'
+      TreatWarningsAsErrors: 'true'
+      BuildInParallel: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 50e963d278a46d603fb84664e89ababaa1884f1f
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: .successor-control
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact public source-only diagnostic scope
+        id: scope
+        env:
+          EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
+          EVENT_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          test "${RUNNER_ENVIRONMENT:-}" = github-hosted
+          test "$EVENT_BASE" = 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+          test "$(git -C .successor-control rev-parse HEAD)" = "$EVENT_HEAD"
+          test "$(git -C .successor-control rev-parse HEAD^)" = "$EVENT_BASE"
+          test "$(git -C .successor-control rev-list --parents -n1 HEAD | wc -w)" -eq 2
+          test -z "$(git -C .successor-control status --porcelain --untracked-files=all)"
+          test "$(git -C .successor-control diff --name-status HEAD^ HEAD)" = "$(printf 'A\t.github/workflows/accounting-net11-compile-audit-v2.yml\nA\ttools/AccountingNet11CompileAuditV2/exact-fresh-main-peer-proposal-v2.json\nA\ttools/AccountingNet11CompileAuditV2/prepare-exact-fresh-main-peers-v2.py')"
+          test "$(sha256sum .successor-control/tools/AccountingNet11CompileAuditV2/exact-fresh-main-peer-proposal-v2.json | cut -d' ' -f1)" = 60d195392832f8b4222082e6f53e25a150c1f7b84735dfa43959ac2b5b8c04af
+          test "$(sha256sum .successor-control/tools/AccountingNet11CompileAuditV2/prepare-exact-fresh-main-peers-v2.py | cut -d' ' -f1)" = f803a42296abe5ace414fce90748b9d5ea4bb11020b883a69f62c5b3ee5b11b9
+          mkdir "$RUNNER_TEMP/accounting-net11-public-compile-proof"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AccountingService
+          ref: 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+          path: .joined-current/Legacy.Maliev.AccountingService
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AuthService
+          ref: 78788777046d6ce1d19672e2522578b5fc04b8bd
+          path: .joined-current/Legacy.Maliev.AuthService
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.QuotationService
+          ref: 337a13ef1c991380ca558594e61332ae0f8598a4
+          path: .joined-current/Legacy.Maliev.QuotationService
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+          ref: 322b973e4e293d9d78bc28219b0fe94edc87c1b8
+          path: .joined-current/Legacy.Maliev.ServiceDefaults
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+          ref: 023bf48c464d2492511ac731c5015b9981004be4
+          path: .joined-current/Legacy.Maliev.CompatibilityContracts
+          persist-credentials: false
+      - name: Verify exact immutable source and proposed disposable peer floors
+        run: |
+          set -euo pipefail
+          python3 -B .successor-control/tools/AccountingNet11CompileAuditV2/prepare-exact-fresh-main-peers-v2.py
+          cp current-source-proof.json "$RUNNER_TEMP/accounting-net11-public-compile-proof/"
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/accounting-net11-sdk
+        with:
+          dotnet-version: 11.0.100
+          skip-lts-prepass: true
+      - name: Restore, compile and audit only (never run tests)
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/accounting-net11-sdk
+          NUGET_PACKAGES: ${{ runner.temp }}/accounting-net11-nuget
+        run: |
+          set -euo pipefail
+          test "$(command -v dotnet)" = "$DOTNET_INSTALL_DIR/dotnet"
+          test "$(dotnet --version)" = 11.0.100
+          project=tools/CommerceCurrentPeer.Tests/Commerce.CurrentPeer.Tests.csproj
+          out="$RUNNER_TEMP/accounting-net11-public-compile-proof"
+          export MalievWorkspaceRoot="$GITHUB_WORKSPACE/.joined-current"
+          dotnet restore "$project" --configfile "$GITHUB_WORKSPACE/nuget.config" -p:UseLocalMalievDependencies=true -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror | tee "$out/restore.log"
+          python3 - "$out" <<'PY'
+          import json, pathlib, sys
+          root=pathlib.Path.cwd()
+          expected=["tools/CommerceCurrentPeer.Tests/obj/project.assets.json",".joined-current/Legacy.Maliev.AccountingService/Legacy.Maliev.AccountingService.Api/obj/project.assets.json",".joined-current/Legacy.Maliev.AccountingService/Legacy.Maliev.AccountingService.Application/obj/project.assets.json",".joined-current/Legacy.Maliev.AccountingService/Legacy.Maliev.AccountingService.Domain/obj/project.assets.json",".joined-current/Legacy.Maliev.AccountingService/Legacy.Maliev.AccountingService.Data/obj/project.assets.json",".joined-current/Legacy.Maliev.AuthService/Legacy.Maliev.AuthService.Api/obj/project.assets.json",".joined-current/Legacy.Maliev.AuthService/Legacy.Maliev.AuthService.Application/obj/project.assets.json",".joined-current/Legacy.Maliev.AuthService/Legacy.Maliev.AuthService.Domain/obj/project.assets.json",".joined-current/Legacy.Maliev.AuthService/Legacy.Maliev.AuthService.Infrastructure/obj/project.assets.json",".joined-current/Legacy.Maliev.QuotationService/Legacy.Maliev.QuotationService.Api/obj/project.assets.json",".joined-current/Legacy.Maliev.QuotationService/Legacy.Maliev.QuotationService.Application/obj/project.assets.json",".joined-current/Legacy.Maliev.QuotationService/Legacy.Maliev.QuotationService.Domain/obj/project.assets.json",".joined-current/Legacy.Maliev.QuotationService/Legacy.Maliev.QuotationService.Data/obj/project.assets.json",".joined-current/Legacy.Maliev.ServiceDefaults/src/Legacy.Maliev.ServiceDefaults/obj/project.assets.json",".joined-current/Legacy.Maliev.CompatibilityContracts/src/Legacy.Maliev.CompatibilityContracts/obj/project.assets.json"]
+          actual=sorted(str(p.relative_to(root)) for p in (root/".joined-current").rglob("project.assets.json"))
+          test_asset=root/"tools/CommerceCurrentPeer.Tests/obj/project.assets.json"
+          if test_asset.is_file():
+              actual.append(str(test_asset.relative_to(root)))
+          if sorted(actual)!=sorted(expected):
+              raise ValueError("Unexpected restored project inventory")
+          expected_projects=["tools/CommerceCurrentPeer.Tests/Commerce.CurrentPeer.Tests.csproj",".joined-current/Legacy.Maliev.AccountingService/Legacy.Maliev.AccountingService.Api/Legacy.Maliev.AccountingService.Api.csproj",".joined-current/Legacy.Maliev.AccountingService/Legacy.Maliev.AccountingService.Application/Legacy.Maliev.AccountingService.Application.csproj",".joined-current/Legacy.Maliev.AccountingService/Legacy.Maliev.AccountingService.Domain/Legacy.Maliev.AccountingService.Domain.csproj",".joined-current/Legacy.Maliev.AccountingService/Legacy.Maliev.AccountingService.Data/Legacy.Maliev.AccountingService.Data.csproj",".joined-current/Legacy.Maliev.AuthService/Legacy.Maliev.AuthService.Api/Legacy.Maliev.AuthService.Api.csproj",".joined-current/Legacy.Maliev.AuthService/Legacy.Maliev.AuthService.Application/Legacy.Maliev.AuthService.Application.csproj",".joined-current/Legacy.Maliev.AuthService/Legacy.Maliev.AuthService.Domain/Legacy.Maliev.AuthService.Domain.csproj",".joined-current/Legacy.Maliev.AuthService/Legacy.Maliev.AuthService.Infrastructure/Legacy.Maliev.AuthService.Infrastructure.csproj",".joined-current/Legacy.Maliev.QuotationService/Legacy.Maliev.QuotationService.Api/Legacy.Maliev.QuotationService.Api.csproj",".joined-current/Legacy.Maliev.QuotationService/Legacy.Maliev.QuotationService.Application/Legacy.Maliev.QuotationService.Application.csproj",".joined-current/Legacy.Maliev.QuotationService/Legacy.Maliev.QuotationService.Domain/Legacy.Maliev.QuotationService.Domain.csproj",".joined-current/Legacy.Maliev.QuotationService/Legacy.Maliev.QuotationService.Data/Legacy.Maliev.QuotationService.Data.csproj",".joined-current/Legacy.Maliev.ServiceDefaults/src/Legacy.Maliev.ServiceDefaults/Legacy.Maliev.ServiceDefaults.csproj",".joined-current/Legacy.Maliev.CompatibilityContracts/src/Legacy.Maliev.CompatibilityContracts/Legacy.Maliev.CompatibilityContracts.csproj"]
+          package_less_projects=[".joined-current/Legacy.Maliev.AccountingService/Legacy.Maliev.AccountingService.Application/Legacy.Maliev.AccountingService.Application.csproj",".joined-current/Legacy.Maliev.AccountingService/Legacy.Maliev.AccountingService.Domain/Legacy.Maliev.AccountingService.Domain.csproj",".joined-current/Legacy.Maliev.AuthService/Legacy.Maliev.AuthService.Application/Legacy.Maliev.AuthService.Application.csproj",".joined-current/Legacy.Maliev.AuthService/Legacy.Maliev.AuthService.Domain/Legacy.Maliev.AuthService.Domain.csproj",".joined-current/Legacy.Maliev.QuotationService/Legacy.Maliev.QuotationService.Application/Legacy.Maliev.QuotationService.Application.csproj",".joined-current/Legacy.Maliev.QuotationService/Legacy.Maliev.QuotationService.Domain/Legacy.Maliev.QuotationService.Domain.csproj"]
+          inventory=[]
+          for rel in sorted(expected):
+              obj=root/rel
+              report=json.loads(obj.read_text())
+              project=pathlib.Path(report["project"]["restore"]["projectPath"]).resolve()
+              expected_project=root/rel.replace("/obj/project.assets.json","")
+              if project.parent!=expected_project.resolve():
+                  raise ValueError("Unexpected resolved project path")
+              targets=sorted(report["targets"])
+              libs=sorted(k for k,v in report["libraries"].items() if v.get("type")=="package")
+              project_rel=str(project.relative_to(root))
+              if project_rel not in expected_projects or not targets or (not libs and project_rel not in package_less_projects):
+                  raise ValueError("Incomplete or unexpected resolved project assets")
+              inventory.append({"project":project_rel,"targets":targets,"packages":libs})
+          if sorted(x["project"] for x in inventory)!=sorted(expected_projects):
+              raise ValueError("Resolved project identities differ")
+          (pathlib.Path(sys.argv[1])/"resolved-project-inventory.json").write_text(json.dumps(inventory,sort_keys=True)+"\n")
+          PY
+          dotnet build "$project" --configuration Release --no-restore -p:UseLocalMalievDependencies=true -warnaserror | tee "$out/build.log"
+          dotnet list "$project" package --include-transitive --format json --no-restore > "$out/packages.json"
+          dotnet list "$project" package --vulnerable --include-transitive --format json --no-restore > "$out/vulnerabilities.json"
+          python3 - "$out" <<'PY'
+          import json, pathlib, sys
+          root=pathlib.Path(sys.argv[1])
+          def read(n):
+              x=json.loads((root/n).read_text())
+              if type(x) is not dict or type(x.get("projects")) is not list or not x["projects"]:
+                  raise ValueError("Incomplete diagnostic package output")
+              return x
+          packages=read("packages.json")
+          if not any(p.get("frameworks") for p in packages["projects"]):
+              raise ValueError("Missing resolved target frameworks")
+          vulnerabilities=read("vulnerabilities.json")
+          def check(v):
+              if isinstance(v,dict):
+                  for k,x in v.items():
+                      if k in ("vulnerabilities","problems","errors") and x:
+                          raise ValueError("Nonclean package audit result")
+                      check(x)
+              elif isinstance(v,list):
+                  for x in v: check(x)
+          check(vulnerabilities)
+          print("COMPILE_AND_AUDIT_ONLY; NO TEST EXECUTION; NO ADMISSION")
+          PY
+      - name: Retain public source and package compile-only proof
+        if: always() && steps.scope.outcome == 'success'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-net11-public-compile-audit-only-v2
+          path: ${{ runner.temp }}/accounting-net11-public-compile-proof
+          if-no-files-found: warn
+          retention-days: 7
