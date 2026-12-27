@@ -1,0 +1,45 @@
+{
+  "schema": 3,
+  "scope": "DISPOSABLE_SOURCE_ONLY",
+  "baseline": {
+    "control": "4dffa26144a8954224786ba6af8ea00742ee4156",
+    "manifestSha256": "60d195392832f8b4222082e6f53e25a150c1f7b84735dfa43959ac2b5b8c04af"
+  },
+  "defaultsProject": {
+    "path": "src/Legacy.Maliev.ServiceDefaults/Legacy.Maliev.ServiceDefaults.csproj",
+    "previousBlob": "69e012de2c9998ccac4cbd23ec545701e34d33e8",
+    "blob": "737415a45459023f86cbeefd1e3ad40c5d4d6ea8"
+  },
+  "sources": [
+    {
+      "repository": "Legacy.Maliev.AccountingService",
+      "commit": "2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "tree": "b81253cfa7e3f1d6ea9ce21da48e6790c15eb1ea"
+    },
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "commit": "78788777046d6ce1d19672e2522578b5fc04b8bd",
+      "tree": "e30dc07ada5df0ead2d8f3d6cf3bb1bea1a917cd"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "commit": "337a13ef1c991380ca558594e61332ae0f8598a4",
+      "tree": "276f090fab01a56a2225edba7a331a8e162ba4ea"
+    },
+    {
+      "repository": "Legacy.Maliev.ServiceDefaults",
+      "commit": "a13ac5fa4bfb703178f8406eeeeb64f76cafdddd",
+      "tree": "46482b2e4957d58824888f271c1d53160a07e0b1"
+    },
+    {
+      "repository": "Legacy.Maliev.CompatibilityContracts",
+      "commit": "023bf48c464d2492511ac731c5015b9981004be4",
+      "tree": "56787e195eeaf8b582ed0e65281824bf85bec96d"
+    },
+    {
+      "repository": "CommerceCurrentPeerHarness",
+      "commit": "50e963d278a46d603fb84664e89ababaa1884f1f",
+      "tree": "d84fedfef20aaf250ba5a4849dade5d5b9a69600"
+    }
+  ]
+}
