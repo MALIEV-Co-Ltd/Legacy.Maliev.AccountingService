@@ -1,0 +1,70 @@
+{
+  "downloadPacks": {
+    "microsoft.aspnetcore.app.ref/10.0.15": "scmS5owAPL7EYn5egcNtAU4AbuMFmOCkpf26W9m2GRgosPd6bL1KurB4jRADbfc0jOeBjuII6oxK3/EnOUBstA==",
+    "microsoft.netcore.app.ref/10.0.15": "fS+R/OlE7AEqsnQ5FzHYUAR5dw4l3jF4eXpmk8dCCas0BFRd4LNlpzZ4BYcLoOOY3IM7JuEoF/1gwdgr8rfF8Q=="
+  },
+  "packagesSha256": "f3b7a63909048c0c4dab8bb79b4c7772cc81558e073199f604fba288708643fb",
+  "projects": [
+    {
+      "project": ".joined-current/Legacy.Maliev.AccountingService/Legacy.Maliev.AccountingService.Api/Legacy.Maliev.AccountingService.Api.csproj",
+      "sha256": "95f14e6efca19d92a7e3b4e6d4923aa699aec49f74cdd07cf09e38dfaa2ebb01"
+    },
+    {
+      "project": ".joined-current/Legacy.Maliev.AccountingService/Legacy.Maliev.AccountingService.Application/Legacy.Maliev.AccountingService.Application.csproj",
+      "sha256": "a34793ba7dba2ef01cb09fc74540eaa9230151517448c8cf91099de3ff03fb5d"
+    },
+    {
+      "project": ".joined-current/Legacy.Maliev.AccountingService/Legacy.Maliev.AccountingService.Data/Legacy.Maliev.AccountingService.Data.csproj",
+      "sha256": "8e5f1202fbe9d6eae497fc50ffa60b905b6380577aa638ce590362f3f7977427"
+    },
+    {
+      "project": ".joined-current/Legacy.Maliev.AccountingService/Legacy.Maliev.AccountingService.Domain/Legacy.Maliev.AccountingService.Domain.csproj",
+      "sha256": "a7453ba4b91d91f736b0d74ce27c0c96a2b7dd3232fcd45d8ef337495c077d73"
+    },
+    {
+      "project": ".joined-current/Legacy.Maliev.AuthService/Legacy.Maliev.AuthService.Api/Legacy.Maliev.AuthService.Api.csproj",
+      "sha256": "98324e2872a8e43409aa6244244fea42850fb7b3e0f47c447d7336984f6fa6e8"
+    },
+    {
+      "project": ".joined-current/Legacy.Maliev.AuthService/Legacy.Maliev.AuthService.Application/Legacy.Maliev.AuthService.Application.csproj",
+      "sha256": "958e01edec21df12f1c1b0cfc870b65a00766db1fd86cfac953fa8493f4892ff"
+    },
+    {
+      "project": ".joined-current/Legacy.Maliev.AuthService/Legacy.Maliev.AuthService.Domain/Legacy.Maliev.AuthService.Domain.csproj",
+      "sha256": "faa3a402fd543c7f6814ff178623c4115f7fffe2c4c39270ca9c1be3dd74459a"
+    },
+    {
+      "project": ".joined-current/Legacy.Maliev.AuthService/Legacy.Maliev.AuthService.Infrastructure/Legacy.Maliev.AuthService.Infrastructure.csproj",
+      "sha256": "70f4a26b0fbae70f6a17d8fde80ea0db2850413b598aac45201371cee93238b7"
+    },
+    {
+      "project": ".joined-current/Legacy.Maliev.CompatibilityContracts/src/Legacy.Maliev.CompatibilityContracts/Legacy.Maliev.CompatibilityContracts.csproj",
+      "sha256": "221b4f066a66d02231eccd5f4e079f1233051d665e35b43c66cf2c9fb713e562"
+    },
+    {
+      "project": ".joined-current/Legacy.Maliev.QuotationService/Legacy.Maliev.QuotationService.Api/Legacy.Maliev.QuotationService.Api.csproj",
+      "sha256": "71891f09d3d7d5d1c3f74213453265a2b70818015b54b3f76fff69b85f3a0acb"
+    },
+    {
+      "project": ".joined-current/Legacy.Maliev.QuotationService/Legacy.Maliev.QuotationService.Application/Legacy.Maliev.QuotationService.Application.csproj",
+      "sha256": "01a0961977c7844faa4b51fc0f7a3560dbcaf7c3a1756f7caeee081dcde6b0df"
+    },
+    {
+      "project": ".joined-current/Legacy.Maliev.QuotationService/Legacy.Maliev.QuotationService.Data/Legacy.Maliev.QuotationService.Data.csproj",
+      "sha256": "a642c2e7670d1546af7a8ab829c482fe7e6bb4ce3c0be421c484ec6139786a11"
+    },
+    {
+      "project": ".joined-current/Legacy.Maliev.QuotationService/Legacy.Maliev.QuotationService.Domain/Legacy.Maliev.QuotationService.Domain.csproj",
+      "sha256": "c00e61ad0ba948c818f25fd34e85154eb2a92388f6abb5310adb551a052adf54"
+    },
+    {
+      "project": ".joined-current/Legacy.Maliev.ServiceDefaults/src/Legacy.Maliev.ServiceDefaults/Legacy.Maliev.ServiceDefaults.csproj",
+      "sha256": "196ac72188f9c0f0b3deac9070f73ee715095a010711cdf33a7efef8bce7baca"
+    },
+    {
+      "project": "tools/CommerceCurrentPeer.Tests/Commerce.CurrentPeer.Tests.csproj",
+      "sha256": "c730c27065ca63c01609d8995ecaf879fff83518fee5ccc9b8f5fa1c61aff4a2"
+    }
+  ],
+  "schema": 1
+}

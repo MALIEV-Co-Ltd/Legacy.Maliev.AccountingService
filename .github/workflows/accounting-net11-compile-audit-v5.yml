@@ -1,0 +1,145 @@
+name: Accounting NET11 peer graph and package provenance V5
+on:
+  pull_request:
+    types: [opened]
+    branches: [codex/accounting-peer-v3-source-check-20261227]
+
+permissions:
+  contents: read
+
+jobs:
+  compile-audit:
+    if: >-
+      github.repository == 'MALIEV-Co-Ltd/Legacy.Maliev.AccountingService' &&
+      github.event.action == 'opened' && github.event.pull_request.draft == true &&
+      github.event.pull_request.head.ref == 'codex/accounting-peer-v3-compile-proof-20261227' &&
+      github.event.pull_request.head.repo.id == 1301261058 &&
+      github.event.pull_request.base.repo.id == 1301261058 &&
+      github.event.pull_request.base.sha == '059781e3db88c1f184a829bcbe64cdb63d01c28b'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      DOTNET_CLI_UI_LANGUAGE: en-US
+      DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER: '1'
+      DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE: '1'
+      MSBUILDDISABLENODEREUSE: '1'
+      DOTNET_PROCESSOR_COUNT: '1'
+      TreatWarningsAsErrors: 'true'
+      BuildInParallel: 'false'
+      UseSharedCompilation: 'false'
+    steps:
+      - name: Check out literal diagnostic head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: diagnostic
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check exact added paths and source parent
+        id: scope
+        working-directory: diagnostic
+        env:
+          EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
+          EVENT_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$GITHUB_EVENT_NAME" = pull_request
+          test "$GITHUB_ACTIONS" = true
+          test "$(git rev-parse HEAD)" = "$EVENT_HEAD"
+          test "$(git show -s --format=%P HEAD)" = "$EVENT_BASE"
+          test "$(git rev-parse 'HEAD^^{tree}')" = 3b2e1b8d563013ea3a9ee94ff4efd5f7aaeb5608
+          test -z "$(git status --porcelain --ignored=matching)"
+          expected="$(printf 'A\t%s\n' .github/workflows/accounting-net11-compile-audit-v5.yml \
+            tools/AccountingPeerCompileV5/{README.md,compile.sh,graph.json,test_verify.py,verify.py})"
+          test "$(git diff --no-renames --name-status HEAD^ HEAD)" = "$expected"
+          sha256sum --check --strict --quiet - <<'SHA256'
+          32368fa75bd43c956f5166d99b2214ba81376291cf6f1b95b536c146bc05167b  tools/AccountingPeerCompileV5/README.md
+          638f2e3d36975efd0f83dbd6aa7951b64f76f33c2f91a8454a9684108a829e86  tools/AccountingPeerCompileV5/compile.sh
+          edac88e685d9da52a7e833bd4b44d4e6aafb98eea110b33a01c81e7d660cac18  tools/AccountingPeerCompileV5/graph.json
+          e999c5268b570ea2cb1a5c352920e0e1324cf22ac265a9c284cb02d84e3f455e  tools/AccountingPeerCompileV5/test_verify.py
+          81ebf8a423784247fd6650ca08b47e8c29a177c90557b887fcf0f32b41386365  tools/AccountingPeerCompileV5/verify.py
+          SHA256
+          mkdir "$RUNNER_TEMP/peer-proof"
+          mkdir "$RUNNER_TEMP/peer-proof/build"
+          git rev-parse HEAD 'HEAD^{tree}' HEAD^ > "$RUNNER_TEMP/peer-proof/diagnostic.txt"
+      - name: Check out immutable source verifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 059781e3db88c1f184a829bcbe64cdb63d01c28b
+          path: selector
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 50e963d278a46d603fb84664e89ababaa1884f1f
+          path: inputs
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AccountingService
+          ref: 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+          path: inputs/.joined-current/Legacy.Maliev.AccountingService
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AuthService
+          ref: 78788777046d6ce1d19672e2522578b5fc04b8bd
+          path: inputs/.joined-current/Legacy.Maliev.AuthService
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+          ref: 023bf48c464d2492511ac731c5015b9981004be4
+          path: inputs/.joined-current/Legacy.Maliev.CompatibilityContracts
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.QuotationService
+          ref: 337a13ef1c991380ca558594e61332ae0f8598a4
+          path: inputs/.joined-current/Legacy.Maliev.QuotationService
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+          ref: a13ac5fa4bfb703178f8406eeeeb64f76cafdddd
+          path: inputs/.joined-current/Legacy.Maliev.ServiceDefaults
+          persist-credentials: false
+
+      - name: Stage the pinned fixture outside the six source checkouts
+        run: |
+          set -euo pipefail
+          test "$(git -C selector rev-parse HEAD)" = 059781e3db88c1f184a829bcbe64cdb63d01c28b
+          test "$(git -C selector rev-parse 'HEAD^{tree}')" = 3b2e1b8d563013ea3a9ee94ff4efd5f7aaeb5608
+          python3 -B selector/tools/AccountingPeerQualificationV3/prepare.py inputs "$RUNNER_TEMP/peer-build"
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/accounting-peer-sdk
+        with:
+          dotnet-version: 11.0.100
+          skip-lts-prepass: true
+      - name: Verify restored package bytes, build and audit without execution
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/accounting-peer-sdk
+          NUGET_PACKAGES: ${{ runner.temp }}/accounting-peer-packages
+          NUGET_HTTP_CACHE_PATH: ${{ runner.temp }}/accounting-peer-http
+        run: |
+          set -euo pipefail
+          test "$(command -v dotnet)" = "$DOTNET_INSTALL_DIR/dotnet"
+          cd "$RUNNER_TEMP/peer-build"
+          for phase in restore compile; do
+            test "$GITHUB_ACTIONS" = true
+            test "$GITHUB_EVENT_NAME" = pull_request
+            bash "$GITHUB_WORKSPACE/diagnostic/tools/AccountingPeerCompileV5/compile.sh" "$RUNNER_TEMP/peer-proof/build" "$phase"
+          done
+          test -s "$RUNNER_TEMP/peer-proof/build/compile-proof.json"
+      - name: Preserve source and package comparison
+        if: always() && steps.scope.outcome == 'success'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-net11-peer-compile-proof-v5
+          path: ${{ runner.temp }}/peer-proof
+          if-no-files-found: error
+          retention-days: 7
