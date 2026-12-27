@@ -4,7 +4,7 @@ from datetime import datetime
 from pathlib import Path
 import re
 
-from ordinary_evidence import canonical, coverage, only, parse, require, roster, sha, stamp, unique, unzip
+from ordinary_evidence import canonical, coverage, instant, only, parse, require, roster, sha, stamp, unique, unzip
 
 HERE = Path(__file__).resolve().parent
 CONTRACT = 'e0c530d0c517cdea76de20e8194277bb428833539bbe49b3fcfc5dab7d434124'
@@ -71,13 +71,13 @@ def _steps(lane, job, *, hosted=False):
     steps = job['steps']
     require(type(steps) is list and [s['name'] for s in steps] == lane['stepNames'], 'original step order')
     numbers = []
-    previous = stamp(job['started_at'])
+    previous = instant(job['started_at'])
     for step in steps:
         _keys(step, 'number name status conclusion' + (' started_at completed_at' if hosted else ''))
         if hosted:
-            require(previous <= stamp(step['started_at']) <= stamp(step['completed_at']) <= stamp(job['completed_at']),
+            require(previous <= instant(step['started_at']) <= instant(step['completed_at']) <= instant(job['completed_at']),
                     'step timing')
-            previous = stamp(step['completed_at'])
+            previous = instant(step['completed_at'])
         _completed(step)
         numbers.append(_number(step['number']))
     require(numbers[0] == 1 and numbers == sorted(set(numbers)), 'step number identity')
@@ -114,7 +114,8 @@ def _contents(data, key, files, run, start, end):
         names.update('paid-invoice-wire/' + f for f in data['wireFiles'])
     require(names == files.keys(), 'missing or extra native file')
     native = roster(files[trx], lane['total'])
-    require(start <= native.start <= native.finish <= end, 'native session outside job and upload')
+    require(instant(start) <= (native.start, native.start_tick)
+            <= (native.finish, native.finish_tick) <= instant(end), 'native session outside job and upload')
     _case_match(lane, native)
     raw = coverage(files, trx, native, key == 'ordinary')
     values = dict(actualPassed=lane['total'], trxSha256=native.trx_sha256, trx_sha256=native.trx_sha256,
@@ -152,19 +153,29 @@ def historical(archive_bytes):
     _completed(run)
     require(len(archive_bytes) == artifact['size_in_bytes'], 'original archive length')
     files = unzip(archive_bytes, artifact['digest'].removeprefix('sha256:'))
-    native, raw = _contents(data, 'ordinary', files, run, stamp(job['started_at']), stamp(artifact['created_at']))
+    native, raw = _contents(data, 'ordinary', files, run, job['started_at'], artifact['created_at'])
     require(native.session == ref['session'] and native.trx_sha256 == ref['hashes']['trxSha256'] and
             raw == ref['hashes']['coverageSha256'], 'historical references')
     return _report('historical-only', freshResult=None, run=run['id'], artifact=artifact['id'],
                    expiresAt=artifact['expires_at'], original=ref['hashes'])
 
 
+def _retired_114():
+    """Additional public ZIP, artifact ID, TRX, coverage and native ID SHA-256 denials."""
+    raw = _file('retired-114.sha256', 211510)
+    require(sha(raw) == '0a772c6cf4ab21b52cbd40f3fec05d2466753d49885ccda6780fef2a9997d04b',
+            'retired PR 114 evidence changed')
+    return set(raw.decode('ascii').splitlines())
+
+
 def _reject_replay(native, raw, retired, identities, digests):
+    prior = _retired_114()
+    retired = retired | prior
     incoming = {native.session, *native.executions}
     require(len(incoming) == 1 + len(native.executions) and
             all(sha(k.encode()) not in retired for k in incoming) and identities.isdisjoint(incoming),
             'reused session or execution')
-    require(raw not in digests and native.trx_sha256 not in digests, 'reused raw result')
+    require({raw, native.trx_sha256}.isdisjoint(digests | prior), 'reused raw result')
     identities.update(incoming)
     digests.update([raw, native.trx_sha256])
 
@@ -216,8 +227,8 @@ def _runs(data, record, pin, now):
                 and run['head_branch'] == pin.branch == data['sourceBranch']
                 and run['repository']['id'] == run['head_repository']['id'] == data['repositoryId'],
                 'exact same-repository first attempt required')
-        require(stamp(pin.not_before) <= stamp(run['created_at']) <= stamp(run['run_started_at'])
-                <= stamp(run['updated_at']) <= now, 'workflow window')
+        require(instant(pin.not_before) <= instant(run['created_at']) <= instant(run['run_started_at'])
+                <= instant(run['updated_at']) <= instant(now), 'workflow window')
     return runs
 
 
@@ -233,8 +244,8 @@ def _job(data, key, job, run, checkout):
     require(_number(job['run_id']) == run['id']
             and _number(job['run_attempt']) == 1 and job['head_sha'] == run['head_sha']
             and job['name'] == lane['jobName'], 'job identity')
-    require(stamp(run['run_started_at']) <= stamp(job['started_at']) <= stamp(job['completed_at'])
-            <= stamp(run['updated_at']), 'job outside run')
+    require(instant(run['run_started_at']) <= instant(job['started_at']) <= instant(job['completed_at'])
+            <= instant(run['updated_at']), 'job outside run')
     _keys(checkout, 'source github_sha timezone stepsSourceSHA256 observationSHA256')
     _hash(checkout['observationSHA256'])
     _source_match(data, lane, checkout['source'], checkout['github_sha'],
@@ -243,9 +254,9 @@ def _job(data, key, job, run, checkout):
 
 
 def _upload_window(step, artifact, now):
-    require(artifact['expired'] is False and stamp(step['started_at']) <= stamp(artifact['created_at'])
-            <= stamp(step['completed_at']) and stamp(artifact['created_at']) <= stamp(artifact['updated_at'])
-            <= now < stamp(artifact['expires_at']), 'expired or unrelated upload')
+    require(artifact['expired'] is False and instant(step['started_at']) <= instant(artifact['created_at'])
+            <= instant(step['completed_at']) and instant(artifact['created_at']) <= instant(artifact['updated_at'])
+            <= instant(now) < instant(artifact['expires_at']), 'expired or unrelated upload')
 
 
 def _upload(data, key, job, run, artifact, upload, now):
@@ -266,6 +277,13 @@ def _upload(data, key, job, run, artifact, upload, now):
     require(_number(upload['size_in_bytes']) == _number(artifact['size_in_bytes']) <= 32 * 1024**2
             and upload['digest'] == artifact['digest'] and re.fullmatch('sha256:[a-f0-9]{64}', artifact['digest'])
             and artifact['digest'][7:] not in data['retired']['archives'], 'archive digest or replay')
+    _reject_previous_upload(artifact['id'], artifact['digest'][7:])
+
+
+def _reject_previous_upload(identifier, digest):
+    prior = _retired_114()
+    require(sha(str(_number(identifier)).encode('ascii')) not in prior and _hash(digest) not in prior,
+            'retired PR 114 upload')
 
 
 def _join(data, record, pin, now):
@@ -295,16 +313,23 @@ def _join(data, record, pin, now):
     return joined
 
 
-def _test_window(lane, job):
+def _test_window(lane, job, *, exact=False):
     validate = only([s for s in job['steps'] if s['name'] == lane['validationLabel']], 'test step')
+    if exact:
+        return validate['started_at'], validate['completed_at']
     return stamp(validate['started_at']), stamp(validate['completed_at'])
 
 
 def compare_batch(metadata_bytes, archives_by_artifact_id, *, pin, observed_at):
     """Compare a completed 21-event group. A digest alone does not authenticate any actor or event."""
+    require(type(observed_at) is datetime and observed_at.utcoffset() is not None, 'unknown observation time')
+    return _compare_batch(metadata_bytes, archives_by_artifact_id, pin=pin, observed_at=observed_at)
+
+
+def _compare_batch(metadata_bytes, archives_by_artifact_id, *, pin, observed_at):
+    # The CLI passes its exact ISO string. Only the datetime API has microsecond resolution.
     require(type(pin) is ReviewPin and type(metadata_bytes) is bytes and 0 < len(metadata_bytes) <= 1_000_000
             and sha(metadata_bytes) == pin.metadata_sha256, 'independent metadata digest')
-    require(type(observed_at) is datetime and observed_at.utcoffset() is not None, 'unknown observation time')
     data = _contract()
     joined = _join(data, parse(metadata_bytes), pin, observed_at)
     require(type(archives_by_artifact_id) is dict and all(type(i) is int for i in archives_by_artifact_id)
@@ -317,7 +342,7 @@ def compare_batch(metadata_bytes, archives_by_artifact_id, *, pin, observed_at):
         blob = archives_by_artifact_id[artifact['id']]
         require(type(blob) is bytes and len(blob) == artifact['size_in_bytes'], 'download length')
         files = unzip(blob, artifact['digest'][7:])
-        start, end = _test_window(data['lanes'][key], job)
+        start, end = _test_window(data['lanes'][key], job, exact=True)
         native, raw = _contents(data, key, files, run, start, end)
         _reject_replay(native, raw, retired, identities, digests)
         results[key] = dict(run=run['id'], job=job['id'], artifact=artifact['id'], total=len(native.cases),
@@ -356,14 +381,14 @@ def main():
         else:
             pin = ReviewPin(**parse(_local(args.pin, 65536)))
             metadata = _local(args.metadata, 1_000_000)
-            now = stamp(args.observed_at)
+            now = args.observed_at
             require(sha(metadata) == pin.metadata_sha256, 'metadata digest')
             joined = _join(_contract(), parse(metadata), pin, now)
             require(args.archives.is_dir() and not args.archives.is_symlink(), 'archive folder')
             files = {a['id']: args.archives / (str(a['id']) + '.zip') for _, _, a in joined.values()}
             require(set(args.archives.iterdir()) == set(files.values()), 'archive set')
             archives = {key: _local(path, 32 * 1024**2) for key, path in files.items()}
-            result = compare_batch(metadata, archives, pin=pin, observed_at=now)
+            result = _compare_batch(metadata, archives, pin=pin, observed_at=now)
     except (ValueError, LookupError, TypeError, OSError, ArithmeticError, RuntimeError, BadZipFile):
         print('No evidence comparison available. Missing, unbound or invalid input.', file=sys.stderr)
         return 1

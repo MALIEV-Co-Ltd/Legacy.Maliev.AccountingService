@@ -7,12 +7,13 @@ This offline module reads original local evidence. It has no service, database, 
 Use Python 3.11 or later and the standard library. Place the following siblings together in a reviewed directory.
 
 - ordinary_consumer.py provides ReviewPin, historical and compare_batch. The script also supports direct local invocation.
-- ordinary_evidence.py reads ZIP members in memory and parses native TRX and Cobertura. It rejects empty GUIDs and malformed offsets such as `+06:60`, which some parsers normalize to Bangkok time.
+- ordinary_evidence.py reads ZIP members in memory and parses native TRX and Cobertura. It rejects empty GUIDs and invalid offsets, including `+06:60` and offsets beyond ±14 hours. UTC comparisons retain all seven fractional digits of .NET timestamps.
 - ordinary_contract.json holds the literal source, expected 22 lanes, raw report schemas, immutable baseline and retired evidence.
 - retired.sha256 holds the digests of 4,828 previous native session and execution IDs.
+- retired-114.sha256 supplements the original denial list with 3,254 SHA-256 digests of public [#114](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.AccountingService/pull/114) historical evidence. Missing or changed supplemental data prevents comparison of a fresh group.
 - interface.json lists the exact field names. It contains no active pin.
 
-The 14 public tests need only the portable files, test_public.py, test_retired_workflows.json and test_retired_transport.json. Neither fixture represents a current run or a grant.
+The 16 public tests need only the portable files, test_public.py, test_retired_workflows.json and test_retired_transport.json. Neither fixture represents a current run or a grant.
 
     python3 -B test_public.py
     python3 -B -O test_public.py
@@ -58,8 +59,14 @@ Use independently verified, complete original records for each projection. Keep 
 
 ## Local verification and scope
 
-The separate private suite includes 14 archive checks and requires the exact historical ZIPs. Both the default and optimized interpreters passed the 14 public tests and 14 archive checks. Keep the native XML, ZIPs and original bindings under their established custody.
+The separate private suite includes 14 archive checks and requires the exact historical ZIPs. Both the default and optimized interpreters passed the 16 public tests and 14 archive checks. Keep the native XML, ZIPs and original bindings under their established custody.
 
 The public event fixture separates the 21 earlier passing #114 PR runs from the prior protected-main push. [PR job 158370333935](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.AccountingService/actions/runs/51269409409/job/158370333935) used pr-validation.yml (313492632). [Push job 123419995295](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.AccountingService/actions/runs/40865753399/job/123419995295) used ci-main.yml (313492628). Both use the same reusable job. Only ci-main.yml supports manual dispatch. Both earlier runs and jobs are excluded. The transport fixture includes the [#114 child-list job](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.AccountingService/actions/runs/51269409425/job/158370331751), the [V7 Employee job](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.AccountingService/actions/runs/51809533126/job/160171177527) and upload 17857418552. The child-list job uses its own validation step name. Each validation window is selected by the label of the pinned shared action in that exact workflow. Post-job steps cannot supply that window. These historical projections confer no new event or upload identity.
 
 No complete fresh 21-event set has been observed. Full native acceptance still requires independently verified current inputs.
+
+## Reproduce the supplemental digests
+
+Use the 22 original Accounting uploads for the 21 retired PR #114 runs in test_retired_workflows.json. Include the ordinary PR wrapper and both payment jobs. Exclude the distinct ci-main push. Confirm each GitHub repository, run, job, upload, name, byte count and SHA-256 against the independently retained record first. This list is an additional denial check. It cannot prove a new result.
+
+For each original upload, include the SHA-256 of its ZIP bytes and the SHA-256 of the ASCII decimal artifact ID. Include the SHA-256 of each uncompressed TRX and its raw coverage bytes, counting the two identical coverage copies once. Hash the exact ASCII values of the TRX root id and each result executionId separately. Preserve all 22 sessions and 3,144 executions. Sort the resulting 3,254 distinct lowercase hashes lexicographically, one per line with a final LF. The 211,510 bytes have SHA-256 `0a772c6cf4ab21b52cbd40f3fec05d2466753d49885ccda6780fef2a9997d04b`. The original retired.sha256 file and ordinary contract remain unchanged.

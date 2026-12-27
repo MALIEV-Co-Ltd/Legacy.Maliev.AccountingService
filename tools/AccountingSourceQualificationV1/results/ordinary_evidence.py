@@ -1,6 +1,6 @@
 """Structural review of immutable Accounting evidence. No subprocess, service or authority interface."""
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from io import BytesIO
 from pathlib import PurePosixPath
@@ -80,13 +80,31 @@ def only(rows, label):
     return rows[0]
 
 
+def _clock(s):
+    require(type(s) is str, 'invalid boundary timestamp')
+    match = re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.]([0-9]{1,7}))?'
+                         r'(?:Z|[+-](?:(?:0[0-9]|1[0-3]):[0-5][0-9]|14:00))', s)
+    require(match, 'invalid boundary timestamp')
+    return datetime.fromisoformat(s), int((match[1] or '').ljust(7, '0')[-1])
+
+
 def stamp(s):
-    require(isinstance(s,str) and re.fullmatch(
-            r'\d{4}-\d{2}-\d{2}T\d\d:\d\d:\d\d(?:[.]\d{1,7})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])',s),
-            'invalid boundary timestamp')
-    t = datetime.fromisoformat(s)
-    require(t.tzinfo is not None,'missing time offset')
-    return t
+    """Offset-aware datetime for callers that need the original timezone."""
+    return _clock(s)[0]
+
+
+def instant(value, offsets=None):
+    """UTC microsecond and residual .NET tick for exact ordering and containment."""
+    when, tick = (value, 0) if type(value) is datetime else _clock(value)
+    offset = when.utcoffset()
+    require(offset is not None and abs(offset) <= timedelta(hours=14)
+            and offset % timedelta(minutes=1) == timedelta(0), 'invalid boundary offset')
+    if offsets is not None:
+        offsets.add(offset.total_seconds())
+    try:
+        return when.astimezone(timezone.utc), tick
+    except OverflowError:
+        raise ValueError('invalid UTC time') from None
 
 
 @dataclass(frozen=True)
@@ -100,6 +118,8 @@ class Roster:
     cases: dict
     test_ids: dict
     offsets: frozenset
+    start_tick: int = 0
+    finish_tick: int = 0
 
     @property
     def redacted(self):
@@ -131,10 +151,10 @@ def roster(raw, count):
         require(list(root.iter(NS+tag))==[element],'misplaced '+tag)
         return element
     duration=singleton('Times')
-    start,finish=stamp(duration.attrib['start']),stamp(duration.attrib['finish'])
-    creation,queued=stamp(duration.attrib['creation']),stamp(duration.attrib['queuing'])
+    offsets = set()
+    start,creation,queued,finish = (instant(duration.attrib[k], offsets)
+                                    for k in ('start','creation','queuing','finish'))
     require(start<=creation<=queued<=finish,'session order')
-    offsets={t.utcoffset().total_seconds() for t in (creation,queued,start,finish)}
     summary=singleton('ResultSummary')
     counters=singleton('ResultSummary/Counters')
     expected={k:str(count if k in ('total','passed','executed') else 0)for k in COUNTERS}
@@ -170,9 +190,8 @@ def roster(raw, count):
                 and r.get('testListId')==e.get('testListId')=='8c84fa94-04c1-424b-9868-57a2d4851a1d',
                 'execution cross-link')
         seen.add(exec_id)
-        start_case,stop_case=stamp(r.attrib['startTime']),stamp(r.attrib['endTime'])
+        start_case,stop_case=(instant(r.attrib[k], offsets) for k in ('startTime','endTime'))
         require(start<=start_case<=stop_case<=finish,'execution time')
-        offsets.update([start_case.utcoffset().total_seconds(),stop_case.utcoffset().total_seconds()])
         require(r.get('computerName') and r.get('computerName')==collector.get('agentName')
                 and r.get('testType')=='13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b'
                 and [e.tag for e in d]==[NS+'Execution',NS+'TestMethod'] and
@@ -197,7 +216,8 @@ def roster(raw, count):
     href=link.get('href','')
     require(re.fullmatch('[A-Za-z0-9_.-]+/coverage[.]cobertura[.]xml',href) and
             not href.startswith(('.', '/')),'unexpected coverage link')
-    return Roster(root.attrib['id'],start,finish,href,frozenset(seen),sha(raw),cases,test_ids,frozenset(offsets))
+    return Roster(root.attrib['id'],start[0],finish[0],href,frozenset(seen),sha(raw),cases,test_ids,
+                  frozenset(offsets),start[1],finish[1])
 
 
 def coverage(parts, test_file, session, ordinary):

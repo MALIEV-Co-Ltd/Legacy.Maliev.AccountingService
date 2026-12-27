@@ -158,6 +158,34 @@ class DispatchIdentityTests(TestCase):
             with self.assertRaisesRegex(ValueError, 'checkout or step source'):
                 oc._source_match(self.contract, lane, actual, event, zone, step)
 
+    def test_dotnet_time_range_and_last_tick_of_an_observation(self):
+        left = '2026-12-23T06:49:44.4408731Z'
+        right = '2026-12-23T06:49:44.4408732Z'
+        self.assertLess(oc.instant(left), oc.instant(right))
+        self.assertEqual(oc.instant(left), oc.instant('2026-12-23T20:49:44.4408731+14:00'))
+        self.assertEqual(oc.instant(left), oc.instant('2026-12-22T16:49:44.4408731-14:00'))
+        for suffix in ('+14:01', '-14:59', '+15:00', '-23:59'):
+            with self.assertRaises(ValueError):
+                stamp(left[:-1] + suffix)
+        # A real prior window, shortened in memory to end one tick before upload.
+        receipt = self.transport['artifact']
+        stamp_text = receipt['created_at'].removesuffix('Z')
+        step = self.transport['job']['steps'][7]
+        receipt = dict(receipt, created_at=stamp_text+'.0000002Z', updated_at=stamp_text+'.0000002Z')
+        now = stamp(self.transport['run']['updated_at'])
+        with self.assertRaisesRegex(ValueError, 'unrelated upload'):
+            oc._upload_window(dict(step, completed_at=stamp_text+'.0000001Z'), receipt, now)
+        oc._upload_window(dict(step, completed_at=stamp_text+'.0000002Z'), receipt, now)
+
+    def test_previous_pr_upload_id_and_archive_are_independently_retired(self):
+        # PR 114 job 158370331751. Both identifiers are excluded even if re-paired.
+        identifier = 17635723782
+        digest = 'ce73da2e74361aaebddfa3b591d82b4e09094811d225560b21e3f01c671ad51b'
+        other = self.history['artifact']
+        for number, archive in ((identifier,other['digest'][7:]),(other['id'],digest)):
+            with self.assertRaisesRegex(ValueError, 'retired PR 114 upload'):
+                oc._reject_previous_upload(number, archive)
+
     def test_malformed_json_and_unknown_controller_rejected(self):
         with self.assertRaisesRegex(ValueError, 'duplicate identity'):
             parse(b'{"runs":[],"runs":[]}')
