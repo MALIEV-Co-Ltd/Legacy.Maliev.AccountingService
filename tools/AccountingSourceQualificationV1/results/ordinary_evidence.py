@@ -1,0 +1,241 @@
+"""Structural review of immutable Accounting evidence. No subprocess, service or authority interface."""
+from dataclasses import dataclass
+from datetime import datetime
+from hashlib import sha256
+from io import BytesIO
+from pathlib import PurePosixPath
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+import json
+import re
+import stat
+
+NS = '{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}'
+ADAPTER = 'executor://xunit/VsTestRunner3/netcore/'
+ASSEMBLY = 'Legacy.Maliev.AccountingService.Tests.dll'
+COUNTERS = ('total executed passed failed error timeout aborted inconclusive passedButRunAborted '
+            'notRunnable notExecuted disconnected warning completed inProgress pending').split()
+# A zero GUID cannot identify a native run, test, execution or coverage copy.
+ID = re.compile('(?!00000000-0000-0000-0000-000000000000)[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}')
+OWNED = ['Legacy.Maliev.AccountingService.' + k for k in ('Api','Application','Data','Domain')]
+
+
+def require(ok, label):
+    if not ok:
+        raise ValueError(label)
+
+
+def sha(raw):
+    return sha256(raw).hexdigest()
+
+
+def canonical(item):
+    return json.dumps(item,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
+
+
+def unique(pairs):
+    d = {}
+    for k,v in pairs:
+        require(k not in d,'duplicate identity')
+        d[k] = v
+    return d
+
+
+def parse(raw):
+    def invalid(_):
+        raise ValueError('invalid number')
+    return json.loads(raw, object_pairs_hook=unique,parse_constant=invalid)
+
+
+def unzip(raw, expected):
+    """No extraction. Trust the reviewed archive digest before opening it."""
+    require(type(raw) is bytes and sha(raw)==expected and len(raw)<=32*1024*1024,'archive identity')
+    files, seen = {}, set()
+    with ZipFile(BytesIO(raw)) as z:
+        rows = z.infolist()
+        require(0 < len(rows) <= 32 and sum(e.file_size for e in rows) <= 64*1024*1024, 'archive bounds')
+        for e in rows:
+            p = PurePosixPath(e.filename)
+            require(str(p)==e.orig_filename==e.filename and e.filename and not p.is_absolute() and
+                    '..' not in p.parts and not any(c in e.filename for c in ('\\',':','\0')) and
+                    stat.S_IFMT(e.external_attr>>16) in (0,stat.S_IFREG) and not e.flag_bits&1 and
+                    not e.is_dir() and e.filename.casefold() not in seen,'archive member')
+            files[e.filename] = z.read(e)
+            seen.add(e.filename.casefold())
+    return files
+
+
+def xml(raw):
+    require(type(raw) is bytes and 0 < len(raw) <= 32*1024*1024,'XML size')
+    body = raw.decode('utf-8-sig')
+    require('\x00' not in body and '<!DOCTYPE' not in body.upper() and '<!ENTITY' not in body.upper(),'unsafe XML')
+    try:
+        return ET.fromstring(body)
+    except ET.ParseError:
+        raise ValueError('malformed XML') from None
+
+
+def only(rows, label):
+    require(len(rows)==1,label)
+    return rows[0]
+
+
+def stamp(s):
+    require(isinstance(s,str) and re.fullmatch(
+            r'\d{4}-\d{2}-\d{2}T\d\d:\d\d:\d\d(?:[.]\d{1,7})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])',s),
+            'invalid boundary timestamp')
+    t = datetime.fromisoformat(s)
+    require(t.tzinfo is not None,'missing time offset')
+    return t
+
+
+@dataclass(frozen=True)
+class Roster:
+    session: str
+    start: datetime
+    finish: datetime
+    coverage_link: str
+    executions: frozenset
+    trx_sha256: str
+    cases: dict
+    test_ids: dict
+    offsets: frozenset
+
+    @property
+    def redacted(self):
+        return unique((sha(name.encode()), pair[0]) for name,pair in self.cases.items())
+
+
+def roster(raw, count):
+    root=xml(raw)
+    require(root.tag==NS+'TestRun' and ID.fullmatch(root.get('id','')), 'TRX root')
+    tags=('TestRun Times TestSettings Deployment Results UnitTestResult Output StdOut TestDefinitions '
+          'UnitTest Execution TestMethod TestEntries TestEntry TestLists TestList ResultSummary Counters '
+          'CollectorDataEntries Collector UriAttachments UriAttachment A').split()
+    legal={NS+t for t in tags}
+    require(all(e.tag in legal for e in root.iter()),'foreign TRX field')
+    fields={'TestRun':'id name','Times':'creation queuing start finish','TestSettings':'id name',
+            'Deployment':'runDeploymentRoot','TestList':'id name','UnitTest':'name storage id',
+            'Execution':'id','TestMethod':'codeBase adapterTypeName className name',
+            'UnitTestResult':'executionId testId testName computerName duration startTime endTime '
+                             'testType outcome testListId relativeResultsDirectory',
+            'TestEntry':'testId executionId testListId','ResultSummary':'outcome',
+            'Counters':' '.join(COUNTERS),'Collector':'agentName uri collectorDisplayName','A':'href'}
+    schema={NS+n:set(fields.get(n,'').split()) for n in tags}
+    require(all(e.attrib.keys()==schema[e.tag] for e in root.iter()),'unexpected native fields')
+    require([e.tag[len(NS):] for e in root]==['Times','TestSettings','Results','TestDefinitions',
+            'TestEntries','TestLists','ResultSummary'],'TRX containers')
+    def singleton(path):
+        tag = path.split('/')[-1]
+        element=only(root.findall('/'.join(NS+x for x in path.split('/'))),tag)
+        require(list(root.iter(NS+tag))==[element],'misplaced '+tag)
+        return element
+    duration=singleton('Times')
+    start,finish=stamp(duration.attrib['start']),stamp(duration.attrib['finish'])
+    creation,queued=stamp(duration.attrib['creation']),stamp(duration.attrib['queuing'])
+    require(start<=creation<=queued<=finish,'session order')
+    offsets={t.utcoffset().total_seconds() for t in (creation,queued,start,finish)}
+    summary=singleton('ResultSummary')
+    counters=singleton('ResultSummary/Counters')
+    expected={k:str(count if k in ('total','passed','executed') else 0)for k in COUNTERS}
+    require(summary.get('outcome')=='Completed' and counters.attrib==expected,'native counters')
+    def table(parent, kind, key):
+        rows=list(singleton(parent))
+        require(rows==list(root.iter(NS+kind)) and len(rows)==count,'exact '+kind+' population')
+        out=unique((r.get(key,''),r) for r in rows)
+        require(all(ID.fullmatch(k) for k in out),'test ID')
+        return out
+    results=table('Results','UnitTestResult','testId')
+    definitions=table('TestDefinitions','UnitTest','id')
+    entries=table('TestEntries','TestEntry','testId')
+    require(results.keys()==definitions.keys()==entries.keys(),'result, definition and entry disagree')
+    require(len(list(root.iter(NS+'TestMethod')))==len(list(root.iter(NS+'Execution')))==count,
+            'misplaced method or execution')
+    lists=unique((e.get('id',''),e) for e in singleton('TestLists'))
+    require(all(ID.fullmatch(k) and e.tag==NS+'TestList' and not len(e)
+                for k,e in lists.items()),'test list')
+    require({k:e.get('name') for k,e in lists.items()}=={
+        '8c84fa94-04c1-424b-9868-57a2d4851a1d':'Results Not in a List',
+        '19431567-8539-422a-85d7-44ee4e166bda':'All Loaded Results'}, 'TRX test lists')
+    collector=singleton('ResultSummary/CollectorDataEntries/Collector')
+    require(collector.get('uri')=='datacollector://microsoft/CoverletCodeCoverage/1.0','native collector')
+    seen,cases,sources,test_ids=set(),{},set(),{}
+    for test_id,r in results.items():
+        d,e=definitions[test_id], entries[test_id]
+        exec_id=r.get('executionId','')
+        definition_exec=only(d.findall(NS+'Execution'),'definition execution')
+        method=only(d.findall(NS+'TestMethod'),'definition method')
+        require(ID.fullmatch(exec_id) and exec_id not in seen and exec_id==e.get('executionId')
+                and exec_id==definition_exec.get('id')==r.get('relativeResultsDirectory')
+                and r.get('testListId')==e.get('testListId')=='8c84fa94-04c1-424b-9868-57a2d4851a1d',
+                'execution cross-link')
+        seen.add(exec_id)
+        start_case,stop_case=stamp(r.attrib['startTime']),stamp(r.attrib['endTime'])
+        require(start<=start_case<=stop_case<=finish,'execution time')
+        offsets.update([start_case.utcoffset().total_seconds(),stop_case.utcoffset().total_seconds()])
+        require(r.get('computerName') and r.get('computerName')==collector.get('agentName')
+                and r.get('testType')=='13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b'
+                and [e.tag for e in d]==[NS+'Execution',NS+'TestMethod'] and
+                not len(e) and not len(method) and not len(definition_exec),'native test structure')
+        method_id=method.attrib['className']+'.'+method.attrib['name']
+        display=r.get('testName','')
+        require(display==d.get('name') and display not in cases and r.get('outcome')=='Passed'
+                and (display==method_id or display.startswith(method_id+'(')), 'name or outcome')
+        assembly=PurePosixPath(method.get('codeBase',''))
+        require(assembly.is_absolute() and '..' not in assembly.parts and str(assembly)==method.get('codeBase')
+                and assembly.parts[-3:]==('Release','net11.0',ASSEMBLY)
+                and str(assembly).casefold()==d.get('storage','').casefold()
+                and method.get('adapterTypeName')==ADAPTER,'test assembly or adapter')
+        sources.add(assembly)
+        cases[display]=(method_id,assembly.name)
+        test_ids[sha(display.encode())]=test_id
+    require(len(sources)==1,'mixed assemblies')
+    require(len(offsets)==1,'mixed native time offsets')
+    link=only(list(root.iter(NS+'A')),'coverage link')
+    require(link in collector.findall('/'.join(NS+k for k in ('UriAttachments','UriAttachment','A'))),
+            'misplaced attachment')
+    href=link.get('href','')
+    require(re.fullmatch('[A-Za-z0-9_.-]+/coverage[.]cobertura[.]xml',href) and
+            not href.startswith(('.', '/')),'unexpected coverage link')
+    return Roster(root.attrib['id'],start,finish,href,frozenset(seen),sha(raw),cases,test_ids,frozenset(offsets))
+
+
+def coverage(parts, test_file, session, ordinary):
+    files={k:v for k,v in parts.items() if k.endswith('/coverage.cobertura.xml')}
+    require(len(files)==2 and len({sha(v) for v in files.values()})==1, 'raw coverage copies')
+    require(test_file.endswith('_net11.0.trx'),'framework-specific native evidence')
+    attachment=test_file.removesuffix('_net11.0.trx')+'/In/'+session.coverage_link
+    require(attachment in files,'native coverage attachment')
+    other=only([name for name in files if name!=attachment],'second raw coverage file')
+    require(ID.fullmatch(other.removesuffix('/coverage.cobertura.xml')),'coverage copy identity')
+    report=xml(files[other])
+    when=report.get('timestamp','')
+    require(report.tag=='coverage' and when.isdecimal() and
+            int(session.start.timestamp())<=int(when)<=int(session.finish.timestamp()),'coverage time')
+    lines={k:{} for k in OWNED}
+    for package in report.findall('./packages/package'):
+        name=package.get('name')
+        if name not in lines:
+            continue
+        for cls in package.findall('./classes/class'):
+            filename=cls.get('filename','')
+            require(filename,'unnamed coverage source')
+            for row in cls.findall('./lines/line'):
+                number,hits=row.get('number',''),row.get('hits','')
+                require(number.isdecimal() and int(number)>0 and hits.isdecimal(),'invalid coverage record')
+                key=(filename,int(number))
+                lines[name][key]=lines[name].get(key,False) or int(hits)>0
+    require(all(lines.values()),'owned coverage inventory')
+    if ordinary:
+        gate=parse(parts['coverage-gate.json'])
+        require(gate['raw_sha256']==sha(files[other]) and gate['exclusions']==[] and
+                gate['identical_raw_copies']==2 and gate['raw_report']=='runner-results/'+min(files),
+                'coverage gate binding')
+        expected=[]
+        for name,group in sorted(lines.items()):
+            valid,covered=len(group),sum(group.values())
+            require(covered*100>=valid*80,'owned coverage threshold')
+            expected.append(dict(assembly=name,valid=valid,covered=covered,threshold=80,
+                                 percent=covered*100/valid,passed=True))
+        require(canonical(expected)==canonical(gate['assemblies']),'assembly coverage results')
+    return sha(files[other])

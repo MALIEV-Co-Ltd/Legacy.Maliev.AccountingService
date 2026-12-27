@@ -1,0 +1,1358 @@
+{
+  "historical": {
+    "artifact": {
+      "created_at": "2026-12-23T05:10:16Z",
+      "digest": "sha256:6308c5e41a3efbe61ecae0af72bcdd6c731838104d09aecf4c038cb36f2afb2f",
+      "expired": false,
+      "expires_at": "2026-12-30T05:10:14Z",
+      "id": 17629995167,
+      "name": "accounting-final-ordinary",
+      "size_in_bytes": 895325,
+      "workflow_run": {
+        "head_sha": "56b496148c651727384a08bc554c7fb0cdc28f5f",
+        "id": 51251972303
+      }
+    },
+    "hashes": {
+      "casesSha256": "da52365b48b9739ca8a33ea539f6061177490e914683c3d4b726fc339df17f2e",
+      "coverageSha256": "406568786acefb873dd615bbf754ae97348b96e72f2c00f6ad37b8719ff22af0",
+      "total": 1661,
+      "trxSha256": "35f505a031736df60c914e8c0ccdc646c38d4da02590c3f006ce8d74fd7c6882"
+    },
+    "job": {
+      "completed_at": "2026-12-23T05:10:24Z",
+      "conclusion": "success",
+      "head_sha": "56b496148c651727384a08bc554c7fb0cdc28f5f",
+      "html_url": "https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.AccountingService/actions/runs/51251972303/job/158313481450",
+      "id": 158313481450,
+      "name": "ordinary",
+      "run_attempt": 1,
+      "run_id": 51251972303,
+      "started_at": "2026-12-23T05:00:19Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Check out AccountingService",
+          "number": 2,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Check out Legacy.Maliev.ServiceDefaults",
+          "number": 3,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Check out Legacy.Maliev.CompatibilityContracts",
+          "number": 4,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Validate .NET solution",
+          "number": 5,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Gate owned production coverage",
+          "number": 6,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Verify full 1661 executions and employee inventory",
+          "number": 7,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Verify full 1661 executions and file metadata inventory",
+          "number": 8,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Verify full 1661 executions and Payment file metadata inventory",
+          "number": 9,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Verify full 1661 executions and actual PaidInvoice wire provenance",
+          "number": 10,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Preserve validation evidence",
+          "number": 11,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Validate .NET solution",
+          "number": 19,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Check out Legacy.Maliev.CompatibilityContracts",
+          "number": 20,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Check out Legacy.Maliev.ServiceDefaults",
+          "number": 21,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Check out AccountingService",
+          "number": 22,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 23,
+          "status": "completed"
+        }
+      ]
+    },
+    "metadataSHA256": "0c3264decb125e4c37866c59a0e0d8d1065b92ea22b0de1a073045aa808b0c16",
+    "run": {
+      "conclusion": "success",
+      "created_at": "2026-12-23T04:59:54Z",
+      "event": "pull_request",
+      "headRepository": "MALIEV-Co-Ltd/Legacy.Maliev.AccountingService",
+      "head_branch": "codex/accounting-exact-successor-qualification-20261223",
+      "head_sha": "56b496148c651727384a08bc554c7fb0cdc28f5f",
+      "html_url": "https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.AccountingService/actions/runs/51251972303",
+      "id": 51251972303,
+      "path": ".github/workflows/accounting-exact-successor-qualification.yml",
+      "pullRequests": [
+        {
+          "base": "2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+          "head": "56b496148c651727384a08bc554c7fb0cdc28f5f",
+          "number": 110
+        }
+      ],
+      "repository": "MALIEV-Co-Ltd/Legacy.Maliev.AccountingService",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-23T05:10:34Z",
+      "workflow_id": 464943576
+    },
+    "session": "f3418832-90b8-43ef-8193-d76d14dee9c5"
+  },
+  "inventorySHA256": "4e789b70bcfb3d3c068764c77937ec5dd98a02c0aa180468d6faf78f2f2df0f4",
+  "lanes": {
+    "accounting-child-list-source": {
+      "artifact": "accounting-child-lists-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "6748a987a34084abade12f3cb58fd66ac7f643a16ce7538e250be5352dfc82ac",
+      "idSHA256": "82d24c509877c895d5053bb7d8362fcacbfc8eb4d07bf9cbd917f53defd149aa",
+      "jobDefinitionSHA256": "2d2ee255f07be9cba3e54cf7bf16f92f2510075b78e834dc475ad80bfea4f9f3",
+      "jobName": "validate",
+      "reports": {
+        "child-list-proof.json": {
+          "staticSHA256": "95e218cdfc05948a7771a0d038c5412006cc6b0e79b1ee5d62958d7003e3b721",
+          "variable": [
+            "rawCopies",
+            "rawSha256",
+            "trxSha256"
+          ]
+        }
+      },
+      "resultPath": "child-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate authenticated PostgreSQL child list boundaries",
+        "Verify all 24 source child list executions and raw evidence",
+        "Preserve child list evidence",
+        "Post Validate authenticated PostgreSQL child list boundaries",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "a9398ad54185ae16b4584c06d3a7a8529237f15141f6bdf372d6748bd7973767",
+      "timezone": null,
+      "total": 24,
+      "uploadLabel": "Preserve child list evidence",
+      "validationLabel": "Validate authenticated PostgreSQL child list boundaries",
+      "wire": false,
+      "workflowPath": ".github/workflows/accounting-child-list-source.yml",
+      "workflowSHA256": "2d2ee255f07be9cba3e54cf7bf16f92f2510075b78e834dc475ad80bfea4f9f3"
+    },
+    "atomic-focused-validation": {
+      "artifact": "accounting-focused-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "83eba1737eb23977b58bcd1eb0a639d942c2976dc1403aa4430aacb438ee6346",
+      "idSHA256": "ff6fea5d6e2b36b1ec59ef1ee77e7b7dca071aed71387121b75ed640182c0d69",
+      "jobDefinitionSHA256": "38ddc90cd2db8ee812aea3519d67185871b279edde1aab148d1f4c2f40ad5ef7",
+      "jobName": "validate",
+      "reports": {},
+      "resultPath": "focused-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Preserve validation evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "69500caf56002cd78d573824c692ecc05974234625571e6dc6542a039381a5af",
+      "timezone": null,
+      "total": 21,
+      "uploadLabel": "Preserve validation evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/atomic-focused-validation.yml",
+      "workflowSHA256": "38ddc90cd2db8ee812aea3519d67185871b279edde1aab148d1f4c2f40ad5ef7"
+    },
+    "employee-completion": {
+      "artifact": "employee-completion-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "e2f2f13a694f51a6051514bb7bdd9fd1c0ab8199e43d3409fa6cc3048bd2a4ad",
+      "idSHA256": "0fff942233245e513c534348c3b70197a89d46b0dc50cd1ce02cc894c758f731",
+      "jobDefinitionSHA256": "73bf09bd5cea0f78b6f9a2e152ad81496964262e96d373a71e2f7d90fbec9239",
+      "jobName": "validate",
+      "reports": {
+        "employee-completion-proof.json": {
+          "staticSHA256": "c7d8750ade9d68a2670aea350c5c25bc905490fe33fb1f1af77040ca0a7afa1d",
+          "variable": [
+            "actualPassed",
+            "rawCopies",
+            "rawSha256",
+            "trxSha256"
+          ]
+        }
+      },
+      "resultPath": "employee-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Verify all 168 actual employee cases and raw evidence",
+        "Preserve employee completion evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "1ef36b3b75da7e3006fb4173a84ec5d663d3ba0c8c8572a26b48da16b089588f",
+      "timezone": null,
+      "total": 168,
+      "uploadLabel": "Preserve employee completion evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/employee-completion.yml",
+      "workflowSHA256": "73bf09bd5cea0f78b6f9a2e152ad81496964262e96d373a71e2f7d90fbec9239"
+    },
+    "invoice-master-query-source": {
+      "artifact": "invoice-query-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "131eaf8de623af6efa6b2f34f5382979e0b6138ce0984c79b29d1004099c4a7f",
+      "idSHA256": "3ff165ffd9618f991a7972fd9f49ff1c4866f227ef6e969211f77d8336092582",
+      "jobDefinitionSHA256": "ec84ae137e8a5d3bd24f50b05ec19ac682c03c6da2a1c5bfd577976964338dc0",
+      "jobName": "validate",
+      "reports": {
+        "invoice-query-proof.json": {
+          "staticSHA256": "13ff9aade5692bc1536b178132f8db133c3c84ecf7f5a345ddc3b195b8f076aa",
+          "variable": [
+            "raw_copies",
+            "raw_sha256",
+            "trx_sha256"
+          ]
+        }
+      },
+      "resultPath": "query-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check exact query fixture encoding",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Verify all 39 query and number cases and raw evidence",
+        "Preserve query evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "d13dfe2ca9058e88c9c86794338cbdc684d77660a01aabb13baffc2568d000c4",
+      "timezone": null,
+      "total": 39,
+      "uploadLabel": "Preserve query evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/invoice-master-query-source.yml",
+      "workflowSHA256": "ec84ae137e8a5d3bd24f50b05ec19ac682c03c6da2a1c5bfd577976964338dc0"
+    },
+    "invoice-notification-focused": {
+      "artifact": "accounting-focused-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "c835a63aa4f8d37b2a24c7a21c724dc0da62ff74d1f4556b288401d11b70c7ee",
+      "idSHA256": "6d83da6532d21ebc492ba4af8d202f443e0b66cdee250ca49e0ab5612c58d879",
+      "jobDefinitionSHA256": "cd2a2440f2e453c2653cc0aa0132f1627e8b668516720352140afbaea488795c",
+      "jobName": "validate",
+      "reports": {},
+      "resultPath": "invoice-v2-focused-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Preserve validation evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "8d9c547ab42279dca32390d0bb321afd0c695458a7406c1b224931365aafe309",
+      "timezone": null,
+      "total": 324,
+      "uploadLabel": "Preserve validation evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/invoice-notification-focused.yml",
+      "workflowSHA256": "cd2a2440f2e453c2653cc0aa0132f1627e8b668516720352140afbaea488795c"
+    },
+    "invoice-receipt-file-metadata-source": {
+      "artifact": "file-metadata-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "c5b48e5833613e996379fceb199ad6033a529ce13e66291a0843c169f667ec6a",
+      "idSHA256": "1cdffd5a256ae866faca47fb0d4ea92fe34754a84ae3708de0d6f194254a867d",
+      "jobDefinitionSHA256": "1dc26b4be93eef4c1573f1572b4baf51d41645121c4f1c2bfdeb03e20d446086",
+      "jobName": "validate",
+      "reports": {
+        "file-metadata-proof.json": {
+          "staticSHA256": "0d49eb103380af2004e44ce52af1707d3f94d3919c9df88ebea0c21eadd8719a",
+          "variable": [
+            "actualPassed",
+            "rawCopies",
+            "rawSha256",
+            "trxSha256"
+          ]
+        }
+      },
+      "resultPath": "file-metadata-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Verify all 46 actual file metadata cases and raw evidence",
+        "Preserve file metadata evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "035584f58076a419b121156f6fbf3a84331b2fad7ca8d59fddf8e7ff3586447c",
+      "timezone": null,
+      "total": 46,
+      "uploadLabel": "Preserve file metadata evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/invoice-receipt-file-metadata-source.yml",
+      "workflowSHA256": "1dc26b4be93eef4c1573f1572b4baf51d41645121c4f1c2bfdeb03e20d446086"
+    },
+    "invoice-receipt-file-parent-source": {
+      "artifact": "invoice-receipt-file-parent-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "fd974be2b7b7aa6c1ce5ea5561316ec320c248ebd6e0d46abc093b09e0625b16",
+      "idSHA256": "b611b0991cb3c24986722f5e0750112a389a41afccf14394887d1210c3d2bfb8",
+      "jobDefinitionSHA256": "6bf8bfc733fa02555da01a77ac5502805f6ae3e5a5fdafaa925192619d76f959",
+      "jobName": "validate",
+      "reports": {
+        "invoice-receipt-file-parent-proof.json": {
+          "staticSHA256": "4ea2c68e855d66d7c6c823e1f9b2a46682bc85becfb3f3d4577815edb872eb51",
+          "variable": [
+            "rawCopies",
+            "rawSha256",
+            "trxSha256"
+          ]
+        }
+      },
+      "resultPath": "file-parent-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Verify all 24 Invoice and Receipt file parent cases and raw evidence",
+        "Preserve file parent evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "b21f589f309ab58ec278aeff62d30e582a60589586afebdf59cc6ee546df1abe",
+      "timezone": null,
+      "total": 24,
+      "uploadLabel": "Preserve file parent evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/invoice-receipt-file-parent-source.yml",
+      "workflowSHA256": "6bf8bfc733fa02555da01a77ac5502805f6ae3e5a5fdafaa925192619d76f959"
+    },
+    "invoice-receipt-master-date-source": {
+      "artifact": "invoice-receipt-master-date-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "c5ef0b1d0306edd2037a85167fca1af87102e919eecc4fbcdbf4683cc1aa190a",
+      "idSHA256": "ef22a5171f5de5cfd8661d99851ce89a4e094fe8057cd31f225afa22adac4742",
+      "jobDefinitionSHA256": "f2176f200edb5edf4808d8e191bfbe8daa5f493de5ba50fbcef7f87336e7d055",
+      "jobName": "validate",
+      "reports": {
+        "invoice-receipt-master-date-proof.json": {
+          "staticSHA256": "b1b4b5724fbea85bbe2bd5eb6581cb73fbd903a190308e2f36cc994e79a58d6c",
+          "variable": [
+            "rawCopies",
+            "rawSha256",
+            "trxSha256"
+          ]
+        }
+      },
+      "resultPath": "master-date-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Verify all 24 Invoice and Receipt master date cases and raw evidence",
+        "Preserve master date evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "e29f64ae05c8ef49d49b3a2b2fda2c6ba74aa61dbe0b8dfb45909ff8e4ad2784",
+      "timezone": null,
+      "total": 24,
+      "uploadLabel": "Preserve master date evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/invoice-receipt-master-date-source.yml",
+      "workflowSHA256": "f2176f200edb5edf4808d8e191bfbe8daa5f493de5ba50fbcef7f87336e7d055"
+    },
+    "invoice-receipt-master-scalar-source": {
+      "artifact": "invoice-receipt-master-scalar-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "61f904a300e48b2089bea4bdbb880368469eace86982656119e91093783caa48",
+      "idSHA256": "517a2ecafdce18a021fd1555c59673cc5cc39eb73203926e887df952db92c4ad",
+      "jobDefinitionSHA256": "6d1c4d1ce32cbe71c57a3e8e2f890df9141e9d3835e45c7035b501d5c62f4056",
+      "jobName": "validate",
+      "reports": {
+        "invoice-receipt-master-scalar-proof.json": {
+          "staticSHA256": "ff815ea2e9e5fb3e2cd1ca95e32454ec8a4b789f15ab1f5996af043ffea29bdf",
+          "variable": [
+            "rawCopies",
+            "rawSha256",
+            "trxSha256"
+          ]
+        }
+      },
+      "resultPath": "master-scalar-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Verify all 24 Invoice and Receipt master scalar cases and raw evidence",
+        "Preserve master scalar evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "7a35175eeacd9f56b78e03695fd7f01b0074e76404752ab04576871fb49b6b15",
+      "timezone": null,
+      "total": 24,
+      "uploadLabel": "Preserve master scalar evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/invoice-receipt-master-scalar-source.yml",
+      "workflowSHA256": "6d1c4d1ce32cbe71c57a3e8e2f890df9141e9d3835e45c7035b501d5c62f4056"
+    },
+    "invoice-receipt-order-item-source": {
+      "artifact": "invoice-receipt-order-item-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "b35d607dc03d3a50855bd37eb48dc8e210525474a2d7dc1d97c36f8884318759",
+      "idSHA256": "de60ef991b1c025041f2ba69be6d4acf3eaff945a6dda63396afa79867feec1b",
+      "jobDefinitionSHA256": "47b55d5b7428112e8d5de8fb6eef90b1609e1b05d09c1c0b19e61cf896cb345c",
+      "jobName": "validate",
+      "reports": {
+        "invoice-receipt-order-item-proof.json": {
+          "staticSHA256": "c19e4a080230651d6c04d1f41999bb13d94f41f50b0fe0476c6041ced91c40a0",
+          "variable": [
+            "rawCopies",
+            "rawSha256",
+            "trxSha256"
+          ]
+        }
+      },
+      "resultPath": "order-item-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Verify all 34 Invoice and Receipt order item cases and raw evidence",
+        "Preserve order item evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "880ec8ccf24e82c928af0e2883a446e35e0188da80b96b0bd072fa23b701c21f",
+      "timezone": null,
+      "total": 34,
+      "uploadLabel": "Preserve order item evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/invoice-receipt-order-item-source.yml",
+      "workflowSHA256": "47b55d5b7428112e8d5de8fb6eef90b1609e1b05d09c1c0b19e61cf896cb345c"
+    },
+    "master-source-strings": {
+      "artifact": "master-source-strings-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "1d5fc564a2725a5ad5cf7680f72ffb621073a4dd44e0a1c2fda01b6641723841",
+      "idSHA256": "4315b4380ce3b79eac4492b6a1d1872e3a67a3678c8831e073707c34ce74de9c",
+      "jobDefinitionSHA256": "ab53686430cab7e30b5bb5d3b1666351c8a67047d424288c6d43175d66d35afc",
+      "jobName": "validate",
+      "reports": {
+        "master-source-strings-proof.json": {
+          "staticSHA256": "2ada419e61cd68abc5819f9672cf7958ee5e2073d3144a99c765f908a97c9ace",
+          "variable": [
+            "rawSha256",
+            "runAttempt",
+            "runId",
+            "testTimezone",
+            "testedCommit",
+            "trxSha256"
+          ]
+        }
+      },
+      "resultPath": "master-source-strings-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Verify native evidence gate mutation controls",
+        "Verify all 474 actual master source string cases and raw evidence",
+        "Preserve source string evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "8daa81eda59934539c1f2d7ab1c2880993d893728112cac765cd11a6ebb527de",
+      "timezone": "UTC",
+      "total": 474,
+      "uploadLabel": "Preserve source string evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/master-source-strings.yml",
+      "workflowSHA256": "ab53686430cab7e30b5bb5d3b1666351c8a67047d424288c6d43175d66d35afc"
+    },
+    "ordinary": {
+      "artifact": "accounting-validation-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "da52365b48b9739ca8a33ea539f6061177490e914683c3d4b726fc339df17f2e",
+      "idSHA256": "944b842ab7a95b2af7a3d891cd4da72e7e1459d9bf5bb56b64f3fa17c4c37d09",
+      "jobDefinitionSHA256": "a96029174c04ce560b98aee3c7222a90bb87e6ed31c7341c09bd1a553b31d91b",
+      "jobName": "validate / validate",
+      "reports": {
+        "coverage-gate.json": {
+          "staticSHA256": "bde539afbb5fac90b79cc1629e62ad1db67eef42160ae52cc4b8c76ac10e1b2d",
+          "variable": [
+            "assemblies",
+            "identical_raw_copies",
+            "raw_report",
+            "raw_sha256"
+          ]
+        },
+        "employee-completion-proof.json": {
+          "staticSHA256": "4e246ea3bf2a4f9709636b41a0356a24e9bd5535e6a4cfafc9210faaad17745d",
+          "variable": [
+            "actualPassed",
+            "rawCopies",
+            "rawSha256",
+            "trxSha256"
+          ]
+        },
+        "file-metadata-proof.json": {
+          "staticSHA256": "598fcac14199a9c3968b4002443bf5d6057ead453b8f3e720129eb03a9606b7b",
+          "variable": [
+            "actualPassed",
+            "rawCopies",
+            "rawSha256",
+            "trxSha256"
+          ]
+        },
+        "paid-invoice-wire-proof.json": {
+          "staticSHA256": "e90e56687efb9fdbee309d9f1ecfd6a95255331255ee9444db50ff962ba478ef",
+          "variable": [
+            "actualPassed",
+            "rawCopies",
+            "rawSha256",
+            "trxSha256"
+          ]
+        },
+        "payment-file-metadata-proof.json": {
+          "staticSHA256": "2f4655f0bd87386c0219efb9b05e1ba5c37a17596f5147dad6c3d2637d4e9daf",
+          "variable": [
+            "actualPassed",
+            "rawCopies",
+            "rawSha256",
+            "trxSha256"
+          ]
+        }
+      },
+      "resultPath": "runner-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Gate owned production coverage",
+        "Verify full 1661 executions and employee inventory",
+        "Verify full 1661 executions and file metadata inventory",
+        "Verify full 1661 executions and Payment file metadata inventory",
+        "Verify full 1661 executions and actual PaidInvoice wire provenance",
+        "Preserve validation evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "4ef87d889b91b25dd4902eae12c19cf349cf70df7ba084414042155dddaafe00",
+      "timezone": null,
+      "total": 1661,
+      "uploadLabel": "Preserve validation evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": true,
+      "workflowPath": ".github/workflows/ci-main.yml",
+      "workflowSHA256": "9222ef62a720838756b03fac73ac6c35b206a5e86fce28e8dfb447fe415e6937"
+    },
+    "paid-invoice-wire": {
+      "artifact": "paid-invoice-wire-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "868d7f266ac2db4d8d1a1e49c8d2bd4ddcdc1996266295baa028fd3ead47de79",
+      "idSHA256": "3794f4913083e27ceca6854fa25247a84f5ee0b29f8019a5d6cdfd99644ce3ad",
+      "jobDefinitionSHA256": "030b2fff5117ee0408fea7830c2597c8f95890639455035e03dafdf6b83d54d5",
+      "jobName": "validate",
+      "reports": {
+        "paid-invoice-wire-proof.json": {
+          "staticSHA256": "9280bcdce07d912a7d2838f980b4fa66c1fd4ecf7b4bfc7bcbcaed50118abdb3",
+          "variable": [
+            "actualPassed",
+            "rawCopies",
+            "rawSha256",
+            "trxSha256"
+          ]
+        }
+      },
+      "resultPath": "paid-invoice-wire-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Verify all 6 actual PaidInvoice wire cases, raw and source/export provenance",
+        "Preserve actual DTO wire evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "cd35e58e470352a6e4370d99e7777fb53b806bdd422b3df48c1f7e6f72e3076e",
+      "timezone": null,
+      "total": 6,
+      "uploadLabel": "Preserve actual DTO wire evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": true,
+      "workflowPath": ".github/workflows/paid-invoice-wire.yml",
+      "workflowSHA256": "030b2fff5117ee0408fea7830c2597c8f95890639455035e03dafdf6b83d54d5"
+    },
+    "payment-date-currency-bangkok": {
+      "artifact": "payment-date-currency-bangkok-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "6ea2db32abb04fe8b0674969b919de77bdd69bff6b35e0b83065ba2e79e30fb2",
+      "idSHA256": "3b2411d76ff22a086ab9717097f77cad46133d80feabc966a8068544ff387c7e",
+      "jobDefinitionSHA256": "388a7bc34cf007a73c287503be013575115e540b9ba5ab4003cba948f6d174e4",
+      "jobName": "validate (Asia/Bangkok, bangkok)",
+      "reports": {
+        "payment-date-currency-proof.json": {
+          "staticSHA256": "8913fc7abf87a4aa44e002f9a7ffd251abe86ffab53187fd40c0fd440451111e",
+          "variable": [
+            "rawSha256",
+            "runAttempt",
+            "runId",
+            "testTimezone",
+            "testedCommit",
+            "trxSha256"
+          ]
+        }
+      },
+      "resultPath": "boundary-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Verify all 56 date and currency cases and raw evidence",
+        "Preserve date and currency evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "5d13c205d590b5219a76c480eaed45edfc75df6321cab88ae245a0bbca372cf3",
+      "timezone": "Asia/Bangkok",
+      "total": 56,
+      "uploadLabel": "Preserve date and currency evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/payment-date-currency.yml",
+      "workflowSHA256": "388a7bc34cf007a73c287503be013575115e540b9ba5ab4003cba948f6d174e4"
+    },
+    "payment-date-currency-utc": {
+      "artifact": "payment-date-currency-utc-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "6ea2db32abb04fe8b0674969b919de77bdd69bff6b35e0b83065ba2e79e30fb2",
+      "idSHA256": "3b2411d76ff22a086ab9717097f77cad46133d80feabc966a8068544ff387c7e",
+      "jobDefinitionSHA256": "388a7bc34cf007a73c287503be013575115e540b9ba5ab4003cba948f6d174e4",
+      "jobName": "validate (UTC, utc)",
+      "reports": {
+        "payment-date-currency-proof.json": {
+          "staticSHA256": "8913fc7abf87a4aa44e002f9a7ffd251abe86ffab53187fd40c0fd440451111e",
+          "variable": [
+            "rawSha256",
+            "runAttempt",
+            "runId",
+            "testTimezone",
+            "testedCommit",
+            "trxSha256"
+          ]
+        }
+      },
+      "resultPath": "boundary-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Verify all 56 date and currency cases and raw evidence",
+        "Preserve date and currency evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "5d13c205d590b5219a76c480eaed45edfc75df6321cab88ae245a0bbca372cf3",
+      "timezone": "UTC",
+      "total": 56,
+      "uploadLabel": "Preserve date and currency evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/payment-date-currency.yml",
+      "workflowSHA256": "388a7bc34cf007a73c287503be013575115e540b9ba5ab4003cba948f6d174e4"
+    },
+    "payment-file-metadata-source": {
+      "artifact": "payment-file-metadata-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "b681aa56d1e6d581497cbd09fbf3460361690aa84704b30376d03ac29000a113",
+      "idSHA256": "b5d3ac78e7366f82e8ab5f20e98b1a6569ed3d06f0916e48290cc819617268cc",
+      "jobDefinitionSHA256": "92ce58affc2ebca8694a5aca2390ee290c5bb8cf5ed0765aad380351b04ae5aa",
+      "jobName": "validate",
+      "reports": {
+        "payment-file-metadata-proof.json": {
+          "staticSHA256": "75313034bace767976ef04ba22d44fd903960c42807f6a515b72acf55fed9a4d",
+          "variable": [
+            "actualPassed",
+            "rawCopies",
+            "rawSha256",
+            "trxSha256"
+          ]
+        }
+      },
+      "resultPath": "payment-file-metadata-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Verify all 23 actual Payment file metadata cases and raw evidence",
+        "Preserve file metadata evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "1bf469d98f99c0e7c8bf9e83991d20e2519112df597c0157d51caf6211c7ddf0",
+      "timezone": null,
+      "total": 23,
+      "uploadLabel": "Preserve file metadata evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/payment-file-metadata-source.yml",
+      "workflowSHA256": "92ce58affc2ebca8694a5aca2390ee290c5bb8cf5ed0765aad380351b04ae5aa"
+    },
+    "payment-master-query-source": {
+      "artifact": "payment-query-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "94589c70b568b08d8667dd88bb46b55821c65897950c04e97d51ae2c7b4b8303",
+      "idSHA256": "2636c3e367516c9852293bf63f1e4c3093c8d3dfe89f1a90578ba8d5b3dcf2ae",
+      "jobDefinitionSHA256": "edd6f2b4015af27075101806e256df65b1117687c8afcc488c1330d8135cd011",
+      "jobName": "validate",
+      "reports": {
+        "payment-query-proof.json": {
+          "staticSHA256": "7f81c3d3e007626561e875a5aff11878edd93f272931fbbfc8a66a8f84385d3f",
+          "variable": [
+            "raw_copies",
+            "raw_sha256",
+            "trx_sha256"
+          ]
+        }
+      },
+      "resultPath": "query-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check exact query fixture encoding",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Verify all 10 query cases and raw evidence",
+        "Preserve query evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "bed5882782bb43b1e68c6185615e6afbfdcbcd71b78e21bc153c99e3f757ee01",
+      "timezone": null,
+      "total": 10,
+      "uploadLabel": "Preserve query evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/payment-master-query-source.yml",
+      "workflowSHA256": "edd6f2b4015af27075101806e256df65b1117687c8afcc488c1330d8135cd011"
+    },
+    "payment-read-defaults-source": {
+      "artifact": "payment-read-defaults-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "17df3ea4b8be5ca2e85caf3a817c353de2902a088f54eecb45e1ddaa6302bee2",
+      "idSHA256": "5b6a4bd0e8499171835cc1149a8a45bd8320273e66cdc4563d5f331dd9c0789c",
+      "jobDefinitionSHA256": "5d9b01fa7ef414391b0b00016fb2fca849d4be08e2bee55e5c89dc3158fb995b",
+      "jobName": "validate",
+      "reports": {
+        "payment-read-proof.json": {
+          "staticSHA256": "cf6e68b14069016eaa9d80dabf589f623573a271835f56d5e643b5bce1bf55fe",
+          "variable": [
+            "rawCopies",
+            "rawSha256",
+            "trxSha256"
+          ]
+        }
+      },
+      "resultPath": "read-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Verify all 24 Payment read cases and raw evidence",
+        "Preserve Payment read evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "10310cca471a8410198115ad30dfb732c34e8935b78bd976ca910effc9537391",
+      "timezone": null,
+      "total": 24,
+      "uploadLabel": "Preserve Payment read evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/payment-read-defaults-source.yml",
+      "workflowSHA256": "5d9b01fa7ef414391b0b00016fb2fca849d4be08e2bee55e5c89dc3158fb995b"
+    },
+    "payment-summary-identity": {
+      "artifact": "payment-summary-identity-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "24673028c05d94aaa6ff82afed5844a6465fc32bfb39e06f83a7d57a69ecef2f",
+      "idSHA256": "ef4f1c296346d463f254b0ad94aa7e9cff49c483269b50719e618b9b853df56a",
+      "jobDefinitionSHA256": "15f87d5e8eb03c6f89b3d2884b853473f880de1ca555f485756690aa968c251a",
+      "jobName": "validate",
+      "reports": {
+        "payment-summary-identity-proof.json": {
+          "staticSHA256": "f246c88db787dde4dfa3b7014e1c6bfd157815773c4f5bc4ee5486f32bd9f5c5",
+          "variable": [
+            "raw_copies",
+            "raw_sha256",
+            "trx_sha256"
+          ]
+        }
+      },
+      "resultPath": "summary-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Verify all 47 summary cases and raw evidence",
+        "Preserve summary evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "bb8bc52d3a54e5e262141764adf0639fa58a4815cf6505a888dcda5268ca4822",
+      "timezone": null,
+      "total": 47,
+      "uploadLabel": "Preserve summary evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/payment-summary-identity.yml",
+      "workflowSHA256": "15f87d5e8eb03c6f89b3d2884b853473f880de1ca555f485756690aa968c251a"
+    },
+    "receipt-create-retry": {
+      "artifact": "receipt-create-retry-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "a7803f531bb95e8c336cce81121aa2a000203d11fb31191c9f54c752c506c250",
+      "idSHA256": "a8c9a14a65bc3181897545c4cbbed33e4ce47536bd8395fbab3e00ab6ffdf1f0",
+      "jobDefinitionSHA256": "0e828617c4122eeaacb37068b792439e018e5631f8f017d0f7c8814dc4c4f330",
+      "jobName": "validate",
+      "reports": {
+        "receipt-create-proof.json": {
+          "staticSHA256": "e1384ca9fd1dfc5f711c24a9fcf14cc00899be265a1f921b5496ad73093c619a",
+          "variable": [
+            "rawCopies",
+            "rawSha256",
+            "trxSha256"
+          ]
+        }
+      },
+      "resultPath": "create-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Verify all nine creation cases and raw evidence",
+        "Preserve receipt creation evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "8eff8ea7f40891c57d97422cdca644d426e03bf3ec6779f962871c85d164b472",
+      "timezone": null,
+      "total": 9,
+      "uploadLabel": "Preserve receipt creation evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/receipt-create-retry.yml",
+      "workflowSHA256": "0e828617c4122eeaacb37068b792439e018e5631f8f017d0f7c8814dc4c4f330"
+    },
+    "receipt-invoice-cache": {
+      "artifact": "receipt-invoice-cache-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "a1b28d1c2fa03ce8ed831454e89539907e7d5b0c8a1e2ce7b8c6a88eb8ce9cf9",
+      "idSHA256": "4c72291735e21f1233c4114a03b5ca890fc5b9d21c273696c13d351b3f878937",
+      "jobDefinitionSHA256": "50fbf0505b43d4139efc831da585b81ada6c56a6f04b83cce56d8fd6f1c93cc9",
+      "jobName": "validate",
+      "reports": {
+        "receipt-cache-proof.json": {
+          "staticSHA256": "85a563f50b8eb513c974666389e538ce60d58707c374941fed7957c4f05438b9",
+          "variable": [
+            "rawCopies",
+            "rawSha256",
+            "trxSha256"
+          ]
+        }
+      },
+      "resultPath": "cache-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Verify all nine receipt cache cases and raw evidence",
+        "Preserve receipt cache evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "03a110855f92a15a52978d7148050a3ba99a2bec40a72dc80d957a49af8bc253",
+      "timezone": null,
+      "total": 9,
+      "uploadLabel": "Preserve receipt cache evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/receipt-invoice-cache.yml",
+      "workflowSHA256": "50fbf0505b43d4139efc831da585b81ada6c56a6f04b83cce56d8fd6f1c93cc9"
+    },
+    "receipt-master-query-source": {
+      "artifact": "receipt-query-2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "caseSHA256": "4f3a340a079a1208849da5d3a08ddd0933021c326b191ec83f66e66f2ef7efbc",
+      "idSHA256": "f3ea6e4dc57bccdeedcedcdfafe6e4131f9db1a687c85d9630ab585d032e0b56",
+      "jobDefinitionSHA256": "cbe4d4a82aa5327139e832e73c4b002942f6a586f5fd31c9a3ff1f478e0ee0cd",
+      "jobName": "validate",
+      "reports": {
+        "receipt-query-proof.json": {
+          "staticSHA256": "c61850fc8fc9bc458f685c4286267e67c259e293163a27c8c73f3e4f69f1323d",
+          "variable": [
+            "raw_copies",
+            "raw_sha256",
+            "trx_sha256"
+          ]
+        }
+      },
+      "resultPath": "query-results",
+      "stepNames": [
+        "Set up job",
+        "Check out AccountingService",
+        "Check exact query fixture encoding",
+        "Check out Legacy.Maliev.ServiceDefaults",
+        "Check out Legacy.Maliev.CompatibilityContracts",
+        "Validate .NET solution",
+        "Verify all 41 query and sort cases and raw evidence",
+        "Preserve query evidence",
+        "Post Validate .NET solution",
+        "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "Post Check out Legacy.Maliev.ServiceDefaults",
+        "Post Check out AccountingService",
+        "Complete job"
+      ],
+      "stepsSourceSHA256": "0158326b3af88b45b6cc22622c551ccfe6e52c7410cd1efb251da2e3e6f0d263",
+      "timezone": null,
+      "total": 41,
+      "uploadLabel": "Preserve query evidence",
+      "validationLabel": "Validate .NET solution",
+      "wire": false,
+      "workflowPath": ".github/workflows/receipt-master-query-source.yml",
+      "workflowSHA256": "cbe4d4a82aa5327139e832e73c4b002942f6a586f5fd31c9a3ff1f478e0ee0cd"
+    }
+  },
+  "productionAssemblies": [
+    "Legacy.Maliev.AccountingService.Api",
+    "Legacy.Maliev.AccountingService.Application",
+    "Legacy.Maliev.AccountingService.Data",
+    "Legacy.Maliev.AccountingService.Domain"
+  ],
+  "repository": "MALIEV-Co-Ltd/Legacy.Maliev.AccountingService",
+  "repositoryId": 1301261058,
+  "retired": {
+    "archives": [
+      "0428e7dbad5c66ca2870f642f2404bc5fd35267ad0378d044340ec1724fc1721",
+      "0f00c5f57b4bcfd1b18d9ffe746e1401f87e52725d4762a68801da643d8235dc",
+      "111031c3a1dcf9d6923bdf508799b6ecf6bcd69b62aeaf64d5f1fbe3ae7b3d3f",
+      "175c6d4d6cc5ad915885c39f37604b93fe7bef19b776ee187e2d778624b6b0af",
+      "1b3c352b41eedce98ee6fcf54afbefdb0b68a80dc7fa541db746d7666bf864fd",
+      "22977f71c6682cc5ce7a99e6fc2fcf9a6abe050c790895d654e33405c8e0d57e",
+      "22d5f5ea3d55494fb9ccbad07e6e20957222a9d96135c96eca7e06f3281d7f0f",
+      "240ff9799e3a8512b064ac453326db3a2fda03b56e804194237f6a30f2dc3394",
+      "2d022eaa9425c2860d1abf9f609c52e84a70713860d14a1a80990dd25fd96eeb",
+      "3c1e45eaf399fd0f75a8e8a3fad82fefee8ce059c0eb0febdcda9119ddedc274",
+      "40b6d120bc49760b5289f36573be9b15b46ba4aae7e16b5fbde5b9b09a796f62",
+      "431a27440b786b8461fa43bd004cf97179a3d4b2795272d712715a717efa9d1f",
+      "546f88c01e3d65474229fa5a731f6d0a934736dc803c6004a546cb91ed767b2c",
+      "553955e95010ec9c115ce609d3fd4a5660fd33d3f118a0dd62ac9de7d743aa74",
+      "5946c9422c64a48d04f921ef058e791349293e186718f66e8e86fd2d26a07395",
+      "5a9b09fe304c434d0b3c81073daba0fd354aeebb884273aacdd4ab871f1dc47c",
+      "5c0d1f5980306e562f8b84a9c27aaa60b90ae8c8cebbc042dc4120740909189d",
+      "5c3904d1c39f9ab22af48355711ef3d2eb2623d4707278ddcaf78513132f5fe4",
+      "6252bb7d68e6c282e9e8801337c5ff7cbc352f6f01f00f53b624abbe606b107c",
+      "6308c5e41a3efbe61ecae0af72bcdd6c731838104d09aecf4c038cb36f2afb2f",
+      "6bf413daca1119bd9ba9a7027dffbac3885bf285b6d90923f76d2059638dcece",
+      "6bf86e105b5542824f7d1bb14786b744945f3d424ca459862641f440fe884b23",
+      "6fc7abd49d436632ef420e0ecf611a972afe0511bf67fb5dbf3966be0f3c937c",
+      "701fcae3e562b4c626870db0aca1b4fd4c837d104db30884b1452d470eeade4b",
+      "77bb4c77a8c0f901f896d35b2ba619a5deb8965227b40bdf72dc1bfc1e6d647e",
+      "78ac5ed9ad551df227a5227d4a21183e239126f6bf3158aacbbd7ba651f76112",
+      "7bd128c37b81de7b270942321f8f14b18d33d4ab8e19d7df0839186a82efa3bc",
+      "7f8b98c8610b5ed587b28c1403eb3e91f6cbff5888f8265766e87ea0e03de123",
+      "800ce64ddfab617f97c89e90297857392685af8bcafbe1e0942c200cbb51e1b7",
+      "84ed2b1d59bb75f8264f6e93e6591743141395038f0ab2489db3f0a84f929161",
+      "88f13f5e38d0a951a43981ec804ecf42a03acd09c134c7c1e91f7d3ed75cd46a",
+      "897f71cbd9851bc0245a9cf1057ef63180c815aeb317ba3828c151c4890d2c4c",
+      "91d267429cfb984700c853a09445f4f7cbcd2d31804153f01b6ac3d28ae0501f",
+      "9328166ec894c8dc7240d5253e301f6dcffccad7f499f408e6557d69f91d2b3d",
+      "9a176a55c90d08a8f3ebaa23badceadfe4006dc743940450ad8f9573a3ea8b5b",
+      "a1b44aabda1387574d77451ff72376c65730955f2a5dc99eb5d34144649c4f30",
+      "a89639b5832a415901ba45d4a0d48f79948eee30b1cd98f462cfe3daecc5a2b9",
+      "a93f8aabb1495e8246c3443eb9bd0e5e823ddd4c206cb25ba17cdd0ac174983b",
+      "b2ffd40706b7d657a88e90295ea249366e11d0a11bd930bbea56b5f51c3c41c5",
+      "b68ca7be3b32530e516f35fdc6927b731a4c6ab80f041536967fb073831f8686",
+      "bb61f4735b0f74660be03f6cfd1211dd97f19e86f5353d0e574b75555787608b",
+      "c67e535716435598e704de07de16499a8b80cf2f5cf7ebf5727071456ec3085f",
+      "c87079b2262f7de8e5abf3a13b8a2bbd9b48653612269b3138c5df0df3650644",
+      "cedac47e65bef43bc055774b850a65b107a3b45a7803fa6a2c58918bfb0cccb1",
+      "d09599ffa4e5068a003d9aa30048925f5db3f94f435f2a3e42a24c30a9c352e2",
+      "dd515cc030cad6a6b93bf81e4ce5a9573bfda53a5141d13607aec2095980ff2c",
+      "ddf241164ec59b89cdea530a456bc0ac9f645639e6a39498c24f9a392edfbb6b",
+      "de972feb50ff97ac958e359bfdc6e1546af5cfac2d522fa00c332fcbc88e85d9",
+      "e3815fc2b193e1f266dae2e5791faa0507455ac2a43b464c127d3f0daa045d89",
+      "e4a9b76e4e81ee8ffb59433e6e14c7d5413bf1583836b9617c28cb84a48e10dc",
+      "e6d33a2ce0bcf24af138406dbe694ce200dbc545c91945140ba40da98abb1bee",
+      "f1558fe5fbaf87c42715689cc347f60349eace48bbee407b1fbe89529c44aa2a",
+      "fc530ef879ca1183f59dedb5af745f0e4f82b47e07a288de4088cf3a903f08e8"
+    ],
+    "artifacts": [
+      17627939692,
+      17628554284,
+      17629028933,
+      17629470087,
+      17629480534,
+      17629995167,
+      17630077286,
+      17856624762,
+      17856674633,
+      17856694324,
+      17856824071,
+      17857079856,
+      17857104407,
+      17857123993,
+      17857144249,
+      17857388206,
+      17857398414,
+      17857418552,
+      17857527853,
+      17857537835,
+      17857548412,
+      17857632673,
+      17857732341,
+      17857762628,
+      17857768884,
+      17857802218,
+      17857827300,
+      17857836702,
+      17857891235,
+      17857936891,
+      17857951073,
+      17857962602,
+      17857966411,
+      17857966703,
+      17857997463,
+      17858036183,
+      17858056081,
+      17858077537,
+      17858106991,
+      17858120619,
+      17858131005,
+      17858153914,
+      17858155809,
+      17858171760,
+      17858176760,
+      17858200674,
+      17858225604,
+      17858260596,
+      17858265818,
+      17858285527,
+      17858311013,
+      17858311454,
+      17858340529,
+      17858426400,
+      17858530307
+    ],
+    "idsSHA256": "f11a7dd917ae8441f793d6a76e48ad1160cd996215949e2fe8f54400763c38d3",
+    "jobs": [
+      123419995295,
+      158313334818,
+      158313481415,
+      158313481450,
+      158313481480,
+      158318753878,
+      158321831276,
+      158321831677,
+      158327002288,
+      158370331679,
+      158370331751,
+      158370331803,
+      158370331805,
+      158370331860,
+      158370331951,
+      158370331987,
+      158370331997,
+      158370332052,
+      158370332102,
+      158370332136,
+      158370332172,
+      158370332358,
+      158370332734,
+      158370332793,
+      158370332886,
+      158370332981,
+      158370333241,
+      158370333282,
+      158370333495,
+      158370333935,
+      158370334160,
+      160171177527,
+      160171177540,
+      160171177558,
+      160171177580,
+      160171177593,
+      160171177600,
+      160171177659,
+      160171177713,
+      160171177719,
+      160171177724,
+      160171177744,
+      160171177752,
+      160171177759,
+      160171177760,
+      160171177766,
+      160171177774,
+      160171177787,
+      160171177806,
+      160171177810,
+      160171177821,
+      160171177834,
+      160171177888,
+      160171177998
+    ],
+    "raw": [
+      "001f2e1f2a5a256f3faeb3fe1f2c017a933e27bff808af4b7310f88b3ea24e20",
+      "013dc03d98ee3001d16eb7b18085dc8a68fd9438ac5ad6eab282891eae37c478",
+      "089641d17c732a5ca36fc7b8ed14555ecbe3d8602ca0393661a466d663cce41e",
+      "15b13e800a2f01a2a84f951c1993ab063b4e710836609897fc585efc3ad7c014",
+      "17e00682dbd60be96f2eeec3ac62dd30ebda8d94a5d1f904a5f2534f1b8d51a8",
+      "1a528f6f3ba019d70719a861b94d5bf03b981ab3bfa8b322807205a559066b48",
+      "1c1bbd6b88e65e2a6284ab091ce2ffc3a048dffc65ec7c4e8bfb13b35d63461e",
+      "21131f6616ee2eeaffc06566982c98df7ae6b767b71db448a95f9aadc730fd4d",
+      "267ff0eec7d1a8aaa536e476c494b59d5a7cdb8879b2252803112cd632dca7c1",
+      "35f505a031736df60c914e8c0ccdc646c38d4da02590c3f006ce8d74fd7c6882",
+      "37be447cf1f84db9b415201f86ebdef3579448a58280fca25cd2becde006aea5",
+      "3a1fc4d391432b00469fc7f8572327f6ae55aeda4955e8c824e352b7cdf936d3",
+      "3e01de59d16397a203a926462c0150f142568e4d0e7c6334bf8784ed77e3a36c",
+      "406568786acefb873dd615bbf754ae97348b96e72f2c00f6ad37b8719ff22af0",
+      "437382841a916c20224169323661ff0f4714a5591defe93549ce3f7ede6969c3",
+      "45c94d5f90b6be87bd58fcfa5f52c5dc43afdad68eedf2a605ba7a1d7abd898f",
+      "46fe134063dce62e2dd3bb7ead32fbaefa5d4cbde1e63ca7a83acdff28e83c29",
+      "525958d05b8ae4e75689dd2ee97b7e22c6be3153d7acd237431a25b56321f14d",
+      "5d33791db1f77d813b80aaf7f8706cfb7d47080a67d4d8d18db3e49998471b73",
+      "653e16893916914bd271ebff01493e6fd588cddda0fb9a3890f02d4b45c15e0d",
+      "670f7962fc7bf466764863f7c27a864e4229c2e8919905dc86b5ba388f137e7e",
+      "7130b6d32af2a609f4a7f2e2f6d2a2d2de8f1484248b76ba624db194a8e3c9a9",
+      "74bcef0787e31241c4646623564bb4dc7f4de50378f51ca0bb5706f50d524422",
+      "74c6e6c8ed318d82fe1bf43bd20c933ea71fb0795d8fcc2d05d04caba9976a05",
+      "7f1f5a6c191c2012ebbee57045aefd5902d56f73ffb35be92affdca9217cbaba",
+      "839b6222efff139fb6a23d7b9f3542425e00e4902f6e611d9c3008b386ae53fb",
+      "84265969295af0c96154d9dd9aab1b68e1d4fdc7aedf18dc3f4e35bcd93ddbe5",
+      "8706f170996badb2b48435da0a39a58929a9afef9a7f7b1faac553649fbaebd8",
+      "917a5c7473061527faaf05cd65ab9c3731fb95d5885cab62c13edac488688e7e",
+      "9815c12a105c1e6287d2ded4e92d3fa48cde6dea0ce61d7ac868ed856c96da5f",
+      "9af97bc7912e1bd20a2fe9314a4348fc55d32667fcf65fe7643d955685e48e26",
+      "9c841ace7da2eb588ea0cbbe5b1bbbb4ccca96b1172c687bdce9f3839201bb60",
+      "a6cd986ab271cd6a837b92eff97956b2d940fadf4a0b0f02319a98a81b432e6c",
+      "aba6596629045c514bed5b402bc62d6c3c07e0cc19fae24c59cbe63e5ae67574",
+      "abe1b791f6a4f4cc34c8ddaf855b0c7152d7abe4086eca217f3a5232a6baa432",
+      "b66a7d18e6e30c0dc7e72efac9a7a209f6b99ce0bb6ff1f90aef4fbf8d231b8d",
+      "b8347e63c5934086a7382539b9471cdeacdcf52010e1cd184d8eccd56d2ccad8",
+      "bdc116506452ac0d747c004659c21b5e0d516d6e6daccf0c15cbae4c56d639e9",
+      "d69013eac2ef56afa6a246a579e86ee50c501ba095032fa035652b1c48da2cf7",
+      "dc2c830ff18af3561ad21059b30c4ccefd16e676b20b55ee2597ede09575722d",
+      "ea257cffef039b684a85fdfb1cf3daf8028fa7b0549b85b8bfc445951cc374f9",
+      "eadd49558b12427c655420b1d751024bc3e0240fa460f1357d3516a7b66c6852",
+      "eb59f92a95086f47e35b1c2af8702ff3155358ccdc3dcb9e5b4651b3a6f178c1",
+      "f29c39757bbf8ed120f33f1ad0c651ea03a6e6d091467f639231bad21c8a2743",
+      "f732e2eedc92a113f63a32fd4f44dbacc6dda0bd2da794988247cced3d6e8f08",
+      "fb4b17a5a5a5d6f516dd6867413cc60bd67b99b2782c0f87ebfdfee3b88be5d0"
+    ],
+    "runs": [
+      40865753399,
+      51251972303,
+      51254592090,
+      51256167647,
+      51269409409,
+      51269409425,
+      51269409512,
+      51269409524,
+      51269409539,
+      51269409556,
+      51269409562,
+      51269409578,
+      51269409585,
+      51269409602,
+      51269409615,
+      51269409643,
+      51269409647,
+      51269409649,
+      51269409654,
+      51269409685,
+      51269409693,
+      51269409705,
+      51269409712,
+      51269409713,
+      51269409789,
+      51269409858,
+      51809533126
+    ]
+  },
+  "schema": 1,
+  "source": {
+    "configuration": "Release",
+    "framework": "net11.0",
+    "head": "2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+    "pins": {
+      "CompatibilityContracts": "fe17b8cea8ace3eef5434f8b29c9038f5c975613",
+      "ServiceDefaults": "f938b4b6cb9976ea94fb190f753f77dc84948b56"
+    },
+    "sdk": "11.0.100",
+    "sharedAction": "MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8",
+    "tree": "b81253cfa7e3f1d6ea9ce21da48e6790c15eb1ea"
+  },
+  "sourceBranch": "codex/accounting-net11-oneclick-source-v1",
+  "wireFiles": {
+    "invoice-empty.json": "29c2e3a050b67dcbf031073a644da2b46fa6e7aca50d622d021746c7692dd600",
+    "invoice-mixed.json": "01633488db49357087a9807f381502884557b334be13e02b33ea060edeb64494",
+    "invoice-null-currency-negative.json": "eed79d47ab7becb15bd16548d336132fac59eed6b4a13353cf98599639bd96af",
+    "invoice-null-days-negative.json": "23d237f8db4a286b5930bcbc202fde447bd2c7e5c1fa95a80bb1b62d8c86a764",
+    "invoice-repository-http.json": "d6cb7e0aefeed473d403383c096e4c58cc3b728021b894932765a214486726b0",
+    "invoice-zero.json": "032c9f9bac01700fcdb998ef650bfb84e22e428d247f2ffe62e6df5d2e5c31f7"
+  },
+  "wireSHA256": "ef211e247abfcacdb27346cabc0ad1a8008d652f6f7de709f0b28456ae891210"
+}

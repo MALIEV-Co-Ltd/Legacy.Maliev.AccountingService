@@ -1,0 +1,279 @@
+{
+  "artifact": {
+    "created_at": "2026-12-25T15:51:24Z",
+    "digest": "sha256:553955e95010ec9c115ce609d3fd4a5660fd33d3f118a0dd62ac9de7d743aa74",
+    "expired": false,
+    "expires_at": "2027-01-01T15:51:23Z",
+    "id": 17857418552,
+    "name": "employee-completion-3f7cf87cbfbfb9f1f105d0a1c928feb6ed64941e",
+    "size_in_bytes": 394008,
+    "updated_at": "2026-12-25T15:51:24Z",
+    "workflow_run": {
+      "head_branch": "codex/accounting-preregistration-controller-rearm-v7",
+      "head_repository_id": 1301261058,
+      "head_sha": "9da36606874280652fd660519743fc09e789e1a4",
+      "id": 51809533126,
+      "repository_id": 1301261058
+    }
+  },
+  "childJob": {
+    "completed_at": "2026-12-23T06:51:17Z",
+    "conclusion": "success",
+    "head_sha": "6d4dfdc54d65dbd840c7a81ee9ab33b3d7d56ed1",
+    "id": 158370331751,
+    "name": "validate",
+    "run_attempt": 1,
+    "run_id": 51269409425,
+    "started_at": "2026-12-23T06:48:18Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-23T06:48:20Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-23T06:48:18Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-23T06:48:20Z",
+        "conclusion": "success",
+        "name": "Check out AccountingService",
+        "number": 2,
+        "started_at": "2026-12-23T06:48:20Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-23T06:48:21Z",
+        "conclusion": "success",
+        "name": "Check out Legacy.Maliev.ServiceDefaults",
+        "number": 3,
+        "started_at": "2026-12-23T06:48:20Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-23T06:48:22Z",
+        "conclusion": "success",
+        "name": "Check out Legacy.Maliev.CompatibilityContracts",
+        "number": 4,
+        "started_at": "2026-12-23T06:48:21Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-23T06:51:11Z",
+        "conclusion": "success",
+        "name": "Validate authenticated PostgreSQL child list boundaries",
+        "number": 5,
+        "started_at": "2026-12-23T06:48:22Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-23T06:51:11Z",
+        "conclusion": "success",
+        "name": "Verify all 24 source child list executions and raw evidence",
+        "number": 6,
+        "started_at": "2026-12-23T06:51:11Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-23T06:51:12Z",
+        "conclusion": "success",
+        "name": "Preserve child list evidence",
+        "number": 7,
+        "started_at": "2026-12-23T06:51:11Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-23T06:51:15Z",
+        "conclusion": "success",
+        "name": "Post Validate authenticated PostgreSQL child list boundaries",
+        "number": 11,
+        "started_at": "2026-12-23T06:51:12Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-23T06:51:15Z",
+        "conclusion": "success",
+        "name": "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "number": 12,
+        "started_at": "2026-12-23T06:51:15Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-23T06:51:15Z",
+        "conclusion": "success",
+        "name": "Post Check out Legacy.Maliev.ServiceDefaults",
+        "number": 13,
+        "started_at": "2026-12-23T06:51:15Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-23T06:51:15Z",
+        "conclusion": "success",
+        "name": "Post Check out AccountingService",
+        "number": 14,
+        "started_at": "2026-12-23T06:51:15Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-23T06:51:15Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 15,
+        "started_at": "2026-12-23T06:51:15Z",
+        "status": "completed"
+      }
+    ]
+  },
+  "job": {
+    "completed_at": "2026-12-25T15:51:29Z",
+    "conclusion": "success",
+    "head_sha": "9da36606874280652fd660519743fc09e789e1a4",
+    "id": 160171177527,
+    "name": "Legacy native: employee-completion",
+    "run_attempt": 1,
+    "run_id": 51809533126,
+    "started_at": "2026-12-25T15:47:56Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-25T15:47:58Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-25T15:47:57Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-25T15:47:59Z",
+        "conclusion": "success",
+        "name": "Check out AccountingService",
+        "number": 2,
+        "started_at": "2026-12-25T15:47:58Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-25T15:48:01Z",
+        "conclusion": "success",
+        "name": "Check out Legacy.Maliev.ServiceDefaults",
+        "number": 3,
+        "started_at": "2026-12-25T15:47:59Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-25T15:48:01Z",
+        "conclusion": "success",
+        "name": "Check out Legacy.Maliev.CompatibilityContracts",
+        "number": 4,
+        "started_at": "2026-12-25T15:48:01Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-25T15:48:03Z",
+        "conclusion": "success",
+        "name": "Check out exact controller CI disposition source only",
+        "number": 5,
+        "started_at": "2026-12-25T15:48:01Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-25T15:51:23Z",
+        "conclusion": "success",
+        "name": "Validate .NET solution",
+        "number": 6,
+        "started_at": "2026-12-25T15:48:03Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-25T15:51:23Z",
+        "conclusion": "success",
+        "name": "Verify all 168 actual employee cases and raw evidence",
+        "number": 7,
+        "started_at": "2026-12-25T15:51:23Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-25T15:51:24Z",
+        "conclusion": "success",
+        "name": "Preserve employee completion evidence",
+        "number": 8,
+        "started_at": "2026-12-25T15:51:23Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-25T15:51:26Z",
+        "conclusion": "success",
+        "name": "Post Validate .NET solution",
+        "number": 12,
+        "started_at": "2026-12-25T15:51:24Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-25T15:51:26Z",
+        "conclusion": "success",
+        "name": "Post Check out exact controller CI disposition source only",
+        "number": 13,
+        "started_at": "2026-12-25T15:51:26Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-25T15:51:26Z",
+        "conclusion": "success",
+        "name": "Post Check out Legacy.Maliev.CompatibilityContracts",
+        "number": 14,
+        "started_at": "2026-12-25T15:51:26Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-25T15:51:27Z",
+        "conclusion": "success",
+        "name": "Post Check out Legacy.Maliev.ServiceDefaults",
+        "number": 15,
+        "started_at": "2026-12-25T15:51:26Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-25T15:51:27Z",
+        "conclusion": "success",
+        "name": "Post Check out AccountingService",
+        "number": 16,
+        "started_at": "2026-12-25T15:51:27Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-25T15:51:27Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 17,
+        "started_at": "2026-12-25T15:51:27Z",
+        "status": "completed"
+      }
+    ]
+  },
+  "run": {
+    "actor": {
+      "id": 18647332
+    },
+    "conclusion": "failure",
+    "created_at": "2026-12-25T15:47:30Z",
+    "event": "pull_request",
+    "head_branch": "codex/accounting-preregistration-controller-rearm-v7",
+    "head_repository": {
+      "id": 1301261058
+    },
+    "head_sha": "9da36606874280652fd660519743fc09e789e1a4",
+    "id": 51809533126,
+    "path": ".github/workflows/accounting-security-preregistration-v1.yml",
+    "repository": {
+      "id": 1301261058
+    },
+    "run_attempt": 1,
+    "run_started_at": "2026-12-25T15:47:30Z",
+    "status": "completed",
+    "triggering_actor": {
+      "id": 18647332
+    },
+    "updated_at": "2026-12-25T15:57:52Z",
+    "workflow_id": 467583442
+  }
+}

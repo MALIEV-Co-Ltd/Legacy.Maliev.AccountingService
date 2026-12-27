@@ -1,0 +1,172 @@
+"""Public structural checks, using only superseded event identifiers and immutable definitions."""
+from copy import deepcopy
+from pathlib import Path
+from unittest import TestCase, main
+
+import ordinary_consumer as oc
+from ordinary_evidence import canonical, parse, sha, stamp
+
+
+class DispatchIdentityTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.contract = oc._contract()
+        cls.lanes = cls.contract['lanes']
+        cls.history = cls.contract['historical']
+        raw = Path(__file__).with_name('test_retired_workflows.json').read_bytes()
+        if sha(raw) != '496ea82e2bbccda9c066e4f348b17cc8173380a61aa4daabf342d448ca1cec16':
+            raise ValueError('wrong historic event fixture')
+        cls.retired = parse(raw)
+        cls.pr_wrapper = cls.retired.pop('.github/workflows/pr-validation.yml')
+        transport = Path(__file__).with_name('test_retired_transport.json').read_bytes()
+        if sha(transport) != '2e00afb06cf3e9cbf899ced4f2325899ee0a5c904458596b470f1831080d4191':
+            raise ValueError('wrong original transport evidence')
+        cls.transport = parse(transport)
+
+    def test_source_scopes_allow_only_the_actual_cross_run_name_collision(self):
+        self.assertEqual(len({(v['workflowPath'], v['artifact']) for v in self.lanes.values()}), 22)
+        self.assertEqual(len({v['artifact'] for v in self.lanes.values()}), 21)
+        self.assertEqual({name for name, l in self.lanes.items()
+                          if l['artifact'] == 'accounting-focused-' + oc.SOURCE},
+                         {'atomic-focused-validation', 'invoice-notification-focused'})
+        self.assertEqual(sum(v['total'] for v in self.lanes.values()), 3144)
+        for lane in self.lanes.values():
+            self.assertTrue(lane['artifact'].endswith(oc.SOURCE))
+            self.assertEqual(lane['uploadLabel'], lane['stepNames'][-6])
+            self.assertIn(lane['workflowPath'], self.retired)
+
+    def test_two_native_timezone_jobs_share_one_event_but_no_artifact_or_job_name(self):
+        utc, bkk = (self.lanes['payment-date-currency-' + zone] for zone in ('utc', 'bangkok'))
+        self.assertEqual(utc['workflowPath'], bkk['workflowPath'])
+        self.assertEqual(utc['idSHA256'], bkk['idSHA256'])
+        self.assertEqual((utc['timezone'], bkk['timezone']), ('UTC', 'Asia/Bangkok'))
+        self.assertNotEqual(utc['artifact'], bkk['artifact'])
+        self.assertNotEqual(utc['jobName'], bkk['jobName'])
+        self.assertEqual((utc['total'], bkk['total']), (56, 56))
+
+    def test_registration_requires_the_observed_workflow_id_for_each_path(self):
+        # Validate registration structure only. Every run in this fixture is retired.
+        oc._workflow_map(self.contract, self.retired)
+        first, second, *_ = self.retired
+        copied = deepcopy(self.retired)
+        copied[first]['workflow_id'], copied[second]['workflow_id'] = (
+            copied[second]['workflow_id'], copied[first]['workflow_id'])
+        with self.assertRaisesRegex(ValueError, 'workflow registration'):
+            oc._workflow_map(self.contract, copied)
+
+    def test_ordinary_wrappers_have_different_events_and_neither_is_fresh(self):
+        self.assertEqual(self.pr_wrapper, dict(workflow_id=313492632, run_id=51269409409))
+        self.assertEqual(self.retired['.github/workflows/ci-main.yml'],
+                         dict(workflow_id=313492628, run_id=40865753399))
+        for key, prior in [('jobs', 123419995295), ('jobs', 158370333935), ('runs', 51269409409)]:
+            with self.assertRaisesRegex(ValueError, 'stale workflow'):
+                oc._fresh_id(prior, self.contract['retired'][key])
+
+    def test_partial_or_shared_run_populations_rejected(self):
+        first, second, *_ = self.retired
+        for mismatch in ('missing', 'shared', 'boolean', 'extra'):
+            copied = deepcopy(self.retired)
+            if mismatch == 'missing':
+                del copied[first]
+            elif mismatch == 'shared':
+                copied[first]['run_id'] = copied[second]['run_id']
+            elif mismatch == 'boolean':
+                copied[first]['run_id'] = True
+            else:
+                copied[first]['scope'] = 'ordinary'
+            with self.subTest(mismatch=mismatch), self.assertRaises(ValueError):
+                oc._workflow_map(self.contract, copied)
+
+    def test_no_retired_event_or_assignment_in_a_current_group(self):
+        self.assertEqual(len(self.retired), 21)
+        for identity in self.retired.values():
+            with self.assertRaisesRegex(ValueError, 'stale workflow'):
+                oc._fresh_id(identity['run_id'], self.contract['retired']['runs'])
+        artifact = self.history['artifact']
+        with self.assertRaisesRegex(ValueError, 'stale workflow'):
+            oc._fresh_id(artifact['id'], self.contract['retired']['artifacts'])
+
+    def test_attachment_must_resolve_an_individual_checkout_and_upload(self):
+        # Historical run-level listings have no independent upload-step link.
+        with self.assertRaisesRegex(ValueError, 'metadata shape'):
+            oc._upload(self.contract, 'ordinary', self.history['job'], self.history['run'],
+                       self.history['artifact'], {}, stamp(self.history['run']['updated_at']))
+        with self.assertRaisesRegex(ValueError, 'metadata shape'):
+            oc._job(self.contract, 'ordinary', self.history['job'], self.history['run'], {})
+
+    def test_child_list_native_window_uses_the_actual_job_action(self):
+        lane = self.lanes['accounting-child-list-source']
+        job = self.transport['childJob']
+        oc._steps(lane, job, hosted=True)
+        step = next(s for s in job['steps'] if s['name'] == 'Validate authenticated PostgreSQL child list boundaries')
+        self.assertEqual(oc._test_window(lane, job),
+                         (stamp(step['started_at']), stamp(step['completed_at'])))
+        altered = deepcopy(job)
+        selected = next(s for s in altered['steps'] if s['number'] == step['number'])
+        selected['name'] = 'Validate .NET solution'
+        with self.assertRaises(ValueError):
+            oc._test_window(lane, altered)
+
+    def test_timestamp_cannot_roll_invalid_minutes_into_bangkok(self):
+        self.assertEqual(stamp('2026-12-27T07:00:00.0000000+07:00'), stamp('2026-12-27T00:00:00Z'))
+        for offset in ['+06:60', '-00:60', '+07:99', '+24:00']:
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                stamp('2026-12-27T07:00:00.0000000' + offset)
+
+    def test_real_rest_step_clocks_preserve_gaps_and_reject_overlap(self):
+        job = self.transport['job']
+        # V7 has two extra controller steps, so only its timing rules are reusable here.
+        labels = dict(stepNames=[s['name'] for s in job['steps']])
+        parsed = oc._steps(labels, job, hosted=True)
+        self.assertEqual([s['number'] for s in parsed['steps']], [*range(1, 9), *range(12, 18)])
+        with self.assertRaisesRegex(ValueError, 'original step order'):
+            oc._steps(self.lanes['employee-completion'], job, hosted=True)
+        changed = deepcopy(job)
+        changed['steps'][7]['started_at'] = changed['steps'][5]['started_at']
+        with self.assertRaisesRegex(ValueError, 'step timing'):
+            oc._steps(labels, changed, hosted=True)
+
+    def test_actual_upload_window_is_bounded_by_the_observed_step_and_expiry(self):
+        receipt = self.transport['artifact']
+        now = stamp(self.transport['run']['updated_at'])
+        steps = self.transport['job']['steps']
+        oc._upload_window(steps[7], receipt, now)
+        with self.assertRaisesRegex(ValueError, 'expired or unrelated'):
+            oc._upload_window(steps[5], receipt, now)
+        with self.assertRaisesRegex(ValueError, 'expired or unrelated'):
+            oc._upload_window(steps[7], receipt, stamp(receipt['expires_at']))
+        with self.assertRaisesRegex(ValueError, 'expired or unrelated'):
+            oc._upload_window(steps[7], dict(receipt, expired=True), now)
+
+    def test_actual_legacy_employee_upload_and_job_have_no_current_attachment(self):
+        job, run = self.transport['job'], self.transport['run']
+        with self.assertRaisesRegex(ValueError, 'artifact scope'):
+            oc._upload(self.contract, 'employee-completion', job, run, self.transport['artifact'], {},
+                       stamp(run['updated_at']))
+        with self.assertRaisesRegex(ValueError, 'stale workflow'):
+            oc._job(self.contract, 'employee-completion', job, run, {})
+
+    def test_only_literal_subject_and_source_bound_execution_plan_match(self):
+        source = self.contract['source']
+        lane = self.lanes['payment-date-currency-bangkok']
+        oc._source_match(self.contract, lane, source, oc.SOURCE, 'Asia/Bangkok', lane['stepsSourceSHA256'])
+        for actual, event, zone, step in [
+            (source, self.history['run']['head_sha'], 'Asia/Bangkok', lane['stepsSourceSHA256']),
+            (dict(source, pins={}), oc.SOURCE, 'Asia/Bangkok', lane['stepsSourceSHA256']),
+            (source, oc.SOURCE, 'UTC', lane['stepsSourceSHA256']),
+            (source, oc.SOURCE, 'Asia/Bangkok', self.lanes['ordinary']['stepsSourceSHA256'])]:
+            with self.assertRaisesRegex(ValueError, 'checkout or step source'):
+                oc._source_match(self.contract, lane, actual, event, zone, step)
+
+    def test_malformed_json_and_unknown_controller_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'duplicate identity'):
+            parse(b'{"runs":[],"runs":[]}')
+        for invalid in [None, '0' * 64, '', oc.SOURCE, True]:
+            with self.assertRaises(ValueError):
+                oc._hash(invalid)
+        with self.assertRaisesRegex(ValueError, 'metadata digest'):
+            oc.compare_batch(canonical(self.history), {}, pin=None, observed_at=stamp(self.history['run']['updated_at']))
+
+
+if __name__ == '__main__':
+    main(verbosity=2)

@@ -1,0 +1,65 @@
+# Accounting #114 ordinary and focused evidence comparison
+
+This offline module reads original local evidence. It has no service, database, runner, provider or authorization interface. A completed comparison records structural agreement only. It always returns null qualification and false trust, authentication, admission, execution and deployment flags. No current group, independently approved pin, checkout observations or upload bindings are supplied.
+
+## Portable files
+
+Use Python 3.11 or later and the standard library. Place the following siblings together in a reviewed directory.
+
+- ordinary_consumer.py provides ReviewPin, historical and compare_batch. The script also supports direct local invocation.
+- ordinary_evidence.py reads ZIP members in memory and parses native TRX and Cobertura. It rejects empty GUIDs and malformed offsets such as `+06:60`, which some parsers normalize to Bangkok time.
+- ordinary_contract.json holds the literal source, expected 22 lanes, raw report schemas, immutable baseline and retired evidence.
+- retired.sha256 holds the digests of 4,828 previous native session and execution IDs.
+- interface.json lists the exact field names. It contains no active pin.
+
+The 14 public tests need only the portable files, test_public.py, test_retired_workflows.json and test_retired_transport.json. Neither fixture represents a current run or a grant.
+
+    python3 -B test_public.py
+    python3 -B -O test_public.py
+
+## Historical replay
+
+    python3 -B ordinary_consumer.py historical "$ARCHIVES/17629995167.zip"
+
+The module function historical(archive_bytes) accepts only the original #110 artifact from run 51251972303. It checks the observed job, step names, pinned ZIP and contents, original 1,661 executions and the assembly-level coverage record. It returns historical-only with freshResult null, regardless of expiration. Historical workflow head 56b49614 and source 2c7d2fe5 remain distinct. The original #114 checks on 6d4dfdc5 checked out 3210717a. Those checks and the .NET 10 V7 evidence cannot provide fresh runs.
+
+## Future comparison contract
+
+    from ordinary_consumer import ReviewPin, compare_batch
+
+    result = compare_batch(metadata_bytes, archives_by_artifact_id,
+                           pin=review_pin, observed_at=independent_aware_datetime)
+
+An alternative local command reads a separate pin JSON document, exact metadata bytes and a directory containing only the 22 original downloads named by decimal artifact ID with a .zip suffix.
+
+    python3 -B ordinary_consumer.py compare --pin "$PIN" --metadata "$METADATA" \
+      --archives "$ARCHIVES" --observed-at "$OBSERVED_AT"
+
+The caller supplies an offset-aware observed_at from an independent clock. Missing links, invalid inputs and partial sets stop comparison. Treat all exceptions or nonzero process exits as no comparison. No CLI call acquires or creates inputs. Process exit zero is never an authorization or a native gate outcome.
+
+- The separately reviewed ReviewPin fixes the controller commit, tree and SHA-256, branch, earliest admissible timestamp, exact metadata bytes, hosted step inventory and 21 path-to-workflow-ID/run-ID associations. It must remain independent of candidate input. The script cannot authenticate a caller, prove ownership or determine a permitted time window.
+- The registered workflow map must match the retained active catalog. Canonical SHA-256 of the path-to-numeric-workflow-ID object is 77d426cafeee3090991b2620a1ea0a0cc1f919834eeaa7f5474ce1ae919d2ab5. The ordinary ci-main wrapper uses the local _build-and-test job. Twenty focused definitions include the UTC and Asia/Bangkok matrix. All 21 have a no-input workflow_dispatch form at the source. This fact conveys no authority to use them.
+- Project only the listed REST fields from every page of each completed run, job, step and artifact collection. Preserve original numeric IDs, timestamps, event names and digest prefixes. All 21 runs must be successful first attempts for repository 1301261058 at branch codex/accounting-net11-oneclick-source-v1 and commit 2c7d2fe512a34b11151f1337313ab2529e7c8ca0. The controller is separate. The 22 job and artifact IDs must be distinct. Two different workflows upload the same accounting-focused name, so identity includes the run and the independent upload observation.
+- A run-level artifact list does not identify the uploading job or the original checkout. Supply separate job-specific checkout and upload observations in the exact attachment schema. Each observationSHA256 refers to independently retained job-specific evidence. Do not derive a missing observation from a job label, upload name, run scope or expected value. The caller must validate the original observation bytes and custody independently. This comparator checks field consistency, digest format, uniqueness and binding to the separately reviewed metadata bytes.
+- checkout.source must match the literal source object, including both peer pins, SDK 11.0.100, framework net11.0 and the shared action. github_sha must independently match the checkout and event. timezone is null when the source declares none. stepsSourceSHA256 binds the source's ordered steps. The separate hosted steps_sha256 covers the job names, ordered step names and actual step numbers, including nonconsecutive post steps. interface.json defines its exact encoding.
+- The parser checks 1,661 ordinary and 1,483 focused executions across 22 TRX files. It binds result, definition and entry IDs, method and assembly identities, names, stable xUnit IDs, clocks, offsets and both raw coverage copies. Each owned production assembly must independently reach 80% with zero exclusions. Applicable lanes include Employee 168, invoice/receipt File 46, payment File 23 and PaidInvoice 6. Ordinary evidence also binds the native wire proof to six exact payload hashes. Both 56-case payment lanes and the 474-case master-string lane require the actual event SHA, run, attempt, timezone and static source bindings. The historical ZIPs cannot supply these fresh reports.
+- The successful return kind is untrusted-structure-only. Independent workflow and package provenance, provider authenticity and live status, observer trust, separate peer and security work, current owner authorization, release and deployment decisions remain outside this module. Never combine a historical receipt with a partial new group.
+
+## Reconstruct the two step digests
+
+The reviewer reads the tracked workflow bytes at the subject commit and checks the workflow and job-definition SHA-256 values first. Use the `validate` job from the local reusable definition for the ordinary job and from each focused workflow for the others. Read YAML scalars as strings. Preserve the steps in source order.
+
+1. For each step record `label` from `name` and the Boolean `implicitSuccess` indicating that `if` is absent. When `if` exists, record its exact text as `when`.
+2. For action steps record `actionRef` from `uses` and `arguments` from the complete `with` mapping. For a shell step use `commandText` from the decoded `run` string, `commandSHA256` of its UTF-8 bytes, and `sourceFiles` in command order. In these pinned commands the sole whitespace-delimited token ending in `.py` names a tracked script. Prefix `scripts/` if missing. Verify the original script bytes separately.
+3. Hash each resulting array as compact JSON with sorted object keys, ASCII escaping, no padding or trailing newline, using SHA-256 in lowercase hexadecimal. This produces that lane’s `stepsSourceSHA256`.
+4. Build the separate hosted projection in `interface.json` from observed API rows. Hash the whole object keyed by lane with the same encoding to get `steps_sha256`. The source array cannot supply hosted step numbers or post-job entries.
+
+Use independently verified, complete original records for each projection. Keep the corresponding raw responses and observation bytes under their existing custody. This tool neither authenticates them nor supplies a review pin.
+
+## Local verification and scope
+
+The separate private suite includes 14 archive checks and requires the exact historical ZIPs. Both the default and optimized interpreters passed the 14 public tests and 14 archive checks. Keep the native XML, ZIPs and original bindings under their established custody.
+
+The public event fixture separates the 21 earlier passing #114 PR runs from the prior protected-main push. [PR job 158370333935](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.AccountingService/actions/runs/51269409409/job/158370333935) used pr-validation.yml (313492632). [Push job 123419995295](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.AccountingService/actions/runs/40865753399/job/123419995295) used ci-main.yml (313492628). Both use the same reusable job. Only ci-main.yml supports manual dispatch. Both earlier runs and jobs are excluded. The transport fixture includes the [#114 child-list job](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.AccountingService/actions/runs/51269409425/job/158370331751), the [V7 Employee job](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.AccountingService/actions/runs/51809533126/job/160171177527) and upload 17857418552. The child-list job uses its own validation step name. Each validation window is selected by the label of the pinned shared action in that exact workflow. Post-job steps cannot supply that window. These historical projections confer no new event or upload identity.
+
+No complete fresh 21-event set has been observed. Full native acceptance still requires independently verified current inputs.
