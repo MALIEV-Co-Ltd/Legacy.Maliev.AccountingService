@@ -6,7 +6,7 @@ from unittest import TestCase, main
 from xml.etree import ElementTree as ET
 
 import ordinary_consumer as oc
-from ordinary_evidence import OWNED, canonical, coverage, parse, sha, stamp
+from ordinary_evidence import ADAPTER, COUNTERS, NS, OWNED, canonical, coverage, parse, roster, sha, stamp
 
 
 class RawCoverageTests(TestCase):
@@ -14,7 +14,8 @@ class RawCoverageTests(TestCase):
 
     def setUp(self):
         instant = stamp('2026-01-01T00:00:00Z')
-        self.session = SimpleNamespace(start=instant, finish=instant, coverage_link='sample/coverage.cobertura.xml')
+        self.session = SimpleNamespace(start=instant, finish=instant, deployment_root='focused',
+                                       coverage_link='sample/coverage.cobertura.xml')
         self.raw = ET.Element('coverage', timestamp=str(int(instant.timestamp())))
         packages = ET.SubElement(self.raw, 'packages')
         for name in [*OWNED, 'External']:
@@ -47,6 +48,72 @@ class RawCoverageTests(TestCase):
         line.set('hits', '1')
         with self.assertRaisesRegex(ValueError, 'coverage line views'):
             self.read_focused()
+
+    def test_coverage_requires_the_declared_report_directory(self):
+        self.session.deployment_root = 'other'
+        with self.assertRaisesRegex(ValueError, 'deployment'):
+            self.read_focused()
+
+
+class ReportIdentityTests(TestCase):
+    """A single synthetic TRX record, with no workflow, archive or authority."""
+
+    def setUp(self):
+        project = 'Legacy.Maliev.AccountingService.Tests'
+        path = f'/checkout/{project}/bin/Release/net11.0/{project}.dll'
+        test = '11111111-1111-1111-1111-111111111111'
+        execution = '22222222-2222-2222-2222-222222222222'
+        listing = '8c84fa94-04c1-424b-9868-57a2d4851a1d'
+        clock = '2026-01-01T00:00:00Z'
+        counters = ' '.join(f'{k}="{int(k in ("total", "executed", "passed"))}"' for k in COUNTERS)
+        self.report = ET.fromstring(f"""
+        <TestRun xmlns="{NS[1:-1]}" id="33333333-3333-3333-3333-333333333333" name="sample">
+          <Times creation="{clock}" queuing="{clock}" start="{clock}" finish="{clock}"/>
+          <TestSettings id="{test}" name="sample"><Deployment runDeploymentRoot="focused"/></TestSettings>
+          <Results><UnitTestResult executionId="{execution}" testId="{test}" testName="Example.Read"
+            computerName="sample" duration="00:00:00" startTime="{clock}" endTime="{clock}"
+            testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed"
+            testListId="{listing}" relativeResultsDirectory="{execution}"/></Results>
+          <TestDefinitions><UnitTest name="Example.Read" storage="{path.lower()}" id="{test}">
+            <Execution id="{execution}"/>
+            <TestMethod codeBase="{path}" adapterTypeName="{ADAPTER}" className="Example" name="Read"/>
+          </UnitTest></TestDefinitions>
+          <TestEntries><TestEntry testId="{test}" executionId="{execution}" testListId="{listing}"/></TestEntries>
+          <TestLists><TestList id="{listing}" name="Results Not in a List"/>
+            <TestList id="19431567-8539-422a-85d7-44ee4e166bda" name="All Loaded Results"/></TestLists>
+          <ResultSummary outcome="Completed"><Counters {counters}/>
+            <CollectorDataEntries><Collector agentName="sample" collectorDisplayName="Coverage"
+              uri="datacollector://microsoft/CoverletCodeCoverage/1.0">
+              <UriAttachments><UriAttachment><A href="sample/coverage.cobertura.xml"/></UriAttachment></UriAttachments>
+            </Collector></CollectorDataEntries>
+          </ResultSummary>
+        </TestRun>""")
+
+    def read(self):
+        return roster(ET.tostring(self.report), 1)
+
+    def test_native_report_needs_one_deployment(self):
+        self.assertEqual(self.read().coverage_link, 'sample/coverage.cobertura.xml')
+        settings = self.report.find(NS+'TestSettings')
+        settings.remove(settings.find(NS+'Deployment'))
+        with self.assertRaisesRegex(ValueError, 'Deployment'):
+            self.read()
+
+    def test_coverage_link_belongs_to_the_collector_host(self):
+        self.report.find('.//'+NS+'A').set('href', 'other/coverage.cobertura.xml')
+        with self.assertRaisesRegex(ValueError, 'coverage link'):
+            self.read()
+
+    def test_release_assembly_belongs_to_the_test_project(self):
+        unit = self.report.find('.//'+NS+'UnitTest')
+        method = unit.find(NS+'TestMethod')
+        original = method.get('codeBase')
+        for folder in ('Other/bin', 'Legacy.Maliev.AccountingService.Tests/other'):
+            path = original.replace('Legacy.Maliev.AccountingService.Tests/bin', folder)
+            method.set('codeBase', path)
+            unit.set('storage', path.lower())
+            with self.subTest(folder=folder), self.assertRaisesRegex(ValueError, 'test assembly'):
+                self.read()
 
 
 class DispatchIdentityTests(TestCase):

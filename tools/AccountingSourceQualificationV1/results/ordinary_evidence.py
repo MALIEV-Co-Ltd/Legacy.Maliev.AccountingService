@@ -13,6 +13,7 @@ import stat
 NS = '{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}'
 ADAPTER = 'executor://xunit/VsTestRunner3/netcore/'
 ASSEMBLY = 'Legacy.Maliev.AccountingService.Tests.dll'
+ASSEMBLY_PATH = (ASSEMBLY.removesuffix('.dll'), 'bin', 'Release', 'net11.0', ASSEMBLY)
 COUNTERS = ('total executed passed failed error timeout aborted inconclusive passedButRunAborted '
             'notRunnable notExecuted disconnected warning completed inProgress pending').split()
 # A zero GUID cannot identify a native run, test, execution or coverage copy.
@@ -118,6 +119,7 @@ class Roster:
     cases: dict
     test_ids: dict
     offsets: frozenset
+    deployment_root: str
     start_tick: int = 0
     finish_tick: int = 0
 
@@ -150,6 +152,9 @@ def roster(raw, count):
         element=only(root.findall('/'.join(NS+x for x in path.split('/'))),tag)
         require(list(root.iter(NS+tag))==[element],'misplaced '+tag)
         return element
+    deployment = singleton('TestSettings/Deployment').attrib['runDeploymentRoot']
+    require(deployment and PurePosixPath(deployment).name == deployment
+            and deployment not in ('.', '..'), 'native deployment directory')
     duration=singleton('Times')
     offsets = set()
     start,creation,queued,finish = (instant(duration.attrib[k], offsets)
@@ -202,7 +207,7 @@ def roster(raw, count):
                 and (display==method_id or display.startswith(method_id+'(')), 'name or outcome')
         assembly=PurePosixPath(method.get('codeBase',''))
         require(assembly.is_absolute() and '..' not in assembly.parts and str(assembly)==method.get('codeBase')
-                and assembly.parts[-3:]==('Release','net11.0',ASSEMBLY)
+                and assembly.parts[-len(ASSEMBLY_PATH):] == ASSEMBLY_PATH
                 and str(assembly).casefold()==d.get('storage','').casefold()
                 and method.get('adapterTypeName')==ADAPTER,'test assembly or adapter')
         sources.add(assembly)
@@ -215,9 +220,10 @@ def roster(raw, count):
             'misplaced attachment')
     href=link.get('href','')
     require(re.fullmatch('[A-Za-z0-9_.-]+/coverage[.]cobertura[.]xml',href) and
-            not href.startswith(('.', '/')),'unexpected coverage link')
+            not href.startswith(('.', '/')) and
+            href == collector.attrib['agentName'] + '/coverage.cobertura.xml','unexpected coverage link')
     return Roster(root.attrib['id'],start[0],finish[0],href,frozenset(seen),sha(raw),cases,test_ids,
-                  frozenset(offsets),start[1],finish[1])
+                  frozenset(offsets),deployment,start[1],finish[1])
 
 
 def _line(row):
@@ -230,7 +236,8 @@ def coverage(parts, test_file, session, ordinary):
     files={k:v for k,v in parts.items() if k.endswith('/coverage.cobertura.xml')}
     require(len(files)==2 and len({sha(v) for v in files.values()})==1, 'raw coverage copies')
     require(test_file.endswith('_net11.0.trx'),'framework-specific native evidence')
-    attachment=test_file.removesuffix('_net11.0.trx')+'/In/'+session.coverage_link
+    require(test_file == session.deployment_root + '_net11.0.trx', 'report deployment mismatch')
+    attachment=session.deployment_root+'/In/'+session.coverage_link
     require(attachment in files,'native coverage attachment')
     other=only([name for name in files if name!=attachment],'second raw coverage file')
     require(ID.fullmatch(other.removesuffix('/coverage.cobertura.xml')),'coverage copy identity')
