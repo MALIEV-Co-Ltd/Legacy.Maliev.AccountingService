@@ -104,6 +104,20 @@ class ReportIdentityTests(TestCase):
         with self.assertRaisesRegex(ValueError, 'coverage link'):
             self.read()
 
+    def test_method_name_cannot_absorb_the_declaring_type(self):
+        unit = self.report.find('.//'+NS+'UnitTest')
+        method = unit.find(NS+'TestMethod')
+        display = 'Sample.Example.Read'
+        unit.set('name', display)
+        self.report.find('.//'+NS+'UnitTestResult').set('testName', display)
+        method.set('className', 'Sample.Example')
+        self.assertEqual(self.read().cases[display][0], display)
+
+        method.set('className', 'Sample')
+        method.set('name', 'Example.Read')
+        with self.assertRaisesRegex(ValueError, 'method name'):
+            self.read()
+
     def test_release_assembly_belongs_to_the_test_project(self):
         unit = self.report.find('.//'+NS+'UnitTest')
         method = unit.find(NS+'TestMethod')

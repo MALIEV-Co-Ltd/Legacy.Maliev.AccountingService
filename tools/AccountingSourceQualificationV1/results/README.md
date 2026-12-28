@@ -14,7 +14,7 @@ Use Python 3.11 or later and the standard library. Place the following siblings 
 - retired-114.sha256 supplements the original denial list with 3,254 SHA-256 digests of public [#114](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.AccountingService/pull/114) historical evidence. Missing or changed supplemental data prevents comparison of a fresh group.
 - interface.json lists the exact field names. It contains no active pin.
 
-The 25 public tests need only the portable files, test_public.py, test_retired_workflows.json and test_retired_transport.json. The one-case XML example exercises the reader in isolation. None of these fixtures represents a current run or a grant.
+The 26 public tests need only the portable files, test_public.py, test_retired_workflows.json and test_retired_transport.json. The one-case XML example exercises the reader in isolation. None of these fixtures represents a current run or a grant.
 
     python3 -B test_public.py
     python3 -B -O test_public.py
@@ -62,7 +62,7 @@ Use independently verified, complete original records for each projection. Keep 
 
 The ordinary and focused reports use the deployment directory declared by the single TRX `TestSettings/Deployment` element. The report must be named `<runDeploymentRoot>_net11.0.trx` and its attached coverage must be at `<runDeploymentRoot>/In/<collector host>/coverage.cobertura.xml`. The host must match the result records. The assembly path must end in `Legacy.Maliev.AccountingService.Tests/bin/Release/net11.0/Legacy.Maliev.AccountingService.Tests.dll`. The checkout prefix may vary and the TRX storage path may differ in case.
 
-The default and optimized Python interpreters each passed 80 reader checks, including 25 public tests, the 14 original archive checks and four checks of the earlier PR #107 uploads. The private checks require the exact historical ZIPs. The 12 source checks passed separately in each mode. Keep the native XML, ZIPs and original bindings under their established custody.
+The default and optimized Python interpreters each passed 81 reader checks, including 26 public tests, the 14 original archive checks and four checks of the earlier PR #107 uploads. The private checks require the exact historical ZIPs. The 12 source checks passed separately in each mode. Keep the native XML, ZIPs and original bindings under their established custody.
 
 The public event fixture separates the 21 earlier passing #114 PR runs from the prior protected-main push. [PR job 158370333935](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.AccountingService/actions/runs/51269409409/job/158370333935) used pr-validation.yml (313492632). [Push job 123419995295](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.AccountingService/actions/runs/40865753399/job/123419995295) used ci-main.yml (313492628). Both use the same reusable job. Only ci-main.yml supports manual dispatch. Both earlier runs and jobs are excluded. The transport fixture includes the [#114 child-list job](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.AccountingService/actions/runs/51269409425/job/158370331751), the [V7 Employee job](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.AccountingService/actions/runs/51809533126/job/160171177527) and upload 17857418552. The child-list job uses its own validation step name. Each validation window is selected by the label of the pinned shared action in that exact workflow. Post-job steps cannot supply that window. These historical projections confer no new event or upload identity.
 

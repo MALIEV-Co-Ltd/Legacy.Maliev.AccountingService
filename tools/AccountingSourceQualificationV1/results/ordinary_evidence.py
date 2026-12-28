@@ -201,6 +201,8 @@ def roster(raw, count):
                 and r.get('testType')=='13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b'
                 and [e.tag for e in d]==[NS+'Execution',NS+'TestMethod'] and
                 not len(e) and not len(method) and not len(definition_exec),'native test structure')
+        # The pinned xUnit declarations use a single identifier after the declaring type.
+        require(re.fullmatch(r'\w+', method.attrib['name']), 'native method name')
         method_id=method.attrib['className']+'.'+method.attrib['name']
         display=r.get('testName','')
         require(display==d.get('name') and display not in cases and r.get('outcome')=='Passed'
