@@ -1,10 +1,52 @@
 """Public structural checks, using only superseded event identifiers and immutable definitions."""
 from copy import deepcopy
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import TestCase, main
+from xml.etree import ElementTree as ET
 
 import ordinary_consumer as oc
-from ordinary_evidence import canonical, parse, sha, stamp
+from ordinary_evidence import OWNED, canonical, coverage, parse, sha, stamp
+
+
+class RawCoverageTests(TestCase):
+    """Synthetic XML exercises only the coverage reader, without a run or upload."""
+
+    def setUp(self):
+        instant = stamp('2026-01-01T00:00:00Z')
+        self.session = SimpleNamespace(start=instant, finish=instant, coverage_link='sample/coverage.cobertura.xml')
+        self.raw = ET.Element('coverage', timestamp=str(int(instant.timestamp())))
+        packages = ET.SubElement(self.raw, 'packages')
+        for name in [*OWNED, 'External']:
+            package = ET.SubElement(packages, 'package', name=name)
+            cls = ET.SubElement(ET.SubElement(package, 'classes'), 'class', filename=name+'.cs')
+            method = ET.SubElement(ET.SubElement(cls, 'methods'), 'method')
+            for parent in (method, cls):
+                ET.SubElement(ET.SubElement(parent, 'lines'), 'line', number='1',
+                              hits='0' if name in (OWNED[0], 'External') else '3')
+        self.raw.set('lines-valid', str(len(OWNED)+1))
+        self.raw.set('lines-covered', str(len(OWNED)-1))
+
+    def read_focused(self):
+        data = ET.tostring(self.raw)
+        files = {'focused/In/'+self.session.coverage_link: data,
+                 '12345678-1234-1234-1234-123456789abc/coverage.cobertura.xml': data}
+        return coverage(files, 'focused_net11.0.trx', self.session, False)
+
+    def test_focused_totals_include_dependencies_without_a_percentage_gate(self):
+        self.assertEqual(self.read_focused(), sha(ET.tostring(self.raw)))
+        for field in ('lines-valid', 'lines-covered'):
+            previous = self.raw.get(field)
+            self.raw.set(field, str(int(previous)-1))
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'coverage totals'):
+                self.read_focused()
+            self.raw.set(field, previous)
+
+    def test_owned_method_hits_must_match_the_class_view(self):
+        line = self.raw.find('./packages/package/classes/class/methods/method/lines/line')
+        line.set('hits', '1')
+        with self.assertRaisesRegex(ValueError, 'coverage line views'):
+            self.read_focused()
 
 
 class DispatchIdentityTests(TestCase):

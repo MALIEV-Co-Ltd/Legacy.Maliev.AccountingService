@@ -220,6 +220,12 @@ def roster(raw, count):
                   frozenset(offsets),start[1],finish[1])
 
 
+def _line(row):
+    number, hits = row.get('number', ''), row.get('hits', '')
+    require(number.isdecimal() and int(number) > 0 and hits.isdecimal(), 'invalid coverage record')
+    return int(number), int(hits)
+
+
 def coverage(parts, test_file, session, ordinary):
     files={k:v for k,v in parts.items() if k.endswith('/coverage.cobertura.xml')}
     require(len(files)==2 and len({sha(v) for v in files.values()})==1, 'raw coverage copies')
@@ -232,20 +238,28 @@ def coverage(parts, test_file, session, ordinary):
     when=report.get('timestamp','')
     require(report.tag=='coverage' and when.isdecimal() and
             int(session.start.timestamp())<=int(when)<=int(session.finish.timestamp()),'coverage time')
+    # Coverlet reports totals over every class, including dependencies. The
+    # ordinary gate separately counts unique owned file/line pairs below.
     lines={k:{} for k in OWNED}
+    raw_valid = raw_covered = 0
     for package in report.findall('./packages/package'):
         name=package.get('name')
-        if name not in lines:
-            continue
         for cls in package.findall('./classes/class'):
+            rows = [_line(row) for row in cls.findall('./lines/line')]
+            raw_valid += len(rows)
+            raw_covered += sum(hits > 0 for _, hits in rows)
+            if name not in lines:
+                continue
             filename=cls.get('filename','')
             require(filename,'unnamed coverage source')
-            for row in cls.findall('./lines/line'):
-                number,hits=row.get('number',''),row.get('hits','')
-                require(number.isdecimal() and int(number)>0 and hits.isdecimal(),'invalid coverage record')
-                key=(filename,int(number))
-                lines[name][key]=lines[name].get(key,False) or int(hits)>0
+            methods = cls.findall('./methods/method/lines/line')
+            require(sorted(rows) == sorted(_line(row) for row in methods), 'owned coverage line views')
+            for number, hits in rows:
+                key=(filename,number)
+                lines[name][key]=lines[name].get(key,False) or hits>0
     require(all(lines.values()),'owned coverage inventory')
+    require(report.get('lines-valid') == str(raw_valid) and
+            report.get('lines-covered') == str(raw_covered), 'raw coverage totals')
     if ordinary:
         gate=parse(parts['coverage-gate.json'])
         require(gate['raw_sha256']==sha(files[other]) and gate['exclusions']==[] and
