@@ -295,6 +295,29 @@ class DispatchIdentityTests(TestCase):
             with self.assertRaisesRegex(ValueError, 'retired PR 114 upload'):
                 oc._reject_previous_upload(number, archive)
 
+    def test_earlier_ordinary_and_both_payment_jobs_are_retired(self):
+        # PR 107 used one event for both payment jobs.
+        for key, prior in [('runs', 51236168978), ('runs', 51236168694), ('jobs', 158261192948),
+                           ('jobs', 158261178658), ('jobs', 158261178088)]:
+            with self.subTest(prior=prior), self.assertRaisesRegex(ValueError, 'stale workflow'):
+                oc._fresh_id(prior, self.contract['retired'][key])
+
+    def test_earlier_upload_id_and_digest_are_excluded_separately(self):
+        other = self.history['artifact']
+        digest = 'cab57c2604205b99039926081dbe41aec40cd57081d3355b3209014c8b02f0c2'
+        for identifier, archive in [(17623590577, other['digest'][7:]), (other['id'], digest)]:
+            with self.subTest(identifier=identifier), self.assertRaisesRegex(ValueError, 'retired PR 107 upload'):
+                oc._reject_previous_upload(identifier, archive)
+
+    def test_earlier_ordinary_trx_and_coverage_are_excluded_separately(self):
+        # Isolate the two raw digest comparisons without constructing a job or session.
+        trx = 'd0eb3757fb271a58522a7bc624e4d0db615c5ba23ee01063527f0e767329dc30'
+        raw = '242596c4f39ad2852a6a960951ebe056c2a525fe5501043e80011cf2b42f75fc'
+        for result, report in [(trx, sha(b'other coverage')), (sha(b'other TRX'), raw)]:
+            item = SimpleNamespace(session='digest-only', executions=(), trx_sha256=result)
+            with self.subTest(result=result), self.assertRaisesRegex(ValueError, 'reused raw result'):
+                oc._reject_replay(item, report, set(), set(), set())
+
     def test_malformed_json_and_unknown_controller_rejected(self):
         with self.assertRaisesRegex(ValueError, 'duplicate identity'):
             parse(b'{"runs":[],"runs":[]}')

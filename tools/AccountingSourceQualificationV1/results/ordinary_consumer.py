@@ -39,6 +39,20 @@ def _contract():
     data = parse(raw)
     require(data['inventorySHA256'] == INVENTORY and data['source']['head'] == SOURCE and
             data['source']['tree'] == TREE and len(data['lanes']) == 22, 'source contract')
+    # PR 107 ran the same ordinary and focused selections on an earlier source.
+    # Extend only the in-memory exclusions after checking the immutable contract.
+    data['retired']['runs'].extend([
+        51236168627, 51236168665, 51236168674, 51236168694, 51236168695, 51236168706,
+        51236168715, 51236168720, 51236168757, 51236168763, 51236168780, 51236168807,
+        51236168808, 51236168809, 51236168880, 51236168902, 51236168974, 51236168978,
+        51236168987, 51236169148, 51236169202,
+    ])
+    data['retired']['jobs'].extend([
+        158261177508, 158261178046, 158261178088, 158261178281, 158261178396, 158261178419,
+        158261178423, 158261178440, 158261178658, 158261178706, 158261178748, 158261178801,
+        158261178879, 158261178922, 158261179009, 158261179109, 158261179126, 158261179317,
+        158261180708, 158261180768, 158261182106, 158261192948,
+    ])
     return data
 
 
@@ -168,8 +182,15 @@ def _retired_114():
     return set(raw.decode('ascii').splitlines())
 
 
+def _retired_107():
+    raw = _file('retired-107.sha256', 211510)
+    require(sha(raw) == '927e7b111db08998d4897ef8fbf5d47f38cbbae201d8a11a0508f6d1e1005cdb',
+            'retired PR 107 evidence changed')
+    return set(raw.decode('ascii').splitlines())
+
+
 def _reject_replay(native, raw, retired, identities, digests):
-    prior = _retired_114()
+    prior = _retired_114() | _retired_107()
     retired = retired | prior
     incoming = {native.session, *native.executions}
     require(len(incoming) == 1 + len(native.executions) and
@@ -281,9 +302,11 @@ def _upload(data, key, job, run, artifact, upload, now):
 
 
 def _reject_previous_upload(identifier, digest):
-    prior = _retired_114()
-    require(sha(str(_number(identifier)).encode('ascii')) not in prior and _hash(digest) not in prior,
-            'retired PR 114 upload')
+    upload_id = sha(str(_number(identifier)).encode('ascii'))
+    archive = _hash(digest)
+    for number, read in ((114, _retired_114), (107, _retired_107)):
+        prior = read()
+        require(upload_id not in prior and archive not in prior, f'retired PR {number} upload')
 
 
 def _join(data, record, pin, now):
