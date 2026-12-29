@@ -100,6 +100,7 @@ class ReportIdentityTests(TestCase):
           <TestLists><TestList id="{listing}" name="Results Not in a List"/>
             <TestList id="19431567-8539-422a-85d7-44ee4e166bda" name="All Loaded Results"/></TestLists>
           <ResultSummary outcome="Completed"><Counters {counters}/>
+            <Output><StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 11.0.1)</StdOut></Output>
             <CollectorDataEntries><Collector agentName="sample" collectorDisplayName="Coverage"
               uri="datacollector://microsoft/CoverletCodeCoverage/1.0">
               <UriAttachments><UriAttachment><A href="sample/coverage.cobertura.xml"/></UriAttachment></UriAttachments>
@@ -109,6 +110,46 @@ class ReportIdentityTests(TestCase):
 
     def read(self):
         return roster(ET.tostring(self.report), 1)
+
+    def test_session_reports_the_pinned_adapter_and_dotnet_11(self):
+        summary = self.report.find(NS+'ResultSummary')
+        output = summary.find(NS+'Output')
+        stream = output.find(NS+'StdOut')
+        banner = stream.text
+        result = self.report.find('.//'+NS+'UnitTestResult')
+        # A test may write its own output, which cannot stand in for the session.
+        ET.SubElement(ET.SubElement(result, NS+'Output'), NS+'StdOut').text = banner
+        for patch in ('0', '1', '12'):
+            stream.text = banner.replace('11.0.1', '11.0.'+patch) + '\nmore output'
+            self.assertEqual(len(self.read().executions), 1)
+
+        for text in ('', banner.replace('11.0.1', '10.0.16'), banner.replace('11.0.1', '11.0.1-preview'),
+                     banner.replace('64-bit', '32-bit'), banner.replace('v3.1.4', 'v4.0.2'),
+                     banner.replace('50e68bbb8b', '50e68bbb8c'), banner+'\n'+banner):
+            stream.text = text
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, 'session adapter'):
+                self.read()
+        stream.text = banner
+        for parent, tag in ((summary, 'StdOut'), (summary.find(NS+'Counters'), 'Output'),
+                            (output, 'StdOut'), (summary, 'Output')):
+            extra = ET.SubElement(parent, NS+tag)
+            if tag == 'Output':
+                ET.SubElement(extra, NS+'StdOut').text = banner
+            else:
+                extra.text = banner
+            with self.subTest(parent=parent.tag, tag=tag), self.assertRaisesRegex(ValueError, 'session adapter'):
+                self.read()
+            parent.remove(extra)
+        for node, field in ((summary, 'text'), (output, 'text'), (stream, 'tail'),
+                            (output, 'tail'), (summary.find(NS+'Counters'), 'text')):
+            previous = getattr(node, field)
+            setattr(node, field, banner.replace('11.0.1', '10.0.16'))
+            with self.subTest(node=node.tag, field=field), self.assertRaisesRegex(ValueError, 'session adapter'):
+                self.read()
+            setattr(node, field, previous)
+        summary.remove(output)
+        with self.assertRaisesRegex(ValueError, 'session adapter'):
+            self.read()
 
     def test_native_report_needs_one_deployment(self):
         self.assertEqual(self.read().coverage_link, 'sample/coverage.cobertura.xml')

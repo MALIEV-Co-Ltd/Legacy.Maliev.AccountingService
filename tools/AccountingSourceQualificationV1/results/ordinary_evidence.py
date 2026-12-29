@@ -129,6 +129,27 @@ class Roster:
         return unique((sha(name.encode()), pair[0]) for name,pair in self.cases.items())
 
 
+def _session_adapter(root, summary):
+    """Compare the pinned test project's own report, independently of per-test output."""
+    output = only(summary.findall(NS+'Output'), 'session adapter output')
+    stream = only(output.findall(NS+'StdOut'), 'session adapter stream')
+    cases = root.findall('/'.join(NS+t for t in ('Results','UnitTestResult','Output')))
+    outputs = {output, *cases}
+    require(set(root.iter(NS+'Output')) == outputs, 'session adapter output placement')
+    streams = {s for node in outputs for s in node.findall(NS+'StdOut')}
+    require(set(root.iter(NS+'StdOut')) == streams and all(not len(s) for s in streams),
+            'session adapter stream placement')
+    require(len(output) == 1 and stream.text, 'session adapter stream')
+    # In a passing TRX, only the summary stream contains text. Never interpret
+    # mixed content as a second session report or inspect individual test logs.
+    require(all((node is stream or not (node.text or '').strip()) and not (node.tail or '').strip()
+                for node in summary.iter()), 'session adapter mixed content')
+    require(stream.text.count('VSTest Adapter') == 1 and re.fullmatch(
+        r'\[xUnit\.net [0-9]{2}:[0-5][0-9]:[0-5][0-9]\.[0-9]{2}\] xUnit\.net VSTest Adapter '
+        r'v3\.1\.4\+50e68bbb8b \(64-bit \.NET 11\.0\.(?:0|[1-9][0-9]*)\)',
+        stream.text.splitlines()[0]), 'session adapter report')
+
+
 def roster(raw, count):
     root=xml(raw)
     require(root.tag==NS+'TestRun' and ID.fullmatch(root.get('id','')), 'TRX root')
@@ -162,6 +183,7 @@ def roster(raw, count):
                                     for k in ('start','creation','queuing','finish'))
     require(start<=creation<=queued<=finish,'session order')
     summary=singleton('ResultSummary')
+    _session_adapter(root, summary)
     counters=singleton('ResultSummary/Counters')
     expected={k:str(count if k in ('total','passed','executed') else 0)for k in COUNTERS}
     require(summary.get('outcome')=='Completed' and counters.attrib==expected,'native counters')
