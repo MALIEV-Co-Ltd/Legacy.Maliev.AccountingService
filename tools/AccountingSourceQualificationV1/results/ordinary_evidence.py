@@ -121,6 +121,7 @@ class Roster:
     test_ids: dict
     offsets: frozenset
     deployment_root: str
+    checkout_root: str
     start_tick: int = 0
     finish_tick: int = 0
 
@@ -238,7 +239,8 @@ def roster(raw, count):
         sources.add(assembly)
         cases[display]=(method_id,assembly.name)
         test_ids[sha(display.encode())]=test_id
-    require(len(sources)==1,'mixed assemblies')
+    assembly = only(tuple(sources), 'mixed assemblies')
+    checkout = str(assembly.parents[len(ASSEMBLY_PATH) - 1])
     require(len(offsets)==1,'mixed native time offsets')
     link=only(list(root.iter(NS+'A')),'coverage link')
     require(link in collector.findall('/'.join(NS+k for k in ('UriAttachments','UriAttachment','A'))),
@@ -248,7 +250,7 @@ def roster(raw, count):
             not href.startswith(('.', '/')) and
             href == collector.attrib['agentName'] + '/coverage.cobertura.xml','unexpected coverage link')
     return Roster(root.attrib['id'],start[0],finish[0],href,frozenset(seen),sha(raw),cases,test_ids,
-                  frozenset(offsets),deployment,start[1],finish[1])
+                  frozenset(offsets),deployment,checkout,start[1],finish[1])
 
 
 def _line(row):
@@ -270,6 +272,22 @@ def coverage(parts, test_file, session, ordinary):
     when=report.get('timestamp','')
     require(report.tag=='coverage' and when.isdecimal() and
             int(session.start.timestamp())<=int(when)<=int(session.finish.timestamp()),'coverage time')
+    # The pinned Ubuntu jobs build both dependencies inside the Accounting checkout.
+    # Compare this job's actual paths without assuming a common workspace across jobs.
+    sources = only(report.findall('sources'), 'coverage checkout mismatch')
+    source = only(sources.findall('source'), 'coverage checkout mismatch')
+    require(source.text in (session.checkout_root, session.checkout_root + '/'),
+            'coverage checkout mismatch')
+    # In the pinned source, ModelRules is a file-local C# type. Roslyn includes
+    # the path digest in its emitted name, independently of both report paths.
+    data_project = 'Legacy.Maliev.AccountingService.Data'
+    model_file = data_project + '/AccountingDbContexts.cs'
+    path_digest = sha(f'{session.checkout_root}/{model_file}'.encode()).upper()
+    expected = f'{data_project}.<AccountingDbContexts>F{path_digest}__ModelRules'
+    classes = report.findall(f"./packages/package[@name='{data_project}']/classes/class")
+    rules = only([cls for cls in classes if cls.get('filename') == model_file and
+                  cls.get('name', '').endswith('__ModelRules')], 'coverage model origin')
+    require(rules.get('name') == expected and rules.find('lines/line') is not None, 'coverage model origin')
     # Coverlet reports totals over every class, including dependencies. The
     # ordinary gate separately counts unique owned file/line pairs below.
     lines={k:{} for k in OWNED}

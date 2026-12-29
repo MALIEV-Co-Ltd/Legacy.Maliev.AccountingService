@@ -14,19 +14,28 @@ class RawCoverageTests(TestCase):
 
     def setUp(self):
         instant = stamp('2026-01-01T00:00:00Z')
-        self.session = SimpleNamespace(start=instant, finish=instant, deployment_root='focused',
+        self.session = SimpleNamespace(start=instant, finish=instant, deployment_root='focused', checkout_root='/Build/Accounting',
                                        coverage_link='sample/coverage.cobertura.xml')
         self.raw = ET.Element('coverage', timestamp=str(int(instant.timestamp())))
+        ET.SubElement(ET.SubElement(self.raw, 'sources'), 'source').text = '/Build/Accounting/'
         packages = ET.SubElement(self.raw, 'packages')
         for name in [*OWNED, 'External']:
             package = ET.SubElement(packages, 'package', name=name)
             cls = ET.SubElement(ET.SubElement(package, 'classes'), 'class', filename=name+'.cs')
+            if name == 'Legacy.Maliev.AccountingService.Data':
+                self.rules = cls
+                cls.set('filename', name + '/AccountingDbContexts.cs')
+                self.set_compiler_path(self.session.checkout_root)
             method = ET.SubElement(ET.SubElement(cls, 'methods'), 'method')
             for parent in (method, cls):
                 ET.SubElement(ET.SubElement(parent, 'lines'), 'line', number='1',
                               hits='0' if name in (OWNED[0], 'External') else '3')
         self.raw.set('lines-valid', str(len(OWNED)+1))
         self.raw.set('lines-covered', str(len(OWNED)-1))
+
+    def set_compiler_path(self, checkout):
+        digest = sha((checkout + '/' + self.rules.get('filename')).encode()).upper()
+        self.rules.set('name', f'Legacy.Maliev.AccountingService.Data.<AccountingDbContexts>F{digest}__ModelRules')
 
     def read_focused(self):
         data = ET.tostring(self.raw)
@@ -66,6 +75,35 @@ class RawCoverageTests(TestCase):
             generated.set('filename', source)
             with self.subTest(source=source), self.assertRaisesRegex(ValueError, 'generated coverage target'):
                 self.read_focused()
+
+    def test_coverage_belongs_to_the_test_assembly_checkout(self):
+        source = self.raw.find('./sources/source')
+        for root in ('/Build/Accounting/', '/Build/Accounting'):
+            source.text = root
+            self.assertEqual(self.read_focused(), sha(ET.tostring(self.raw)))
+        for other in ('/Other/Accounting/', '/build/Accounting/'):
+            source.text = other
+            with self.subTest(root=other), self.assertRaisesRegex(ValueError, 'coverage checkout'):
+                self.read_focused()
+        sources = self.raw.find('sources')
+        sources.remove(source)
+        with self.subTest(root='missing'), self.assertRaisesRegex(ValueError, 'coverage checkout'):
+            self.read_focused()
+        ET.SubElement(sources, 'source').text = '/Build/Accounting/'
+        ET.SubElement(sources, 'source').text = '/Other/Accounting/'
+        with self.subTest(root='mixed'), self.assertRaisesRegex(ValueError, 'coverage checkout'):
+            self.read_focused()
+
+    def test_coverage_preserves_the_file_local_type_origin(self):
+        self.session.checkout_root = '/Other/Accounting'
+        self.raw.find('./sources/source').text = '/Other/Accounting/'
+        with self.subTest(origin='previous checkout'), self.assertRaisesRegex(ValueError, 'coverage model origin'):
+            self.read_focused()
+        self.set_compiler_path(self.session.checkout_root)
+        self.assertEqual(self.read_focused(), sha(ET.tostring(self.raw)))
+        self.rules.set('name', 'ModelRules')
+        with self.subTest(origin='missing'), self.assertRaisesRegex(ValueError, 'coverage model origin'):
+            self.read_focused()
 
     def test_coverage_requires_the_declared_report_directory(self):
         self.session.deployment_root = 'other'
