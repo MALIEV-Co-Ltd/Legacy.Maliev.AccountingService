@@ -13,7 +13,8 @@ import stat
 NS = '{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}'
 ADAPTER = 'executor://xunit/VsTestRunner3/netcore/'
 ASSEMBLY = 'Legacy.Maliev.AccountingService.Tests.dll'
-ASSEMBLY_PATH = (ASSEMBLY.removesuffix('.dll'), 'bin', 'Release', 'net11.0', ASSEMBLY)
+BUILD_TARGET = ('Release', 'net11.0')
+ASSEMBLY_PATH = (ASSEMBLY.removesuffix('.dll'), 'bin', *BUILD_TARGET, ASSEMBLY)
 COUNTERS = ('total executed passed failed error timeout aborted inconclusive passedButRunAborted '
             'notRunnable notExecuted disconnected warning completed inProgress pending').split()
 # A zero GUID cannot identify a native run, test, execution or coverage copy.
@@ -261,6 +262,14 @@ def coverage(parts, test_file, session, ordinary):
                 continue
             filename=cls.get('filename','')
             require(filename,'unnamed coverage source')
+            # The pinned Ubuntu jobs use case-sensitive project paths and forward slashes.
+            # Recognize noncanonical obj spellings before checking the original filename.
+            components = filename.replace('\\', '/').split('/')
+            if any(p.casefold() == 'obj' for p in components):
+                require('\\' not in filename and components[:4] == [name, 'obj', *BUILD_TARGET] and
+                        len(components) > 4 and
+                        all(p.casefold() not in ('', '.', '..', 'obj') for p in components[4:]),
+                        'owned generated coverage target')
             methods = cls.findall('./methods/method/lines/line')
             require(sorted(rows) == sorted(_line(row) for row in methods), 'owned coverage line views')
             for number, hits in rows:

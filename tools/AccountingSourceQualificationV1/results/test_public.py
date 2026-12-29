@@ -49,6 +49,24 @@ class RawCoverageTests(TestCase):
         with self.assertRaisesRegex(ValueError, 'coverage line views'):
             self.read_focused()
 
+    def test_owned_generated_coverage_matches_the_release_target(self):
+        classes = self.raw.findall('./packages/package/classes/class')
+        classes[-1].set('filename', 'External/obj/Release/net10.0/Generated.cs')
+        generated = classes[0]
+        generated.set('filename', OWNED[0]+'/obj/Release/net11.0/Generator/Generated.cs')
+        self.assertEqual(self.read_focused(), sha(ET.tostring(self.raw)))
+        for source in (OWNED[0]+'/obj/Release/net10.0/Generator/Generated.cs',
+                       OWNED[0]+'/obj/Debug/net11.0/Generator/Generated.cs',
+                       OWNED[1]+'/obj/Release/net11.0/Generator/Generated.cs',
+                       OWNED[0]+'/obj/Release/net11.0/../net10.0/Generator/Generated.cs',
+                       OWNED[0]+'/OBJ/Release/net10.0/Generator/Generated.cs',
+                       OWNED[0]+'/Obj/Release/net11.0/Generator/Generated.cs',
+                       OWNED[0]+r'\obj\Release\net11.0\Generator\Generated.cs',
+                       OWNED[0]+'/obj/Release/net11.0/Generator\\Generated.cs'):
+            generated.set('filename', source)
+            with self.subTest(source=source), self.assertRaisesRegex(ValueError, 'generated coverage target'):
+                self.read_focused()
+
     def test_coverage_requires_the_declared_report_directory(self):
         self.session.deployment_root = 'other'
         with self.assertRaisesRegex(ValueError, 'deployment'):
