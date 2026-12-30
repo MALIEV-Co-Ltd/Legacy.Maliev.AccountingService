@@ -7,51 +7,63 @@
   "receipts": [
     {
       "lane": "ordinary",
-      "runId": 51251972303,
-      "head": "56b496148c651727384a08bc554c7fb0cdc28f5f",
-      "artifactId": 17629995167,
+      "runId": 52700012029,
+      "head": "27171b5acb3194c2b0eebf86c8831237a0d77eaa",
+      "artifactId": 18219504998,
       "artifactName": "accounting-final-ordinary",
-      "zipSha256": "6308c5e41a3efbe61ecae0af72bcdd6c731838104d09aecf4c038cb36f2afb2f"
+      "zipSha256": "0daaf70e5866092522dc92e5db1462a98d06df057e6026a94251d89607f95b77",
+      "producerJobId": 163097000812,
+      "expiresAt": "2027-01-06T07:15:13Z"
     },
     {
       "lane": "historical",
-      "runId": 51251972303,
-      "head": "56b496148c651727384a08bc554c7fb0cdc28f5f",
-      "artifactId": 17629480534,
+      "runId": 52700012029,
+      "head": "27171b5acb3194c2b0eebf86c8831237a0d77eaa",
+      "artifactId": 18219283306,
       "artifactName": "accounting-final-historical-financial",
-      "zipSha256": "40b6d120bc49760b5289f36573be9b15b46ba4aae7e16b5fbde5b9b09a796f62"
+      "zipSha256": "3ae2d697d1edb95f7638232405df0164e31ac6cdf767e55a1bc6c698739287f0",
+      "producerJobId": 163097000775,
+      "expiresAt": "2027-01-06T07:09:04Z"
     },
     {
       "lane": "source",
-      "runId": 51251972303,
-      "head": "56b496148c651727384a08bc554c7fb0cdc28f5f",
-      "artifactId": 17629470087,
+      "runId": 52700012029,
+      "head": "27171b5acb3194c2b0eebf86c8831237a0d77eaa",
+      "artifactId": 18219282876,
       "artifactName": "accounting-final-source-proof",
-      "zipSha256": "9328166ec894c8dc7240d5253e301f6dcffccad7f499f408e6557d69f91d2b3d"
+      "zipSha256": "b8b3b808e95d9ea4658073c4c11d7a90bceeaf0e62e777abe806843783624bf7",
+      "producerJobId": 163096847421,
+      "expiresAt": "2027-01-06T07:06:02Z"
     },
     {
       "lane": "publisher",
-      "runId": 51251972303,
-      "head": "56b496148c651727384a08bc554c7fb0cdc28f5f",
-      "artifactId": 17627939692,
+      "runId": 52700012029,
+      "head": "27171b5acb3194c2b0eebf86c8831237a0d77eaa",
+      "artifactId": 18218888689,
       "artifactName": "accounting-final-publisher-parity",
-      "zipSha256": "88f13f5e38d0a951a43981ec804ecf42a03acd09c134c7c1e91f7d3ed75cd46a"
+      "zipSha256": "4be0bdd5653f30947be62a59b4b47186cdecbc1ad0b812aeb54a0e758b53d11f",
+      "producerJobId": 163097000828,
+      "expiresAt": "2027-01-06T07:10:07Z"
     },
     {
       "lane": "current-normal",
-      "runId": 51254592090,
-      "head": "fe60ec4a36f8a51c2ce87631d2a75b95b11f923b",
-      "artifactId": 17629028933,
+      "runId": 52704037495,
+      "head": "6513f0d9d2463ba1295516943144b3565ab782f9",
+      "artifactId": 18221252454,
       "artifactName": "accounting-exact-latest-main-normal-program",
-      "zipSha256": "546f88c01e3d65474229fa5a731f6d0a934736dc803c6004a546cb91ed767b2c"
+      "zipSha256": "3745deac9a4a18e40105cc48c5f277ac94bbebd7b53c4f4cba49391cc999affd",
+      "producerJobId": 163110053209,
+      "expiresAt": "2027-01-06T07:36:34Z"
     },
     {
       "lane": "current-dispatch",
-      "runId": 51254592090,
-      "head": "fe60ec4a36f8a51c2ce87631d2a75b95b11f923b",
-      "artifactId": 17628554284,
+      "runId": 52704037495,
+      "head": "6513f0d9d2463ba1295516943144b3565ab782f9",
+      "artifactId": 18221144033,
       "artifactName": "accounting-exact-latest-main-dispatch",
-      "zipSha256": "5a9b09fe304c434d0b3c81073daba0fd354aeebb884273aacdd4ab871f1dc47c"
+      "zipSha256": "5fbf982a61cfcb0d84b5a15caeff7298c9142ac4c00e8fbe5e1eba079b6b8a6a",
+      "producerJobId": 163110052805,
+      "expiresAt": "2027-01-06T07:36:52Z"
     }
   ],
   "currentPeerReferences": [
@@ -65,11 +77,11 @@
     },
     {
       "repository": "Legacy.Maliev.ServiceDefaults",
-      "commit": "f938b4b6cb9976ea94fb190f753f77dc84948b56"
+      "commit": "f5a753c920d72ac9dafd46311e07b84b92d91eed"
     },
     {
       "repository": "Legacy.Maliev.CompatibilityContracts",
-      "commit": "800bfdaf131981798ec3c4405423470ed5890458"
+      "commit": "023bf48c464d2492511ac731c5015b9981004be4"
     }
   ]
 }

@@ -17,20 +17,20 @@ import xml.etree.ElementTree as ET
 REPO="MALIEV-Co-Ltd/Legacy.Maliev.AccountingService"
 CANDIDATE="2c7d2fe512a34b11151f1337313ab2529e7c8ca0"
 TREE="b81253cfa7e3f1d6ea9ce21da48e6790c15eb1ea"
-STAGE_HEAD="56b496148c651727384a08bc554c7fb0cdc28f5f"
-STAGE_RUN=51251972303
+STAGE_HEAD="27171b5acb3194c2b0eebf86c8831237a0d77eaa"
+STAGE_RUN=52700012029
 STAGE_WORKFLOW_ID=464943576
 STAGE_WORKFLOW_PATH=".github/workflows/accounting-exact-successor-qualification.yml"
 STAGE_BRANCH="codex/accounting-exact-successor-qualification-20261223"
-STAGE_TREE="21bd445f531e48e9b205bdee15848aa2d0f9d93e"
-CURRENT_HEAD="fe60ec4a36f8a51c2ce87631d2a75b95b11f923b"  # Authenticated dispatch readback.
-CURRENT_RUN=51254592090
+STAGE_TREE="60b75c5ae300226f9ebf8ad20ea936bebcfb31ff"
+CURRENT_HEAD="6513f0d9d2463ba1295516943144b3565ab782f9"  # Authenticated dispatch readback.
+CURRENT_RUN=52704037495
 CURRENT_WORKFLOW_ID=464956559
 CURRENT_WORKFLOW_PATH=".github/workflows/accounting-exact-latest-current-main-qualification.yml"
 CURRENT_BRANCH="codex/accounting-exact-latest-current-main-20261223"
-CURRENT_CONTROL_TREE="fa6bd132e835faf36c041fd21aefce88544b53e6"
-CURRENT_MANIFEST_SHA256="ec7d1e0f1bb56c8c4ae6edf53edbf975376aaccf0f81198235341d2e4b927e09"
-RECEIPT_MANIFEST_SHA256="10b92f0ded39c2165d62456741345da9aa7250288484c785452086d958f768c4"
+CURRENT_CONTROL_TREE="2398dae99f63f4a845ce170bf6d674fd30864a38"
+CURRENT_MANIFEST_SHA256="e359078b812b3955c3b041941423adde4d27e7a9cd061c889519f8a4e5e47b42"
+RECEIPT_MANIFEST_SHA256="5f71409edf584f16de7bda8f075aa31d79903ece2e0603333de4dede961d4a84"
 FIXTURE_HEAD="50e963d278a46d603fb84664e89ababaa1884f1f"
 FIXTURE_TREE="d84fedfef20aaf250ba5a4849dade5d5b9a69600"
 FIXTURE_INVENTORY=json.loads("""[{"path":"tools/CommerceCurrentPeer.Tests/Commerce.CurrentPeer.Tests.csproj","blob":"23ed5038781e440a4fb1e6b9aa137b680aea5f89"},{"path":"tools/CommerceCurrentPeer.Tests/CurrentPeerBindingTests.cs","blob":"72dcc60f66b8fac0435beab8ed6cacef826c3460"},{"path":"tools/CommerceCurrentPeer.Tests/CurrentPeerNormalPostgres.cs","blob":"0e54c11eff3d55ded99f32eedf57025a78a19748"},{"path":"tools/CommerceCurrentPeer.Tests/CurrentPeerNormalProgramTests.cs","blob":"67c71987e944751c0b84908b62c0410637f1f09c"},{"path":"tools/CommerceCurrentPeer.Tests/CurrentPeerPostgres.cs","blob":"d140966c2367f45ba37fa361fdfa8c6310e6b4f2"},{"path":"tools/CommerceCurrentPeer.Tests/verify-and-align-current-main-peers.py","blob":"e3e997fc45f5c8681a2780f445d99451a03f058b"},{"path":"tools/CommerceCurrentPeer.Tests/verify-and-align-current-peers.py","blob":"41cb98eb177b0be830e719c085cfcdd348846a1e"},{"path":"tools/CommerceCurrentPeer.Tests/verify-current-peer-results.py","blob":"bcadde037f032ad9790741332e130b50adab9a77"},{"path":"tools/CommerceCurrentPeer.Tests/verify-normal-program-results.py","blob":"36ea693006b2ee2095bf6c73f83e4c2fabf94a89"}]""")
@@ -45,11 +45,11 @@ CURRENT_PEER_RECORDS=[
   },
   {
     "repository": "Legacy.Maliev.ServiceDefaults",
-    "commit": "f938b4b6cb9976ea94fb190f753f77dc84948b56"
+    "commit": "f5a753c920d72ac9dafd46311e07b84b92d91eed"
   },
   {
     "repository": "Legacy.Maliev.CompatibilityContracts",
-    "commit": "800bfdaf131981798ec3c4405423470ed5890458"
+    "commit": "023bf48c464d2492511ac731c5015b9981004be4"
   }
 ]
 CURRENT_REFS={r["repository"].rsplit(".",1)[1]:r["commit"] for r in CURRENT_PEER_RECORDS}
@@ -109,6 +109,27 @@ def verify_metadata(row,run,artifacts,jobs):
     meta=a.get("workflow_run",{})
     need(meta.get("id")==row["runId"] and meta.get("head_sha")==row["head"],"artifact run/head mismatch")
 
+
+def verify_fresh_receipt(row, run, artifacts, jobs):
+    from datetime import datetime, timezone
+    current = row["lane"].startswith("current-")
+    names = {value for key,value in NAMES.items() if key.startswith("current-") == current}
+    need(len(artifacts) == len(names) and {x["name"] for x in artifacts} == names, "unexpected uploads")
+    expected = {"source":"source-gate", "ordinary":"ordinary", "historical":"historical-financial",
+                "publisher":"publisher", "current-normal":"normal-program", "current-dispatch":"dispatch"}
+    producer = [j for j in jobs if j["name"] == expected[row["lane"]]]
+    need(len(producer) == 1 and producer[0]["id"] == row["producerJobId"], "wrong upload producer")
+    need(all(j["run_id"] == run["id"] and type(j["run_attempt"]) is int and j["run_attempt"] == 1
+             and j["head_sha"] == run["head_sha"] for j in jobs), "wrong job provenance")
+    pulls = run["pull_requests"]
+    need(len(pulls) == 1 and pulls[0]["number"] == (111 if current else 110)
+         and pulls[0]["base"]["sha"] == (STAGE_HEAD if current else CANDIDATE)
+         and pulls[0]["head"]["sha"] == run["head_sha"], "wrong fresh pull request")
+    upload = [a for a in artifacts if a["id"] == row["artifactId"]]
+    need(len(upload) == 1 and upload[0]["expires_at"] == row["expiresAt"], "wrong upload expiry")
+    expires = datetime.strptime(row["expiresAt"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    need(datetime.now(timezone.utc) < expires, "expired original upload")
+
 def safe_unzip(path,dest):
     with zipfile.ZipFile(path) as z:
         names=z.namelist()
@@ -133,9 +154,10 @@ def run_check(script,root,*args):
     subprocess.run([sys.executable,"-B",str(script),*(str(a) for a in args)],cwd=root,check=True)
 
 def verify_current_source(p):
+    need(p.get('sourceInventoryEvidence') == {'original': {'files': 1932, 'bytesSha256': '790fa3b8d4d4d751d82002b14e73581483720a5a1c35698f788bdf982791402f', 'gitObjectsSha256': '420e235d1238ecff235a5e94975d2935734dec3634f4dd76ae43fca4cad07e91', 'worktreeGitObjectsSha256': 'aaa7a3590c4dd5d9da19e9b53ffd5b665d28ee5ab53b5be4390e357c4e43bcb1'}, 'prepared': {'files': 1932, 'bytesSha256': '2ac89fddbdb1b06b1fb682208ee2119415aad187c7e09fbfd6d4a46349990401', 'gitObjectsSha256': 'a769aee3f0e215576f421d79df362af1bdc24f57f2b3571a02efdc6c7bd540c4', 'worktreeGitObjectsSha256': '71a730462ab6384bf5dd4d96839d28e47d1c2e0b06c97820e845ed2f90d8159d'}}, 'wrong full source inventories')
     need(p.get("status")=="EXACT_LATEST_CURRENT_PEER_SOURCE_NOT_ADMITTED" and p.get("candidateSourceCommit")==CANDIDATE and p.get("candidateSourceTree")==TREE,"wrong current native candidate identity")
-    need(p.get("fixtureHarnessCommit")==FIXTURE_HEAD and p.get("controlHead")==CURRENT_HEAD and p.get("manifestSha256")==CURRENT_MANIFEST_SHA256,"wrong current native control identity")
-    need(p.get("fixtureHarnessSourceInventory")==FIXTURE_INVENTORY and p.get("exactSourceCheckCount")==21 and p.get("packageOverlayCount")==17 and p.get("securityBackportCount")==1,"wrong exact native fixture/source checks")
+    need(p.get("fixtureHarnessCommit")==FIXTURE_HEAD and p.get("controlHead")==CURRENT_HEAD and p.get("controlTree")==CURRENT_CONTROL_TREE and p.get("manifestSha256")==CURRENT_MANIFEST_SHA256,"wrong current native control identity")
+    need(p.get("fixtureHarnessSourceInventory")==FIXTURE_INVENTORY and p.get("exactSourceCheckCount")==21 and p.get("packageOverlayCount")==21 and p.get("securityBackportCount")==1,"wrong exact native fixture/source checks")
     refs=[{"repository":"Legacy.Maliev.AccountingService","commit":CANDIDATE}]+[{"repository":"Legacy.Maliev."+k,"commit":v} for k,v in CURRENT_REFS.items()]
     need(p.get("actualRepositories")==sorted(refs,key=lambda r:r["repository"]) and p.get("productionAcceptance") is False,"wrong observed actual-main peer references")
 
@@ -146,7 +168,7 @@ def verify_raw(row,archive,candidate,control,current):
         root=pathlib.Path(d);safe_unzip(archive,root)
         if lane=="source":
             p=json.loads((root/"source-proof.json").read_text())
-            need(p=={"status":"EXACT_SOURCE_QUALIFIED_NOT_ADMITTED","candidateSourceCommit":CANDIDATE,"candidateSourceTree":TREE,"baseCommit":"04780ec77eb451a1fa103dc7488d1cdc1435c51d","historicalProducer":"6c668ea8a16cbc14ba92d5a17f9fe04d85826eed","changedPaths":38,"protectedDifferences":7,"protectedEqual":115,"originalGuardHistoricalPass":True,"originalGuardSuccessorDenied":True,"published":False},"wrong source proof")
+            need(p=={"controlHead":STAGE_HEAD,"controlTree":STAGE_TREE,"status":"EXACT_SOURCE_QUALIFIED_NOT_ADMITTED","candidateSourceCommit":CANDIDATE,"candidateSourceTree":TREE,"baseCommit":"04780ec77eb451a1fa103dc7488d1cdc1435c51d","historicalProducer":"6c668ea8a16cbc14ba92d5a17f9fe04d85826eed","changedPaths":38,"protectedDifferences":7,"protectedEqual":115,"originalGuardHistoricalPass":True,"originalGuardSuccessorDenied":True,"published":False},"wrong source proof")
         elif lane=="ordinary":
             unique_trx(root,1661)
             run_check(candidate/"scripts/verify-runner-coverage.py",candidate,root)
@@ -228,6 +250,7 @@ def main():
         artifacts=pages(f"/actions/runs/{row['runId']}/artifacts","artifacts",token)
         jobs=pages(f"/actions/runs/{row['runId']}/attempts/{run['run_attempt']}/jobs","jobs",token)
         verify_metadata(row,run,artifacts,jobs)
+        verify_fresh_receipt(row,run,artifacts,jobs)
         verify_raw(row,archives/(row["lane"]+".zip"),candidate,control,current)
     require_latest_peers(token)
     verify_clean_checkout(candidate,CANDIDATE,TREE)

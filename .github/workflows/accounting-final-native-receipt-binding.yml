@@ -25,7 +25,7 @@ jobs:
       - name: Checkout exact stage-one controls
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 56b496148c651727384a08bc554c7fb0cdc28f5f
+          ref: 27171b5acb3194c2b0eebf86c8831237a0d77eaa
           path: stage-control
           persist-credentials: false
       - name: Checkout immutable current-peer fixture harness
@@ -37,7 +37,7 @@ jobs:
       - name: Checkout exact latest-current control
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: fe60ec4a36f8a51c2ce87631d2a75b95b11f923b
+          ref: 6513f0d9d2463ba1295516943144b3565ab782f9
           path: latest-control
           persist-credentials: false
       - name: Require receipt binding mutations, authenticate and replay all raw native evidence
