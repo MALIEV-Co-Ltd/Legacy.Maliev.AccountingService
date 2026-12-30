@@ -63,13 +63,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
-          ref: f938b4b6cb9976ea94fb190f753f77dc84948b56
+          ref: f5a753c920d72ac9dafd46311e07b84b92d91eed
           path: .joined-current/Legacy.Maliev.ServiceDefaults
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
-          ref: 800bfdaf131981798ec3c4405423470ed5890458
+          ref: 023bf48c464d2492511ac731c5015b9981004be4
           path: .joined-current/Legacy.Maliev.CompatibilityContracts
           persist-credentials: false
       - name: Check exact actual-main peer identities and bounded disposable package floors

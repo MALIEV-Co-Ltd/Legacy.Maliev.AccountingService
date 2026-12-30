@@ -45,6 +45,29 @@ class SourceTests(unittest.TestCase):
     def test_duplicate_manifest_path(self):
         self.m["exactChangedFiles"].append(self.m["exactChangedFiles"][0])
         with self.assertRaises(ValueError):self.check()
+
+    def test_exact_isolated_checkout(self):
+        repo = {"id": 1301261058, "full_name": "MALIEV-Co-Ltd/Legacy.Maliev.AccountingService"}
+        base = {"repo": repo, "ref": "codex/accounting-clean-successor-source-20261223", "sha": source.CANDIDATE}
+        head = {"repo": repo, "ref": "codex/accounting-exact-successor-qualification-20261223", "sha": "a" * 40}
+        event = {"action": "synchronize", "pull_request": {"number": 110, "base": base, "head": head}}
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d).resolve()
+            def inspect(actual, dirty="", parent="56b496148c651727384a08bc554c7fb0cdc28f5f"):
+                replies = [str(root), dirty, actual, "parent " + parent, "b" * 40]
+                with patch.object(source.subprocess, "check_output", side_effect=replies):
+                    return source.read_control(root, event)
+            self.assertEqual(inspect(head["sha"]), {"controlHead": head["sha"], "controlTree": "b"*40})
+            with self.assertRaises(ValueError):
+                inspect("c"*40)
+            with self.assertRaises(ValueError):
+                inspect(head["sha"], "!! injected")
+            with self.assertRaises(ValueError):
+                inspect(head["sha"], parent="d"*40)
+            base["ref"] = "main"
+            with self.assertRaises(ValueError):
+                inspect(head["sha"])
+
 class ReviewTests(unittest.TestCase):
     def setUp(self):
         self.head="a"*40;self.candidate=review.CANDIDATE

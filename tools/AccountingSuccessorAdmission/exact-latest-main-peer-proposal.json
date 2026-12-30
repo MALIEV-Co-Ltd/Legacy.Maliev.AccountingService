@@ -15,11 +15,11 @@
     },
     {
       "repository": "Legacy.Maliev.ServiceDefaults",
-      "commit": "f938b4b6cb9976ea94fb190f753f77dc84948b56"
+      "commit": "f5a753c920d72ac9dafd46311e07b84b92d91eed"
     },
     {
       "repository": "Legacy.Maliev.CompatibilityContracts",
-      "commit": "800bfdaf131981798ec3c4405423470ed5890458"
+      "commit": "023bf48c464d2492511ac731c5015b9981004be4"
     }
   ],
   "sourceInventory": [
@@ -134,87 +134,92 @@
       "repository": "Legacy.Maliev.AuthService",
       "path": "Legacy.Maliev.AuthService.Api/Legacy.Maliev.AuthService.Api.csproj",
       "beforeBlob": "5808ad1e614d23b6d6b75a19b29bb9b1512adf36",
-      "afterBlob": "fca63f4c15c8b11bd8de0165c16cca31f31e7777",
+      "afterBlob": "d4cbab8f63f861bc9f7f73c363e3a66849402b1f",
       "versions": [
         {
+          "from": "10.10.0",
           "package": "Microsoft.Extensions.Http.Resilience",
-          "from": "10.10.0",
           "to": "11.1.0"
         },
         {
+          "from": "10.10.0",
           "package": "Microsoft.Extensions.ServiceDiscovery",
-          "from": "10.10.0",
           "to": "11.1.0"
         },
         {
+          "from": "1.19.1",
           "package": "OpenTelemetry.Exporter.OpenTelemetryProtocol",
-          "from": "1.19.1",
-          "to": "1.21.0"
+          "to": "1.22.0"
         },
         {
+          "from": "1.19.1",
           "package": "OpenTelemetry.Extensions.Hosting",
-          "from": "1.19.1",
-          "to": "1.21.0"
+          "to": "1.22.0"
         },
         {
+          "from": "1.19.0",
           "package": "OpenTelemetry.Instrumentation.AspNetCore",
-          "from": "1.19.0",
-          "to": "1.21.0"
+          "to": "1.22.0"
         },
         {
+          "from": "1.19.0",
           "package": "OpenTelemetry.Instrumentation.Http",
-          "from": "1.19.0",
-          "to": "1.21.0"
+          "to": "1.22.0"
         },
         {
+          "from": "1.19.0",
           "package": "OpenTelemetry.Instrumentation.Runtime",
-          "from": "1.19.0",
-          "to": "1.21.0"
+          "to": "1.22.0"
         },
         {
+          "from": "9.2.3",
           "package": "MassTransit.RabbitMQ",
-          "from": "9.2.3",
-          "to": "9.3.0"
+          "to": "9.3.1"
         },
         {
+          "from": "9.2.3",
           "package": "MassTransit.Abstractions",
-          "from": "9.2.3",
-          "to": "9.3.0"
+          "to": "9.3.1"
         },
         {
-          "package": "Microsoft.Extensions.Caching.StackExchangeRedis",
           "from": "10.0.12",
+          "package": "Microsoft.Extensions.Caching.StackExchangeRedis",
           "to": "11.0.1"
         },
         {
-          "package": "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore",
           "from": "10.0.12",
+          "package": "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore",
           "to": "10.0.16"
         },
         {
-          "package": "Npgsql.EntityFrameworkCore.PostgreSQL",
           "from": "10.0.3",
+          "package": "Npgsql.EntityFrameworkCore.PostgreSQL",
           "to": "10.0.4"
         },
         {
-          "package": "Microsoft.AspNetCore.Authentication.JwtBearer",
           "from": "10.0.15",
+          "package": "Microsoft.AspNetCore.Authentication.JwtBearer",
           "to": "10.0.16"
         },
         {
-          "package": "Microsoft.AspNetCore.OpenApi",
           "from": "10.0.12",
+          "package": "Microsoft.AspNetCore.OpenApi",
           "to": "10.0.16"
         },
         {
-          "package": "Microsoft.OpenApi",
           "from": "2.12.2",
+          "package": "Microsoft.OpenApi",
           "to": "2.13.1"
         },
         {
-          "package": "Scalar.AspNetCore",
           "from": "2.17.13",
-          "to": "3.5.0"
+          "package": "Scalar.AspNetCore",
+          "to": "3.6.0"
+        },
+        {
+          "from": "8.25.0",
+          "package": "System.IdentityModel.Tokens.Jwt",
+          "to": "8.26.0"
         }
       ]
     },
@@ -225,8 +230,8 @@
       "afterBlob": "72fa0f13390c3af4167d2310d5132f4c6a3d2f69",
       "versions": [
         {
-          "package": "Microsoft.AspNetCore.OpenApi",
           "from": "10.0.12",
+          "package": "Microsoft.AspNetCore.OpenApi",
           "to": "10.0.16"
         }
       ]
@@ -240,7 +245,7 @@
     "cacheCount": 9
   },
   "expectedCases": 9,
-  "scope": "Actual current source peer action/transport bridge and real owned PostgreSQL, test-only synthetic IAM and in-memory dispatch. No normal Program/routing/authentication middleware/live IAM or production integration claim. Common Defaults package alignment is disposable and independent admission pending.",
+  "scope": "Two original isolated test groups, nine dispatch and two normal Program. Synthetic fixtures only with no live IAM, Order or production integration.",
   "securityBackport": {
     "repository": "Legacy.Maliev.AuthService",
     "commit": "78788777046d6ce1d19672e2522578b5fc04b8bd",
@@ -261,11 +266,11 @@
     "immutable": true
   },
   "currentMainDifference": {
-    "quotationActualTarget": "net11.0",
-    "quotationSourceCommit": "337a13ef1c991380ca558594e61332ae0f8598a4",
-    "changedSource": "ExpiredQuotationWorker scheduling loop restored exact prior reviewed candidate",
-    "contractsChange": "EF Core 10.0.15 -> 10.0.16; no production C# differences",
-    "financialFileInventoryUnchanged": true,
+    "previousCurrentPeerManifestBlob": "2c70faa00f06c532b7dc043ec2abc35907098723",
+    "unchangedSourceChecks": 21,
+    "unchangedFixtureChecks": 9,
+    "packageVersionChanges": 21,
+    "securityBackports": 1,
     "productionAcceptance": false
   },
   "priorActualMainNativeEvidence": {
@@ -314,5 +319,52 @@
       "path": "tools/CommerceCurrentPeer.Tests/verify-normal-program-results.py",
       "blob": "36ea693006b2ee2095bf6c73f83e4c2fabf94a89"
     }
-  ]
+  ],
+  "freshJwtOverlay": {
+    "repository": "Legacy.Maliev.AuthService",
+    "path": "Legacy.Maliev.AuthService.Infrastructure/Legacy.Maliev.AuthService.Infrastructure.csproj",
+    "afterBackportBlob": "81e3b0868641bbc96386cb52107e1acbcec55be8",
+    "afterBlob": "32ab160c45cbc25bf9ff07e7b311a804ced188d8",
+    "version": {
+      "from": "8.25.0",
+      "package": "System.IdentityModel.Tokens.Jwt",
+      "to": "8.26.0"
+    }
+  },
+  "freshTokensOverlay": {
+    "repository": "Legacy.Maliev.AuthService",
+    "path": "Legacy.Maliev.AuthService.Infrastructure/Legacy.Maliev.AuthService.Infrastructure.csproj",
+    "afterJwtBlob": "32ab160c45cbc25bf9ff07e7b311a804ced188d8",
+    "afterBlob": "3a04bd7f88714e524c2d1e460c85493016169a39",
+    "version": {
+      "package": "Microsoft.IdentityModel.Tokens",
+      "from": "8.25.0",
+      "to": "8.26.0"
+    },
+    "observedRestoreFailure": {
+      "run": 51914907465,
+      "job": 160508422729,
+      "error": "NU1605",
+      "status": "FAILED_STRICT_RESTORE; NO_BUILD_OR_TEST"
+    }
+  },
+  "exporter": {
+    "package": "OpenTelemetry.Exporter.Prometheus.AspNetCore",
+    "from": "1.14.0-beta.1",
+    "to": "1.22.0-beta.1"
+  },
+  "sourceInventoryEvidence": {
+    "original": {
+      "files": 1932,
+      "bytesSha256": "790fa3b8d4d4d751d82002b14e73581483720a5a1c35698f788bdf982791402f",
+      "gitObjectsSha256": "420e235d1238ecff235a5e94975d2935734dec3634f4dd76ae43fca4cad07e91",
+      "worktreeGitObjectsSha256": "aaa7a3590c4dd5d9da19e9b53ffd5b665d28ee5ab53b5be4390e357c4e43bcb1"
+    },
+    "prepared": {
+      "files": 1932,
+      "bytesSha256": "2ac89fddbdb1b06b1fb682208ee2119415aad187c7e09fbfd6d4a46349990401",
+      "gitObjectsSha256": "a769aee3f0e215576f421d79df362af1bdc24f57f2b3571a02efdc6c7bd540c4",
+      "worktreeGitObjectsSha256": "71a730462ab6384bf5dd4d96839d28e47d1c2e0b06c97820e845ed2f90d8159d"
+    }
+  }
 }
