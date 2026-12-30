@@ -21,7 +21,7 @@ class RawCoverageTests(TestCase):
         packages = ET.SubElement(self.raw, 'packages')
         for name in [*OWNED, 'External']:
             package = ET.SubElement(packages, 'package', name=name)
-            cls = ET.SubElement(ET.SubElement(package, 'classes'), 'class', filename=name+'.cs')
+            cls = ET.SubElement(ET.SubElement(package, 'classes'), 'class', filename=name+'/Example.cs')
             if name == 'Legacy.Maliev.AccountingService.Data':
                 self.rules = cls
                 cls.set('filename', name + '/AccountingDbContexts.cs')
@@ -57,6 +57,24 @@ class RawCoverageTests(TestCase):
         line.set('hits', '1')
         with self.assertRaisesRegex(ValueError, 'coverage line views'):
             self.read_focused()
+
+    def test_owned_source_paths_belong_to_the_reporting_project(self):
+        classes = self.raw.findall('./packages/package/classes/class')
+        classes[-1].set('filename', 'shared/Elsewhere.cs')
+        api = classes[0]
+        project = OWNED[0]
+        source = project + '/Controllers/InvoiceControllers.cs'
+        api.set('filename', source)
+        self.assertEqual(self.read_focused(), sha(ET.tostring(self.raw)))
+
+        for path in (OWNED[3]+'/Invoice/Invoice.cs', project.lower()+'/Program.cs',
+                     'Program.cs', '/checkout/'+source, project, project+'/Program.cs/',
+                     project+'/../'+source, project+'/./Program.cs', project+'//Program.cs',
+                     project+r'\Program.cs', project+'/Controllers\\InvoiceControllers.cs',
+                     project+'/Program.pdb'):
+            api.set('filename', path)
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, 'owned coverage source path'):
+                self.read_focused()
 
     def test_owned_generated_coverage_matches_the_release_target(self):
         classes = self.raw.findall('./packages/package/classes/class')

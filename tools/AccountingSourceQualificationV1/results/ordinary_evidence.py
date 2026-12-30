@@ -310,6 +310,13 @@ def coverage(parts, test_file, session, ordinary):
                         len(components) > 4 and
                         all(p.casefold() not in ('', '.', '..', 'obj') for p in components[4:]),
                         'owned generated coverage target')
+            else:
+                # These projects compile their own C# sources. Keep one unambiguous
+                # project-relative spelling when counting distinct file and line pairs.
+                path = PurePosixPath(filename)
+                require('\\' not in filename and str(path) == filename and '..' not in path.parts and
+                        len(path.parts) > 1 and path.parts[0] == name and path.suffix == '.cs',
+                        'owned coverage source path')
             methods = cls.findall('./methods/method/lines/line')
             require(sorted(rows) == sorted(_line(row) for row in methods), 'owned coverage line views')
             for number, hits in rows:
