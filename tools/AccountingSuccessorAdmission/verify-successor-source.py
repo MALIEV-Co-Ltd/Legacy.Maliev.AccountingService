@@ -111,7 +111,40 @@ def verify(root,baseline,historical,manifest_file):
     print("EXACT_SOURCE_QUALIFIED_NOT_ADMITTED: candidate 38 paths; protected 7 differences/115 equal; original guard accepts original historical source and rejects successor; no admission.")
     return {"status":"EXACT_SOURCE_QUALIFIED_NOT_ADMITTED","candidateSourceCommit":CANDIDATE,"candidateSourceTree":CANDIDATE_TREE,"baseCommit":BASE,"historicalProducer":HISTORICAL,"changedPaths":38,"protectedDifferences":7,"protectedEqual":115,"originalGuardHistoricalPass":True,"originalGuardSuccessorDenied":True,"published":False}
 
+
+def read_control(path, event):
+    import re
+    import subprocess
+    def checked(ok):
+        if not ok:
+            raise ValueError("wrong exact isolated qualification checkout")
+    def command(*args):
+        return subprocess.check_output(["git", "-C", str(path), *args], text=True).strip()
+    checked(path.is_dir() and not path.is_symlink() and path.resolve() == path)
+    checked(command("rev-parse", "--show-toplevel") == str(path))
+    checked(not command("status", "--porcelain", "--untracked-files=all", "--ignored=matching"))
+    pr = event["pull_request"]
+    base, head = pr["base"], pr["head"]
+    checked(event["action"] == "synchronize" and pr["number"] == 110)
+    checked(base["repo"]["full_name"] == head["repo"]["full_name"] == "MALIEV-Co-Ltd/Legacy.Maliev.AccountingService")
+    checked(base["repo"]["id"] == head["repo"]["id"] == 1301261058)
+    checked(base["ref"] == "codex/accounting-clean-successor-source-20261223" and base["sha"] == "2c7d2fe512a34b11151f1337313ab2529e7c8ca0")
+    checked(head["ref"] == "codex/accounting-exact-successor-qualification-20261223" and head["sha"] == command("rev-parse", "HEAD"))
+    checked(all(re.fullmatch("[0-9a-f]{40}", q["sha"]) for q in (base, head)))
+    # cat-file retains literal parents in a depth-one checkout.
+    commit = command("cat-file", "commit", "HEAD").split("\n\n", 1)[0]
+    checked([x[7:] for x in commit.splitlines() if x.startswith("parent ")] == ["56b496148c651727384a08bc554c7fb0cdc28f5f"])
+    return {"controlHead": head["sha"], "controlTree": command("rev-parse", "HEAD^{tree}")}
+
 if __name__=="__main__":
+    import os
     need(len(sys.argv)==6,"usage: candidate base historical manifest output")
+    need(os.environ["GITHUB_EVENT_NAME"] == "pull_request", "wrong isolated event")
+    event = json.loads(pathlib.Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+    controls = pathlib.Path(sys.argv[1]).resolve() / ".successor-control"
+    need(pathlib.Path(__file__).resolve().parents[2] == controls, "wrong control root")
+    observed = read_control(controls, event)
     result=verify(*(pathlib.Path(x).resolve() for x in sys.argv[1:5]))
+    need(read_control(controls, event) == observed, "isolated control changed")
+    result.update(observed)
     pathlib.Path(sys.argv[5]).write_text(json.dumps(result,indent=2)+"\n")
