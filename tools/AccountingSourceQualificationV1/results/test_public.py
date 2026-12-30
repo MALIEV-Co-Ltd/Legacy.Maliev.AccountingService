@@ -22,6 +22,8 @@ class RawCoverageTests(TestCase):
         for name in [*OWNED, 'External']:
             package = ET.SubElement(packages, 'package', name=name)
             cls = ET.SubElement(ET.SubElement(package, 'classes'), 'class', filename=name+'/Example.cs')
+            if name in OWNED:
+                cls.set('name', 'Sample.Record')
             if name == 'Legacy.Maliev.AccountingService.Data':
                 self.rules = cls
                 cls.set('filename', name + '/AccountingDbContexts.cs')
@@ -51,6 +53,49 @@ class RawCoverageTests(TestCase):
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'coverage totals'):
                 self.read_focused()
             self.raw.set(field, previous)
+
+    def test_declaring_type_name_is_required_for_owned_classes(self):
+        row = self.raw.find('./packages/package/classes/class')
+        for label in (None, '', '  ', ' Sample.Record', 'Sample.Record '):
+            if label is None:
+                del row.attrib['name']
+            else:
+                row.set('name', label)
+            with self.subTest(label=label), self.assertRaisesRegex(ValueError, 'owned coverage class name'):
+                self.read_focused()
+
+    def test_duplicate_owned_class_cannot_supply_different_hits(self):
+        classes = self.raw.find('./packages/package/classes')
+        original = classes.find('class')
+        second = deepcopy(original)
+        classes.append(second)
+        for line in second.findall('.//line'):
+            line.set('hits', '1')
+        self.raw.set('lines-valid', str(len(OWNED)+2))
+        self.raw.set('lines-covered', str(len(OWNED)))
+
+        # Both views and totals agree. These rows describe different types on the same line.
+        second.set('name', 'Sample.Other')
+        self.assertEqual(self.read_focused(), sha(ET.tostring(self.raw)))
+        second.set('name', original.get('name'))
+        with self.assertRaisesRegex(ValueError, 'duplicate owned coverage class'):
+            self.read_focused()
+
+    def test_partial_type_can_span_documents_but_not_split_its_package(self):
+        packages = self.raw.find('packages')
+        first = packages.find('package')
+        classes = first.find('classes')
+        partial = deepcopy(classes.find('class'))
+        partial.set('filename', OWNED[0]+'/OtherPart.cs')
+        classes.append(partial)
+        self.raw.set('lines-valid', str(len(OWNED)+2))
+        self.assertEqual(self.read_focused(), sha(ET.tostring(self.raw)))
+
+        classes.remove(partial)
+        duplicate = ET.SubElement(packages, 'package', name=first.get('name'))
+        ET.SubElement(duplicate, 'classes').append(partial)
+        with self.assertRaisesRegex(ValueError, 'duplicate owned coverage package'):
+            self.read_focused()
 
     def test_owned_method_hits_must_match_the_class_view(self):
         line = self.raw.find('./packages/package/classes/class/methods/method/lines/line')

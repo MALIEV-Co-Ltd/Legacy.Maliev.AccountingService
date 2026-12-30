@@ -291,9 +291,14 @@ def coverage(parts, test_file, session, ordinary):
     # Coverlet reports totals over every class, including dependencies. The
     # ordinary gate separately counts unique owned file/line pairs below.
     lines={k:{} for k in OWNED}
+    owned_packages = set()
+    owned_classes = set()
     raw_valid = raw_covered = 0
     for package in report.findall('./packages/package'):
         name=package.get('name')
+        if name in lines:
+            require(name not in owned_packages, 'duplicate owned coverage package')
+            owned_packages.add(name)
         for cls in package.findall('./classes/class'):
             rows = [_line(row) for row in cls.findall('./lines/line')]
             raw_valid += len(rows)
@@ -302,6 +307,12 @@ def coverage(parts, test_file, session, ordinary):
                 continue
             filename=cls.get('filename','')
             require(filename,'unnamed coverage source')
+            # Partial types span documents and one document can declare multiple types.
+            declaring = cls.get('name', '')
+            require(declaring and declaring == declaring.strip(), 'owned coverage class name')
+            identity = (name, filename, declaring)
+            require(identity not in owned_classes, 'duplicate owned coverage class')
+            owned_classes.add(identity)
             # The pinned Ubuntu jobs use case-sensitive project paths and forward slashes.
             # Recognize noncanonical obj spellings before checking the original filename.
             components = filename.replace('\\', '/').split('/')
