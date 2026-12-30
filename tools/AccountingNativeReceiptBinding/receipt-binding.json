@@ -1,0 +1,87 @@
+{
+  "status": "PROPOSED_NATIVE_RECEIPTS_NOT_ADMITTED",
+  "candidate": "2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+  "tree": "b81253cfa7e3f1d6ea9ce21da48e6790c15eb1ea",
+  "provider": "github-actions-authenticated",
+  "deploymentAuthorized": false,
+  "receipts": [
+    {
+      "lane": "ordinary",
+      "runId": 52700012029,
+      "head": "27171b5acb3194c2b0eebf86c8831237a0d77eaa",
+      "artifactId": 18219504998,
+      "artifactName": "accounting-final-ordinary",
+      "zipSha256": "0daaf70e5866092522dc92e5db1462a98d06df057e6026a94251d89607f95b77",
+      "producerJobId": 163097000812,
+      "expiresAt": "2027-01-06T07:15:13Z"
+    },
+    {
+      "lane": "historical",
+      "runId": 52700012029,
+      "head": "27171b5acb3194c2b0eebf86c8831237a0d77eaa",
+      "artifactId": 18219283306,
+      "artifactName": "accounting-final-historical-financial",
+      "zipSha256": "3ae2d697d1edb95f7638232405df0164e31ac6cdf767e55a1bc6c698739287f0",
+      "producerJobId": 163097000775,
+      "expiresAt": "2027-01-06T07:09:04Z"
+    },
+    {
+      "lane": "source",
+      "runId": 52700012029,
+      "head": "27171b5acb3194c2b0eebf86c8831237a0d77eaa",
+      "artifactId": 18219282876,
+      "artifactName": "accounting-final-source-proof",
+      "zipSha256": "b8b3b808e95d9ea4658073c4c11d7a90bceeaf0e62e777abe806843783624bf7",
+      "producerJobId": 163096847421,
+      "expiresAt": "2027-01-06T07:06:02Z"
+    },
+    {
+      "lane": "publisher",
+      "runId": 52700012029,
+      "head": "27171b5acb3194c2b0eebf86c8831237a0d77eaa",
+      "artifactId": 18218888689,
+      "artifactName": "accounting-final-publisher-parity",
+      "zipSha256": "4be0bdd5653f30947be62a59b4b47186cdecbc1ad0b812aeb54a0e758b53d11f",
+      "producerJobId": 163097000828,
+      "expiresAt": "2027-01-06T07:10:07Z"
+    },
+    {
+      "lane": "current-normal",
+      "runId": 52704037495,
+      "head": "6513f0d9d2463ba1295516943144b3565ab782f9",
+      "artifactId": 18221252454,
+      "artifactName": "accounting-exact-latest-main-normal-program",
+      "zipSha256": "3745deac9a4a18e40105cc48c5f277ac94bbebd7b53c4f4cba49391cc999affd",
+      "producerJobId": 163110053209,
+      "expiresAt": "2027-01-06T07:36:34Z"
+    },
+    {
+      "lane": "current-dispatch",
+      "runId": 52704037495,
+      "head": "6513f0d9d2463ba1295516943144b3565ab782f9",
+      "artifactId": 18221144033,
+      "artifactName": "accounting-exact-latest-main-dispatch",
+      "zipSha256": "5fbf982a61cfcb0d84b5a15caeff7298c9142ac4c00e8fbe5e1eba079b6b8a6a",
+      "producerJobId": 163110052805,
+      "expiresAt": "2027-01-06T07:36:52Z"
+    }
+  ],
+  "currentPeerReferences": [
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "commit": "78788777046d6ce1d19672e2522578b5fc04b8bd"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "commit": "337a13ef1c991380ca558594e61332ae0f8598a4"
+    },
+    {
+      "repository": "Legacy.Maliev.ServiceDefaults",
+      "commit": "f5a753c920d72ac9dafd46311e07b84b92d91eed"
+    },
+    {
+      "repository": "Legacy.Maliev.CompatibilityContracts",
+      "commit": "023bf48c464d2492511ac731c5015b9981004be4"
+    }
+  ]
+}
