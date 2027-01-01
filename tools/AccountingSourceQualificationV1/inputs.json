@@ -1,0 +1,210 @@
+{
+  "action": "MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8",
+  "buildPins": {
+    "CompatibilityContracts": "fe17b8cea8ace3eef5434f8b29c9038f5c975613",
+    "ServiceDefaults": "f938b4b6cb9976ea94fb190f753f77dc84948b56"
+  },
+  "graph": "5749d9d1f131cb75a2e8d26ef3a060babafdf5441c9d73f3106d09e8b4a8ac70",
+  "repo": "MALIEV-Co-Ltd/Legacy.Maliev.AccountingService",
+  "repositoryId": 1301261058,
+  "roles": {
+    "integration": {
+      "entries": 361,
+      "head": "6d4dfdc54d65dbd840c7a81ee9ab33b3d7d56ed1",
+      "tree": "7306e8c8251c4fb0f0051eb3751c1956e4e78cdd",
+      "treeListingSHA256": "832e4e65067a489400ff72b4e890ba20ca9d4bf6172540b1440f01323422e368"
+    },
+    "main": {
+      "entries": 353,
+      "head": "04780ec77eb451a1fa103dc7488d1cdc1435c51d",
+      "tree": "0f52f1825b1e11274b17fddab2f243d0f533ef2e",
+      "treeListingSHA256": "119c056d1affb030e564c612e4d135e6c12094646af1c7ea9ab3dcd2aab6214d"
+    },
+    "producer": {
+      "entries": 352,
+      "head": "6c668ea8a16cbc14ba92d5a17f9fe04d85826eed",
+      "tree": "0f6100f926afe1319471bba88e15a38cbe8e9220",
+      "treeListingSHA256": "b8caaf739b7d5d0e00ee8e5abbe3e4c2657b76113f34e0dc6cd364d66864d443"
+    },
+    "subject": {
+      "entries": 353,
+      "head": "2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "tree": "b81253cfa7e3f1d6ea9ce21da48e6790c15eb1ea",
+      "treeListingSHA256": "21add1588c14859ab648584af230c5bc7e5653deebcf1c5e6c0071082634dbd0"
+    }
+  },
+  "schema": 1,
+  "sharedWorkflow": "a96029174c04ce560b98aee3c7222a90bb87e6ed31c7341c09bd1a553b31d91b",
+  "sourceBranch": "codex/accounting-net11-oneclick-source-v1",
+  "workflows": {
+    ".github/workflows/accounting-child-list-source.yml": {
+      "id": 375680432,
+      "lanes": [
+        "accounting-child-list-source"
+      ],
+      "main": "97851c5b268aba7752948514cdbf27f2ce06abd0cf83a96556c55ec337aca44b",
+      "subject": "2d2ee255f07be9cba3e54cf7bf16f92f2510075b78e834dc475ad80bfea4f9f3"
+    },
+    ".github/workflows/atomic-focused-validation.yml": {
+      "id": 375081952,
+      "lanes": [
+        "atomic-focused-validation"
+      ],
+      "main": "4ef1231c97d71f758d8d757bcfa82b3471a7d317af13ceeddcd5dca00d47c580",
+      "subject": "38ddc90cd2db8ee812aea3519d67185871b279edde1aab148d1f4c2f40ad5ef7"
+    },
+    ".github/workflows/ci-main.yml": {
+      "id": 313492628,
+      "lanes": [
+        "ordinary"
+      ],
+      "main": "9222ef62a720838756b03fac73ac6c35b206a5e86fce28e8dfb447fe415e6937",
+      "subject": "9222ef62a720838756b03fac73ac6c35b206a5e86fce28e8dfb447fe415e6937"
+    },
+    ".github/workflows/employee-completion.yml": {
+      "id": 376127882,
+      "lanes": [
+        "employee-completion"
+      ],
+      "main": "c4e34ae5d3e9f93659973886af0ad7aa85d772f6350ff09b0806b203296a50fd",
+      "subject": "73bf09bd5cea0f78b6f9a2e152ad81496964262e96d373a71e2f7d90fbec9239"
+    },
+    ".github/workflows/invoice-master-query-source.yml": {
+      "id": 375953025,
+      "lanes": [
+        "invoice-master-query-source"
+      ],
+      "main": "158486e920d24ddab5931a882b489475cfa00ff5cb964e4e3682b3e68faaa8ed",
+      "subject": "ec84ae137e8a5d3bd24f50b05ec19ac682c03c6da2a1c5bfd577976964338dc0"
+    },
+    ".github/workflows/invoice-notification-focused.yml": {
+      "id": 375336133,
+      "lanes": [
+        "invoice-notification-focused"
+      ],
+      "main": "4d8c6662f637856f735930cb15d109dad13796efb49a2a33d4c1594e80ad2ae0",
+      "subject": "cd2a2440f2e453c2653cc0aa0132f1627e8b668516720352140afbaea488795c"
+    },
+    ".github/workflows/invoice-receipt-file-metadata-source.yml": {
+      "id": 376197781,
+      "lanes": [
+        "invoice-receipt-file-metadata-source"
+      ],
+      "main": "b972f51a266723fc4b4d64785ed6a2ac2d7d94d2554e040bddedd2291e80c061",
+      "subject": "1dc26b4be93eef4c1573f1572b4baf51d41645121c4f1c2bfdeb03e20d446086"
+    },
+    ".github/workflows/invoice-receipt-file-parent-source.yml": {
+      "id": 376052266,
+      "lanes": [
+        "invoice-receipt-file-parent-source"
+      ],
+      "main": "cb2c2de8f57b39225bf82ffdcf402aff49370eb6fb4704a014c0157968e06098",
+      "subject": "6bf8bfc733fa02555da01a77ac5502805f6ae3e5a5fdafaa925192619d76f959"
+    },
+    ".github/workflows/invoice-receipt-master-date-source.yml": {
+      "id": 376052264,
+      "lanes": [
+        "invoice-receipt-master-date-source"
+      ],
+      "main": "bd1184b901dbe6bebe71859c12c85667e492be8b6a4c62df713e7d197511afc1",
+      "subject": "f2176f200edb5edf4808d8e191bfbe8daa5f493de5ba50fbcef7f87336e7d055"
+    },
+    ".github/workflows/invoice-receipt-master-scalar-source.yml": {
+      "id": 376052268,
+      "lanes": [
+        "invoice-receipt-master-scalar-source"
+      ],
+      "main": "9542a059ae2aaf8d1479d9a24d64608d270472d1035645e258249b84aa13cfd5",
+      "subject": "6d1c4d1ce32cbe71c57a3e8e2f890df9141e9d3835e45c7035b501d5c62f4056"
+    },
+    ".github/workflows/invoice-receipt-order-item-source.yml": {
+      "id": 376052270,
+      "lanes": [
+        "invoice-receipt-order-item-source"
+      ],
+      "main": "0065a0eabe6e7108d8d4862024577539298927d29cbbc9c5fc6ad91c1358632e",
+      "subject": "47b55d5b7428112e8d5de8fb6eef90b1609e1b05d09c1c0b19e61cf896cb345c"
+    },
+    ".github/workflows/master-source-strings.yml": {
+      "id": 376989106,
+      "lanes": [
+        "master-source-strings"
+      ],
+      "main": "9087036fe3b421917dd53b644bd04d2b29cf205c71a15c95825b2b08c0015894",
+      "subject": "ab53686430cab7e30b5bb5d3b1666351c8a67047d424288c6d43175d66d35afc"
+    },
+    ".github/workflows/paid-invoice-wire.yml": {
+      "id": 376346421,
+      "lanes": [
+        "paid-invoice-wire"
+      ],
+      "main": "94bc81c7a2cd92c86d9b4c72a707ad5527c51d53f4f1f5d3eeb416e5a754b8ea",
+      "subject": "030b2fff5117ee0408fea7830c2597c8f95890639455035e03dafdf6b83d54d5"
+    },
+    ".github/workflows/payment-date-currency.yml": {
+      "id": 376649836,
+      "lanes": [
+        "payment-date-currency-bangkok",
+        "payment-date-currency-utc"
+      ],
+      "main": "bdf30ac0a8a1b95bc64b55888b6697c22ba7b4bb8f69f8e4c75a5c0431ad7ee2",
+      "subject": "388a7bc34cf007a73c287503be013575115e540b9ba5ab4003cba948f6d174e4"
+    },
+    ".github/workflows/payment-file-metadata-source.yml": {
+      "id": 376289414,
+      "lanes": [
+        "payment-file-metadata-source"
+      ],
+      "main": "aa9717557c7211d10ebad8d35968ce096011470c7f429c87a9270a68679ff355",
+      "subject": "92ce58affc2ebca8694a5aca2390ee290c5bb8cf5ed0765aad380351b04ae5aa"
+    },
+    ".github/workflows/payment-master-query-source.yml": {
+      "id": 375553932,
+      "lanes": [
+        "payment-master-query-source"
+      ],
+      "main": "3bf96e284cb3ab56f5141cd29fbe1193cb8e632213883b997dd4e67982966277",
+      "subject": "edd6f2b4015af27075101806e256df65b1117687c8afcc488c1330d8135cd011"
+    },
+    ".github/workflows/payment-read-defaults-source.yml": {
+      "id": 376052267,
+      "lanes": [
+        "payment-read-defaults-source"
+      ],
+      "main": "5070f142444dcedb93a2d7a08e60e645006be834a8800d19a0b9859756d2b360",
+      "subject": "5d9b01fa7ef414391b0b00016fb2fca849d4be08e2bee55e5c89dc3158fb995b"
+    },
+    ".github/workflows/payment-summary-identity.yml": {
+      "id": 375793392,
+      "lanes": [
+        "payment-summary-identity"
+      ],
+      "main": "126417c71b7e5a476166b4122231dc22cd3eaa226f5545d62f4e652b2ea9faab",
+      "subject": "15f87d5e8eb03c6f89b3d2884b853473f880de1ca555f485756690aa968c251a"
+    },
+    ".github/workflows/receipt-create-retry.yml": {
+      "id": 375964539,
+      "lanes": [
+        "receipt-create-retry"
+      ],
+      "main": "492a19b2749e1fbb6d19871a4fa50e22ebc4c24ea2d50c8e0764b765e29c5ef9",
+      "subject": "0e828617c4122eeaacb37068b792439e018e5631f8f017d0f7c8814dc4c4f330"
+    },
+    ".github/workflows/receipt-invoice-cache.yml": {
+      "id": 375724827,
+      "lanes": [
+        "receipt-invoice-cache"
+      ],
+      "main": "76a459f0c1a6f6a878837dd7dc45295f7657c77ec5af2ebcdb6de5e0e03353d1",
+      "subject": "50fbf0505b43d4139efc831da585b81ada6c56a6f04b83cce56d8fd6f1c93cc9"
+    },
+    ".github/workflows/receipt-master-query-source.yml": {
+      "id": 375579387,
+      "lanes": [
+        "receipt-master-query-source"
+      ],
+      "main": "20c0ae4b515247848d07e1c73316ed83eba1748270cc09a3d0b4d7020c69f19e",
+      "subject": "cbe4d4a82aa5327139e832e73c4b002942f6a586f5fd31c9a3ff1f478e0ee0cd"
+    }
+  }
+}
