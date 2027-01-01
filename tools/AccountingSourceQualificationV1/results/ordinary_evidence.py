@@ -342,8 +342,13 @@ def coverage(parts, test_file, session, ordinary):
                 require('\\' not in filename and str(path) == filename and '..' not in path.parts and
                         len(path.parts) > 1 and path.parts[0] == name and path.suffix == '.cs',
                         'owned coverage source path')
-            methods = cls.findall('./methods/method/lines/line')
-            require(sorted(rows) == sorted(_line(row) for row in methods), 'owned coverage line views')
+            method_rows = []
+            for method in cls.findall('./methods/method'):
+                # Coverlet stores a single hit count per line within each method.
+                local = [_line(row) for row in method.findall('./lines/line')]
+                require(len({number for number, _ in local}) == len(local), 'duplicate owned method line')
+                method_rows.extend(local)
+            require(sorted(rows) == sorted(method_rows), 'owned coverage line views')
             for number, hits in rows:
                 key=(filename,number)
                 lines[name][key]=lines[name].get(key,False) or hits>0

@@ -97,6 +97,30 @@ class RawCoverageTests(TestCase):
         with self.assertRaisesRegex(ValueError, 'duplicate owned coverage package'):
             self.read_focused()
 
+    def test_line_numbers_are_unique_within_one_owned_method(self):
+        cls = self.raw.find('./packages/package/classes/class')
+        methods = cls.find('methods')
+        first = methods.find('method')
+        first.set('name', 'Save')
+        first.set('signature', '()')
+        overload = deepcopy(first)
+        overload.set('signature', '(System.Int32)')
+        methods.append(overload)
+        second = overload.find('lines/line')
+        second.set('hits', '1')
+        cls.find('lines').append(deepcopy(second))
+        self.raw.set('lines-valid', str(len(OWNED)+2))
+        self.raw.set('lines-covered', str(len(OWNED)))
+
+        # Distinct declarations may contribute to the same source line.
+        self.assertEqual(self.read_focused(), sha(ET.tostring(self.raw)))
+        methods.remove(overload)
+        first.find('lines').append(second)
+        for number in ('1', '01'):
+            second.set('number', number)
+            with self.subTest(number=number), self.assertRaisesRegex(ValueError, 'duplicate owned method line'):
+                self.read_focused()
+
     def test_owned_method_hits_must_match_the_class_view(self):
         line = self.raw.find('./packages/package/classes/class/methods/method/lines/line')
         line.set('hits', '1')
