@@ -186,6 +186,8 @@ def roster(raw, count):
         element=only(root.findall('/'.join(NS+x for x in path.split('/'))),tag)
         require(list(root.iter(NS+tag))==[element],'misplaced '+tag)
         return element
+    settings = singleton('TestSettings')
+    require(ID.fullmatch(settings.attrib['id']), 'native test settings ID')
     deployment = singleton('TestSettings/Deployment').attrib['runDeploymentRoot']
     require(deployment and PurePosixPath(deployment).name == deployment
             and deployment not in ('.', '..'), 'native deployment directory')

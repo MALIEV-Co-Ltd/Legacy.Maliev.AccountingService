@@ -267,6 +267,19 @@ class ReportIdentityTests(TestCase):
                 result.set('duration', value)
                 self.read()
 
+    def test_native_report_requires_one_identifiable_settings_record(self):
+        settings = self.report.find(NS+'TestSettings')
+        original = settings.attrib['id']
+        self.assertEqual(self.read().deployment_root, 'focused')
+        for value in ('', 'invalid', '00000000-0000-0000-0000-000000000000'):
+            with self.subTest(settings_id=value), self.assertRaisesRegex(ValueError, 'native test settings ID'):
+                settings.set('id', value)
+                self.read()
+        settings.set('id', original)
+        ET.SubElement(settings, NS+'TestSettings', name='other', id='44444444-4444-4444-4444-444444444444')
+        with self.assertRaisesRegex(ValueError, 'misplaced TestSettings'):
+            self.read()
+
     def test_native_report_needs_one_deployment(self):
         self.assertEqual(self.read().coverage_link, 'sample/coverage.cobertura.xml')
         settings = self.report.find(NS+'TestSettings')
