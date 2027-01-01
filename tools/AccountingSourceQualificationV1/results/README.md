@@ -7,7 +7,7 @@ This offline module reads original local evidence. It has no service, database, 
 Use Python 3.11 or later and the standard library. Place the following siblings together in a reviewed directory.
 
 - ordinary_consumer.py provides ReviewPin, historical and compare_batch. The script also supports direct local invocation.
-- ordinary_evidence.py reads ZIP members in memory and parses native TRX and Cobertura. It rejects empty GUIDs and invalid offsets, including `+06:60` and offsets beyond ±14 hours. UTC comparisons retain all seven fractional digits of .NET timestamps.
+- ordinary_evidence.py reads ZIP members in memory and parses native TRX and Cobertura. It rejects empty GUIDs and invalid offsets, including `+06:60` and offsets beyond ±14 hours. UTC comparisons retain all seven fractional digits of .NET timestamps. Each test duration must fit a nonnegative .NET TimeSpan at 100 ns precision. The adapter can measure duration independently of wall-clock timestamps.
 - ordinary_contract.json holds the literal source, expected 22 lanes, raw report schemas, immutable baseline and retired evidence.
 - retired.sha256 holds the digests of 4,828 previous native session and execution IDs.
 - retired-107.sha256 holds the 3,254 SHA-256 digests from the 22 original [#107](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.AccountingService/pull/107) uploads. The reader also excludes those 21 runs and 22 jobs by their numeric IDs.

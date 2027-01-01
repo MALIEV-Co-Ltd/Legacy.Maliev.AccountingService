@@ -90,6 +90,17 @@ def _clock(s):
     return datetime.fromisoformat(s), int((match[1] or '').ljust(7, '0')[-1])
 
 
+def _validate_duration(value):
+    """A native duration is a nonnegative TimeSpan, independent of the wall clock."""
+    match = re.fullmatch(r'(?:([0-9]{1,8})[.])?([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])'
+                         r'(?:[.]([0-9]{1,7}))?', value)
+    require(match, 'invalid native duration')
+    seconds = (int(match[1] or 0) * 86400 + int(match[2]) * 3600
+               + int(match[3]) * 60 + int(match[4]))
+    ticks = seconds * 10_000_000 + int((match[5] or '').ljust(7, '0'))
+    require(ticks <= 2**63 - 1, 'invalid native duration')
+
+
 def stamp(s):
     """Offset-aware datetime for callers that need the original timezone."""
     return _clock(s)[0]
@@ -219,6 +230,7 @@ def roster(raw, count):
                 and r.get('testListId')==e.get('testListId')=='8c84fa94-04c1-424b-9868-57a2d4851a1d',
                 'execution cross-link')
         seen.add(exec_id)
+        _validate_duration(r.attrib['duration'])
         start_case,stop_case=(instant(r.attrib[k], offsets) for k in ('startTime','endTime'))
         require(start<=start_case<=stop_case<=finish,'execution time')
         require(r.get('computerName') and r.get('computerName')==collector.get('agentName')

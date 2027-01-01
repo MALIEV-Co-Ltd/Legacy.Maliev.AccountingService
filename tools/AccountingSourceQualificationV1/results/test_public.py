@@ -252,6 +252,21 @@ class ReportIdentityTests(TestCase):
         with self.assertRaisesRegex(ValueError, 'session adapter'):
             self.read()
 
+    def test_native_duration_fits_a_nonnegative_timespan_at_tick_precision(self):
+        result = self.report.find('.//'+NS+'UnitTestResult')
+        # The adapter measures elapsed time separately from its start and end timestamps.
+        for value in ('00:00:00', '00:00:00.0000001', '1.23:59:59.5',
+                      '10675199.02:48:05.4', '10675199.02:48:05.4775807'):
+            with self.subTest(duration=value):
+                result.set('duration', value)
+                self.assertEqual(len(self.read().executions), 1)
+        for value in ('', '0', ' 00:00:00', '-00:00:00.0000001', '24:00:00', '00:60:00', '00:00:60',
+                      '00:00:00.', '00:00:00.00000001', '00:00:00,1',
+                      '10675199.02:48:05.5', '10675199.02:48:05.4775808'):
+            with self.subTest(duration=value), self.assertRaisesRegex(ValueError, 'invalid native duration'):
+                result.set('duration', value)
+                self.read()
+
     def test_native_report_needs_one_deployment(self):
         self.assertEqual(self.read().coverage_link, 'sample/coverage.cobertura.xml')
         settings = self.report.find(NS+'TestSettings')
