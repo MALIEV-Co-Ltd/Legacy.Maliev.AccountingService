@@ -33,8 +33,8 @@ public sealed class PublishWorkflowPermissionContractTests
             Assert.Contains("actions: read", job, StringComparison.Ordinal);
             Assert.Contains("if: vars.LEGACY_DEPLOY_ENABLED == 'true'", job, StringComparison.Ordinal);
             Assert.Contains("uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/.github/workflows/publish-image.yml@503e8846390a597c267d2889b33a9c26863389b3", job, StringComparison.Ordinal);
-            Assert.Contains("legacy-service-defaults-ref: f938b4b6cb9976ea94fb190f753f77dc84948b56", job, StringComparison.Ordinal);
-            Assert.Contains("compatibility-contracts-ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613", job, StringComparison.Ordinal);
+            Assert.Contains("legacy-service-defaults-ref: e5f3079bd609f2c81dc7befb0ee64f364636a75a", job, StringComparison.Ordinal);
+            Assert.Contains("compatibility-contracts-ref: e06d311efb97d25500aeda7a40c1bc488f6f968d", job, StringComparison.Ordinal);
             Assert.Contains("dockerfile: Legacy.Maliev.AccountingService.Api/Dockerfile", job, StringComparison.Ordinal);
             Assert.Contains("context: .", job, StringComparison.Ordinal);
         }

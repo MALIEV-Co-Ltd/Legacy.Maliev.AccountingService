@@ -25,6 +25,9 @@ public sealed class WorkflowContractTests
     {
         BuildAndTest_RejectsPreviousUploadArtifactPin();
         WorkflowContractValidator.Validate(Workflow);
+        AssertMutationRejected("dotnet-version: 11.0.101", "dotnet-version: 11.0.100");
+        AssertMutationRejected("dotnet-version: 11.0.101", "dotnet-version: 11.0.x");
+        AssertMutationRejected("dotnet-version: 11.0.101", "dotnet-version: 10.0.x");
         AssertMutationRejected("python3 -B scripts/verify-employee-completion.py runner-results --full", "echo omitted native employee gate");
         AssertMutationRejected("python3 -B scripts/verify-file-metadata.py runner-results --full", "echo omitted native file metadata gate");
         AssertMutationRejected("python3 -B scripts/verify-payment-file-metadata.py runner-results --full", "echo omitted native Payment file metadata gate");
@@ -164,8 +167,8 @@ public sealed class WorkflowContractTests
     public void BuildAndTest_RejectsCommentedDependencySha()
     {
         AssertMutationRejected(
-            "ref: f938b4b6cb9976ea94fb190f753f77dc84948b56",
-            "ref: main # f938b4b6cb9976ea94fb190f753f77dc84948b56");
+            "ref: e5f3079bd609f2c81dc7befb0ee64f364636a75a",
+            "ref: main # e5f3079bd609f2c81dc7befb0ee64f364636a75a");
     }
 
     [Fact]
@@ -405,7 +408,7 @@ internal static partial class WorkflowContractValidator
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 ["repository"] = "MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults",
-                ["ref"] = "f938b4b6cb9976ea94fb190f753f77dc84948b56",
+                ["ref"] = "e5f3079bd609f2c81dc7befb0ee64f364636a75a",
                 ["path"] = ".dependencies/Legacy.Maliev.ServiceDefaults",
                 ["persist-credentials"] = "false",
             });
@@ -415,7 +418,7 @@ internal static partial class WorkflowContractValidator
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 ["repository"] = "MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts",
-                ["ref"] = "fe17b8cea8ace3eef5434f8b29c9038f5c975613",
+                ["ref"] = "e06d311efb97d25500aeda7a40c1bc488f6f968d",
                 ["path"] = ".dependencies/Legacy.Maliev.CompatibilityContracts",
                 ["persist-credentials"] = "false",
             });
@@ -425,7 +428,7 @@ internal static partial class WorkflowContractValidator
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 ["solution"] = "Legacy.Maliev.AccountingService.slnx",
-                ["dotnet-version"] = "11.0.100",
+                ["dotnet-version"] = "11.0.101",
                 ["use-local-maliev-dependencies"] = "true",
             });
     }

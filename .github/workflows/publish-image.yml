@@ -34,5 +34,5 @@ jobs:
       environment: legacy-production
       workload-identity-provider: ${{ vars.LEGACY_WORKLOAD_IDENTITY_PROVIDER }}
       service-account: ${{ vars.LEGACY_ACCOUNTING_PUBLISHER_SERVICE_ACCOUNT }}
-      legacy-service-defaults-ref: f938b4b6cb9976ea94fb190f753f77dc84948b56
-      compatibility-contracts-ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613
+      legacy-service-defaults-ref: e5f3079bd609f2c81dc7befb0ee64f364636a75a
+      compatibility-contracts-ref: e06d311efb97d25500aeda7a40c1bc488f6f968d
