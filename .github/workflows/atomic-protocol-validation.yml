@@ -8,6 +8,7 @@ on:
     branches: [main, develop, staging, codex/accounting-source-acceptance-hosted-20261004]
     paths:
       - 'tools/CommerceAtomicProtocol.Tests/**'
+      - 'tools/AccountingSuccessorGraph/**'
       - '.github/workflows/atomic-protocol-validation.yml'
       - 'scripts/verify-atomic-protocol-results.py'
       - 'scripts/verify-defaults-cache-compat-results.py'
@@ -35,7 +36,47 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  atomic-protocol:
+  graph-selection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      pull-requests: read
+    outputs:
+      graph: ${{ steps.select.outputs.graph }}
+    steps:
+      - name: Check out exact event source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Check out exact qualified successor source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+          path: .qualified-candidate
+          persist-credentials: false
+      - name: Check out immutable original reviewed producer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6c668ea8a16cbc14ba92d5a17f9fe04d85826eed
+          path: .reviewed-historical
+          persist-credentials: false
+      - name: Require original guard or exact independently reviewed successor prerequisites
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest discover -s scripts -p test_atomic_producer_inputs.py
+          python3 -B tools/AccountingSuccessorGraph/test-select-atomic-graph.py
+          python3 -B tools/AccountingSuccessorGraph/test-sole-owner-policy.py
+          python3 -B tools/AccountingSuccessorGraph/select-atomic-graph.py . .qualified-candidate .reviewed-historical tools/AccountingSuccessorGraph/graph-envelope.json
+  historical-protocol:
+    needs: graph-selection
+    if: needs.graph-selection.outputs.graph == 'historical'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -140,3 +181,197 @@ jobs:
           path: atomic-results
           if-no-files-found: warn
           retention-days: 7
+  successor-financial:
+    needs: graph-selection
+    if: needs.graph-selection.outputs.graph == 'successor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      TreatWarningsAsErrors: 'true'
+      BuildInParallel: 'false'
+      DOTNET_PROCESSOR_COUNT: '1'
+      DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER: '1'
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      MalievWorkspaceRoot: ${{ github.workspace }}/.joined-public
+      VSTestCollect: XPlat Code Coverage
+      VSTestLogger: trx
+      VSTestResultsDirectory: ${{ github.workspace }}/atomic-successor-results
+    steps:
+      - name: Checkout proposed review-only harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+          persist-credentials: false
+      - name: Checkout exact qualification controls
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 56b496148c651727384a08bc554c7fb0cdc28f5f
+          path: .successor-control
+          persist-credentials: false
+      - name: Checkout immutable reviewed Accounting producer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AccountingService
+          ref: 6c668ea8a16cbc14ba92d5a17f9fe04d85826eed
+          path: .reviewed-atomic-producer
+          persist-credentials: false
+      - name: Checkout exact candidate Accounting producer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AccountingService
+          ref: 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+          path: .joined-public/Legacy.Maliev.AccountingService
+          persist-credentials: false
+      - name: Checkout unchanged Auth peer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.AuthService
+          ref: 74e5c9eda8696ebe9cf5c2dcd30321148b32ff0b
+          path: .joined-public/Legacy.Maliev.AuthService
+          persist-credentials: false
+      - name: Checkout unchanged Quotation peer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.QuotationService
+          ref: 36c4babc80b11541a7e14fe7513683afc02a887d
+          path: .joined-public/Legacy.Maliev.QuotationService
+          persist-credentials: false
+      - name: Checkout candidate ServiceDefaults
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+          ref: f938b4b6cb9976ea94fb190f753f77dc84948b56
+          path: .joined-public/Legacy.Maliev.ServiceDefaults
+          persist-credentials: false
+      - name: Checkout candidate CompatibilityContracts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+          ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613
+          path: .joined-public/Legacy.Maliev.CompatibilityContracts
+          persist-credentials: false
+      - name: Run unchanged producer guard mutations
+        run: python3 -B -m unittest discover -s scripts -p test_atomic_producer_inputs.py
+      - name: Check successor inventory and prepare disposable test project overlay
+        run: python3 -B .successor-control/tools/AccountingSuccessorAdmission/prepare-exact-historical-successor.py
+      - name: Execute unchanged 17 exact prospective financial assertions
+        uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/dotnet-validate@e3a6093324a24968876782153286f52db8b29fd8
+        with:
+          solution: tools/CommerceAtomicProtocol.Tests/Commerce.AtomicProtocol.Tests.csproj
+          dotnet-version: 11.0.100
+          use-local-maliev-dependencies: 'true'
+      - name: Verify original exact 17 cases and native raw results
+        if: always()
+        run: python3 -B scripts/verify-atomic-protocol-results.py atomic-successor-results
+      - name: Compile candidate Defaults cache fixture in .NET 11
+        working-directory: .joined-public/Legacy.Maliev.ServiceDefaults
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/defaults-cache-successor-results"
+          dotnet build tests/Legacy.Maliev.ServiceDefaults.Tests/Legacy.Maliev.ServiceDefaults.Tests.csproj \
+            --framework net11.0 --configuration Release --nologo --disable-build-servers -warnaserror \
+            -p:TreatWarningsAsErrors=true -p:UseLocalMalievDependencies=true -p:GITHUB_ACTIONS=false \
+            | tee "$GITHUB_WORKSPACE/defaults-cache-successor-results/build.log"
+      - name: Execute exact nine IAM cache tests on .NET 11
+        working-directory: .joined-public/Legacy.Maliev.ServiceDefaults
+        env:
+          VSTestResultsDirectory: ${{ github.workspace }}/defaults-cache-successor-results
+        run: |
+          dotnet test tests/Legacy.Maliev.ServiceDefaults.Tests/Legacy.Maliev.ServiceDefaults.Tests.csproj \
+            --framework net11.0 --configuration Release --no-build --no-restore \
+            -p:UseLocalMalievDependencies=true -p:GITHUB_ACTIONS=false \
+            --filter "FullyQualifiedName~IamPermissionCacheIsolationTests" \
+            --logger "trx;LogFileName=defaults-cache.trx" \
+            --results-directory "$GITHUB_WORKSPACE/defaults-cache-successor-results"
+      - name: Verify original nine exact cases and observed candidate identity
+        if: always()
+        run: python3 -B .successor-control/tools/AccountingSuccessorAdmission/verify-accounting-net11-cache-successor.py defaults-cache-successor-results
+      - name: Preserve actual qualification evidence (not admission)
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: accounting-admitted-candidate-historical-financial-${{ github.sha }}
+          path: |
+            atomic-successor-results
+            defaults-cache-successor-results
+            .successor-control/tools/AccountingSuccessorAdmission/exact-historical-successor-proposal.json
+          if-no-files-found: warn
+          retention-days: 7
+  successor-receipts:
+    needs: graph-selection
+    if: needs.graph-selection.outputs.graph == 'successor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - name: Check out immutable canonical native receipt control
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3318f26c661933f16be9da7b6d552077b343ba9b
+          persist-credentials: false
+      - name: Check out exact clean successor source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2c7d2fe512a34b11151f1337313ab2529e7c8ca0
+          path: exact-candidate
+          persist-credentials: false
+      - name: Check out immutable stage control
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 56b496148c651727384a08bc554c7fb0cdc28f5f
+          path: stage-control
+          persist-credentials: false
+      - name: Check out immutable current fixture
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 50e963d278a46d603fb84664e89ababaa1884f1f
+          path: current-fixture
+          persist-credentials: false
+      - name: Check out immutable latest peer control
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fe60ec4a36f8a51c2ce87631d2a75b95b11f923b
+          path: latest-control
+          persist-credentials: false
+      - name: Authenticate and revalidate all exact original native receipts; no authority grant
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ctl=tools/AccountingNativeReceiptBinding
+          python3 -B "$ctl/test-native-receipt-binding.py"
+          python3 -B "$ctl/download-native-receipts.py" "$ctl/receipt-binding.json" "$RUNNER_TEMP/accounting-native-receipts"
+          python3 -B "$ctl/verify-native-receipt-binding.py" "$ctl/receipt-binding.json" "$RUNNER_TEMP/accounting-native-receipts" exact-candidate stage-control current-fixture latest-control
+  atomic-protocol:
+    needs: [graph-selection, historical-protocol, successor-financial, successor-receipts]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Require selected original or equally strict reviewed successor lane
+        shell: python
+        env:
+          GRAPH: ${{ needs.graph-selection.outputs.graph }}
+          SOURCE_RESULT: ${{ needs.graph-selection.result }}
+          HISTORICAL_RESULT: ${{ needs.historical-protocol.result }}
+          SUCCESSOR_FINANCIAL_RESULT: ${{ needs.successor-financial.result }}
+          SUCCESSOR_RECEIPTS_RESULT: ${{ needs.successor-receipts.result }}
+        run: |
+          import os
+          graph=os.environ["GRAPH"]
+          assert os.environ["SOURCE_RESULT"]=="success","source/review selection failed"
+          if graph=="historical":
+              assert os.environ["HISTORICAL_RESULT"]=="success"
+              assert os.environ["SUCCESSOR_FINANCIAL_RESULT"]==os.environ["SUCCESSOR_RECEIPTS_RESULT"]=="skipped"
+          elif graph=="successor":
+              assert os.environ["HISTORICAL_RESULT"]=="skipped"
+              assert os.environ["SUCCESSOR_FINANCIAL_RESULT"]==os.environ["SUCCESSOR_RECEIPTS_RESULT"]=="success"
+          else:
+              raise SystemExit("No independently admitted graph")
+          print("Selected graph native acceptance only; no deployment authority.")

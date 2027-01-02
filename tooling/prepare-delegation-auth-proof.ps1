@@ -60,16 +60,16 @@ function Pinned-Checkout([string] $Repository, [string] $Directory, [string] $Sh
     return $path
 }
 
-$auth = Pinned-Checkout 'Legacy.Maliev.AuthService' 'auth-51afbbd' '51afbbd6e2829382a3431338abedccf339de33b1'
+$auth = Pinned-Checkout 'Legacy.Maliev.AuthService' 'auth-db6c03d' 'db6c03d6023aca6738c90c1b6fd052304beb2859'
 $runtime = Join-Path $boundary 'auth-runtime'
-$null = Pinned-Checkout 'Legacy.Maliev.ServiceDefaults' 'auth-runtime/Legacy.Maliev.ServiceDefaults' '5c5f9479313710fa576f83d3b396442997a2fcf4'
+$null = Pinned-Checkout 'Legacy.Maliev.ServiceDefaults' 'auth-runtime/Legacy.Maliev.ServiceDefaults' 'd35b8507cbe6fb330779a92cba7f4680458dff24'
 $null = Pinned-Checkout 'Legacy.Maliev.CompatibilityContracts' 'auth-runtime/Legacy.Maliev.CompatibilityContracts' '78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7'
 $buildOutput = Invoke-Bounded dotnet @('build', (Join-Path $auth 'Legacy.Maliev.AuthService.Api/Legacy.Maliev.AuthService.Api.csproj'), '-c', 'Release', '--nologo', '--no-incremental', '-warnaserror', '-m:1', '-nodeReuse:false', '-p:UseSharedCompilation=false', '-p:UseLocalMalievDependencies=true', "-p:MalievWorkspaceRoot=$runtime")
 Write-Host $buildOutput
 $dll = Join-Path $auth 'Legacy.Maliev.AuthService.Api/bin/Release/net10.0/Legacy.Maliev.AuthService.Api.dll'
 if (!(Test-Path -LiteralPath $dll)) { throw 'Pinned Auth API build did not produce its required proof binary.' }
 ## Test-only generated utility: owner EF migrations, never copied DDL or migration history.
-$seed = Join-Path $boundary 'seed-51afbbd-v5'
+$seed = Join-Path $boundary 'seed-db6c03d-v5'
 [IO.Directory]::CreateDirectory($seed) | Out-Null
 $reference = [Security.SecurityElement]::Escape((Join-Path $auth 'Legacy.Maliev.AuthService.Infrastructure/Legacy.Maliev.AuthService.Infrastructure.csproj'))
 $project = @"

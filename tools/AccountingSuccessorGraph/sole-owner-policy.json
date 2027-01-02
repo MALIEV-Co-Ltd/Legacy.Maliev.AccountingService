@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "policyVersion": "accounting-migration-sole-owner-v1",
+  "status": "OWNER_ADOPTED_FOR_DRAFT_INTEGRATION_ONLY",
+  "repository": "MALIEV-Co-Ltd/Legacy.Maliev.AccountingService",
+  "sourceCandidate": {
+    "commit": "2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+    "tree": "b81253cfa7e3f1d6ea9ce21da48e6790c15eb1ea"
+  },
+  "draftPolicyDigest": "a42ad38c398372812e3698e8661031e25c0854dba0c5741722a05d9e4de22936",
+  "independentDraftTechnicalReview": {
+    "kind": "AI_TECHNICAL_SUBAGENT_NOT_HUMAN_GITHUB_REVIEW",
+    "scope": "prior exact candidate and canonical receipt controls; policy draft does not admit",
+    "evidenceDigest": "1c65ae65551864ff8eef3a887ce7919a6f7eb62a1cb0751e91ec6601a93fcfdc",
+    "finalHeadAttested": false
+  },
+  "effectiveRulesObserved": {
+    "ruleId": 80256091,
+    "observedUtc": "2026-12-23T06:40:00Z",
+    "requirePullRequest": true,
+    "humanApprovalRequired": false,
+    "requiredStatusChecks": ["validate / validate"],
+    "strictUpToDate": true,
+    "requireResolvedConversations": true,
+    "linearHistory": true,
+    "adminBypass": false,
+    "forcePush": false,
+    "delete": false,
+    "repositoryRulesets": [],
+    "organizationRulesets": []
+  },
+  "finalPr": null,
+  "finalHead": null,
+  "finalTree": null,
+  "finalOwnerAuthorization": null,
+  "finalIndependentTechnicalAttestation": null,
+  "freshEffectiveRulesReceipt": null,
+  "scannerIncidentResolution": null,
+  "independentTrustAnchor": null,
+  "freshNativeFinalHeadProof": null,
+  "departureFromHistoricalHumanReviewEnabled": false,
+  "admissionGranted": false,
+  "deploymentAuthorized": false
+}

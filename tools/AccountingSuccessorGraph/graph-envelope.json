@@ -1,0 +1,422 @@
+{
+  "schema": 1,
+  "status": "PROPOSED_NOT_ADMITTED",
+  "sourceCandidate": {
+    "commit": "2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+    "tree": "b81253cfa7e3f1d6ea9ce21da48e6790c15eb1ea"
+  },
+  "historical": {
+    "originalMain": "04780ec77eb451a1fa103dc7488d1cdc1435c51d",
+    "producer": "6c668ea8a16cbc14ba92d5a17f9fe04d85826eed",
+    "workflowSha256": "1d7b77adc5d44e8ff5dec1509a90330a34066b405ab9d56069a99b67ae92b7d0",
+    "guardSha256": "975e54b2d6e538733ee839bba08abb7640ba052ec9ab3ca11889859eed7c28b4",
+    "manifestSha256": "848ad5cedbbe8d9a323b9bbbf5f98d5d25c1591b846707bd9715478f56668c3f"
+  },
+  "protectedProducer": {
+    "previousAccounting": "6c668ea8a16cbc14ba92d5a17f9fe04d85826eed",
+    "changedInputs": [
+      {
+        "path": "Directory.Build.props",
+        "old": "100644 blob 048a1e1ec94e4f6c9875563554eb159cc5b6ec41",
+        "candidate": "100644 blob 0b8b7674bef4dc3f394648bcebb6853eb4ab3448"
+      },
+      {
+        "path": "Legacy.Maliev.AccountingService.Api/Dockerfile",
+        "old": "100644 blob 88eed4c2ba3f676fc1b1d06e765f1d7d677c9652",
+        "candidate": "100644 blob f6076c156ded6dd35f6b6eaba5b9250ef3ad6f9f"
+      },
+      {
+        "path": "Legacy.Maliev.AccountingService.Api/Legacy.Maliev.AccountingService.Api.csproj",
+        "old": "100644 blob 67085e0933e695ddc980a009276827d5dfbe08d3",
+        "candidate": "100644 blob 0e33e439c5b1aa2b8492041f544f3f18e0fb70a7"
+      },
+      {
+        "path": "Legacy.Maliev.AccountingService.Api/Program.cs",
+        "old": "100644 blob 53ea629fada39fe0877a25cf78f56f38a1a86d35",
+        "candidate": "100644 blob fc4268ba7b3d71ffc8d2d666d58c289de3f4b5a6"
+      },
+      {
+        "path": "Legacy.Maliev.AccountingService.Application/Legacy.Maliev.AccountingService.Application.csproj",
+        "old": "100644 blob 4baad241e1aea3bf003c241dfc90c3b5c95f242e",
+        "candidate": "100644 blob 6b37ae253da1c91429c1bc561484000f094e3ffd"
+      },
+      {
+        "path": "Legacy.Maliev.AccountingService.Data/Legacy.Maliev.AccountingService.Data.csproj",
+        "old": "100644 blob 7434ce2db9ecd174d55e8ec50d097a5293c46c83",
+        "candidate": "100644 blob 61a05fb72505817bf0c1be47a1791c40d15e3154"
+      },
+      {
+        "path": "Legacy.Maliev.AccountingService.Domain/Legacy.Maliev.AccountingService.Domain.csproj",
+        "old": "100644 blob 3126966b9fd5142a991d9a53e33bf6c9de8047c1",
+        "candidate": "100644 blob eaf4ecf39a9ce295e3524b79afaddbadae260724"
+      }
+    ],
+    "unchangedInputCount": 115,
+    "unchangedInputsSha256": "ca834fae62c4385cff03eb9a7dba1dd339b3aeb2920390d91f4f26260386037b",
+    "immutableFiles": [
+      {
+        "path": ".github/workflows/atomic-protocol-validation.yml",
+        "sha256": "1d7b77adc5d44e8ff5dec1509a90330a34066b405ab9d56069a99b67ae92b7d0"
+      },
+      {
+        "path": "scripts/test_atomic_producer_inputs.py",
+        "sha256": "972e2ad0b0ac04031034adc90ad4cbd722f549545586051a7448016e14841c8d"
+      },
+      {
+        "path": "scripts/verify-atomic-protocol-results.py",
+        "sha256": "828e77b7198cf3b397f120131f26e18a24d908426f51108584c4031ac85e0f3b"
+      },
+      {
+        "path": "scripts/verify-defaults-cache-compat-results.py",
+        "sha256": "643da0db0e9cefede0ceb684a94056a7c091b285164242e0dffe1053a520a103"
+      },
+      {
+        "path": "scripts/verify_atomic_producer_inputs.py",
+        "sha256": "975e54b2d6e538733ee839bba08abb7640ba052ec9ab3ca11889859eed7c28b4"
+      },
+      {
+        "path": "tools/CommerceAtomicProtocol.Tests/AtomicProtocolHttpTests.cs",
+        "sha256": "56d16c1f6d6b76c0faa083f5862c139259e76b29a82efcf899c5886c1db957a2"
+      },
+      {
+        "path": "tools/CommerceAtomicProtocol.Tests/AtomicProtocolScenario.cs",
+        "sha256": "37be1be6bfccd4ba5bc8a22601b4c806fa815e287d6d8407bbf84a04d8203478"
+      },
+      {
+        "path": "tools/CommerceAtomicProtocol.Tests/Commerce.AtomicProtocol.Tests.csproj",
+        "sha256": "7b66ae7fb1c15d7a2226ccbb2b328e498b22f7e4d26fb0107c46d3b13ddf9f4f"
+      },
+      {
+        "path": "tools/CommerceAtomicProtocol.Tests/README.md",
+        "sha256": "cf1502ee529429d99a12f2d9150287c3342ff127b69a7ba0406220f0981fc4cc"
+      },
+      {
+        "path": "tools/CommerceAtomicProtocol.Tests/public-graph.json",
+        "sha256": "848ad5cedbbe8d9a323b9bbbf5f98d5d25c1591b846707bd9715478f56668c3f"
+      },
+      {
+        "path": "tools/CommerceJoinedAuth.Tests/AccountingQuotationBaselineHttpTests.cs",
+        "sha256": "bce9459edb535c1dbb2c1df528a0208760f97f58f8eb501099340ec654d0a03c"
+      },
+      {
+        "path": "tools/CommerceJoinedAuth.Tests/Commerce.JoinedAuth.Tests.csproj",
+        "sha256": "d7a1e9d1d4b291c10c15be8e452749a418c66632b1b481b47116b89f17d294a2"
+      },
+      {
+        "path": "tools/CommerceJoinedAuth.Tests/FrozenAuthHost.cs",
+        "sha256": "2d1f025965171cf92b9a68c4897c0734e7fdb5ba5ced8385e829912c08d6f539"
+      },
+      {
+        "path": "tools/CommerceJoinedAuth.Tests/FrozenQuotationHostFixture.cs",
+        "sha256": "ec71b8b18f72d40f17a4641a50dade39345aaac13e18f89551165494bf1a4235"
+      },
+      {
+        "path": "tools/CommerceJoinedAuth.Tests/JoinedAuthFinancialBoundaryTests.cs",
+        "sha256": "f563e39dee37bcd654093772fcdc3583058b30c868b2ed21c7bd86b1df407bc0"
+      }
+    ]
+  },
+  "qualifiedSourceChanges": [
+    {
+      "path": ".github/workflows/_build-and-test.yml",
+      "oldSha256": "650fea9068f45f67f6af6b97d9fec5e300f49cd9d51975bf4d6b68da4c9caa92",
+      "newSha256": "a96029174c04ce560b98aee3c7222a90bb87e6ed31c7341c09bd1a553b31d91b",
+      "newGitBlob": "83cf02e8615c96f49bc42ab157317fa863fa98c1"
+    },
+    {
+      "path": ".github/workflows/accounting-child-list-source.yml",
+      "oldSha256": "97851c5b268aba7752948514cdbf27f2ce06abd0cf83a96556c55ec337aca44b",
+      "newSha256": "2d2ee255f07be9cba3e54cf7bf16f92f2510075b78e834dc475ad80bfea4f9f3",
+      "newGitBlob": "38b937d05eec5cd32e77895ca66ed2190da9d93c"
+    },
+    {
+      "path": ".github/workflows/atomic-focused-validation.yml",
+      "oldSha256": "4ef1231c97d71f758d8d757bcfa82b3471a7d317af13ceeddcd5dca00d47c580",
+      "newSha256": "38ddc90cd2db8ee812aea3519d67185871b279edde1aab148d1f4c2f40ad5ef7",
+      "newGitBlob": "d6003bbfbcd600305ab48bbb49faf6da4252911e"
+    },
+    {
+      "path": ".github/workflows/employee-completion.yml",
+      "oldSha256": "c4e34ae5d3e9f93659973886af0ad7aa85d772f6350ff09b0806b203296a50fd",
+      "newSha256": "73bf09bd5cea0f78b6f9a2e152ad81496964262e96d373a71e2f7d90fbec9239",
+      "newGitBlob": "7f1c771a4345ad00ebf60a9eb146701b185a9a0d"
+    },
+    {
+      "path": ".github/workflows/invoice-master-query-source.yml",
+      "oldSha256": "158486e920d24ddab5931a882b489475cfa00ff5cb964e4e3682b3e68faaa8ed",
+      "newSha256": "ec84ae137e8a5d3bd24f50b05ec19ac682c03c6da2a1c5bfd577976964338dc0",
+      "newGitBlob": "c72d82ba81de17e276358f4ecde3fc78dd590e9e"
+    },
+    {
+      "path": ".github/workflows/invoice-notification-focused.yml",
+      "oldSha256": "4d8c6662f637856f735930cb15d109dad13796efb49a2a33d4c1594e80ad2ae0",
+      "newSha256": "cd2a2440f2e453c2653cc0aa0132f1627e8b668516720352140afbaea488795c",
+      "newGitBlob": "f25d98d331fe471ff73fe1ea6885a5a9214bc0b0"
+    },
+    {
+      "path": ".github/workflows/invoice-receipt-file-metadata-source.yml",
+      "oldSha256": "b972f51a266723fc4b4d64785ed6a2ac2d7d94d2554e040bddedd2291e80c061",
+      "newSha256": "1dc26b4be93eef4c1573f1572b4baf51d41645121c4f1c2bfdeb03e20d446086",
+      "newGitBlob": "f7e2aa04adfecec142007befc8ca9d46f4f69ea2"
+    },
+    {
+      "path": ".github/workflows/invoice-receipt-file-parent-source.yml",
+      "oldSha256": "cb2c2de8f57b39225bf82ffdcf402aff49370eb6fb4704a014c0157968e06098",
+      "newSha256": "6bf8bfc733fa02555da01a77ac5502805f6ae3e5a5fdafaa925192619d76f959",
+      "newGitBlob": "d4c92a3057e31879cf06f68adf504540c842c5bb"
+    },
+    {
+      "path": ".github/workflows/invoice-receipt-master-date-source.yml",
+      "oldSha256": "bd1184b901dbe6bebe71859c12c85667e492be8b6a4c62df713e7d197511afc1",
+      "newSha256": "f2176f200edb5edf4808d8e191bfbe8daa5f493de5ba50fbcef7f87336e7d055",
+      "newGitBlob": "76d9c30fdad257994fee91c6f05fa829b7050407"
+    },
+    {
+      "path": ".github/workflows/invoice-receipt-master-scalar-source.yml",
+      "oldSha256": "9542a059ae2aaf8d1479d9a24d64608d270472d1035645e258249b84aa13cfd5",
+      "newSha256": "6d1c4d1ce32cbe71c57a3e8e2f890df9141e9d3835e45c7035b501d5c62f4056",
+      "newGitBlob": "c370ef7605cb13405bad685781709a4e0f3803cc"
+    },
+    {
+      "path": ".github/workflows/invoice-receipt-order-item-source.yml",
+      "oldSha256": "0065a0eabe6e7108d8d4862024577539298927d29cbbc9c5fc6ad91c1358632e",
+      "newSha256": "47b55d5b7428112e8d5de8fb6eef90b1609e1b05d09c1c0b19e61cf896cb345c",
+      "newGitBlob": "a13e3699c2a4abcf07d332dab92bd2684b3c1ff3"
+    },
+    {
+      "path": ".github/workflows/master-source-strings.yml",
+      "oldSha256": "9087036fe3b421917dd53b644bd04d2b29cf205c71a15c95825b2b08c0015894",
+      "newSha256": "ab53686430cab7e30b5bb5d3b1666351c8a67047d424288c6d43175d66d35afc",
+      "newGitBlob": "6ec023f096eb86061c026f9111d7307b162bdbc4"
+    },
+    {
+      "path": ".github/workflows/paid-invoice-wire.yml",
+      "oldSha256": "94bc81c7a2cd92c86d9b4c72a707ad5527c51d53f4f1f5d3eeb416e5a754b8ea",
+      "newSha256": "030b2fff5117ee0408fea7830c2597c8f95890639455035e03dafdf6b83d54d5",
+      "newGitBlob": "a0afbfa0b63b8d1b4d6dc72a578ead057aa0de43"
+    },
+    {
+      "path": ".github/workflows/payment-date-currency.yml",
+      "oldSha256": "bdf30ac0a8a1b95bc64b55888b6697c22ba7b4bb8f69f8e4c75a5c0431ad7ee2",
+      "newSha256": "388a7bc34cf007a73c287503be013575115e540b9ba5ab4003cba948f6d174e4",
+      "newGitBlob": "379601a104d31955112e78e71cce4722123185f7"
+    },
+    {
+      "path": ".github/workflows/payment-file-metadata-source.yml",
+      "oldSha256": "aa9717557c7211d10ebad8d35968ce096011470c7f429c87a9270a68679ff355",
+      "newSha256": "92ce58affc2ebca8694a5aca2390ee290c5bb8cf5ed0765aad380351b04ae5aa",
+      "newGitBlob": "fcf2f64e8a6555ceba57565c99ea1b712f3babb8"
+    },
+    {
+      "path": ".github/workflows/payment-master-query-source.yml",
+      "oldSha256": "3bf96e284cb3ab56f5141cd29fbe1193cb8e632213883b997dd4e67982966277",
+      "newSha256": "edd6f2b4015af27075101806e256df65b1117687c8afcc488c1330d8135cd011",
+      "newGitBlob": "49ea888f657b98d137acc82a90a378905c11b781"
+    },
+    {
+      "path": ".github/workflows/payment-read-defaults-source.yml",
+      "oldSha256": "5070f142444dcedb93a2d7a08e60e645006be834a8800d19a0b9859756d2b360",
+      "newSha256": "5d9b01fa7ef414391b0b00016fb2fca849d4be08e2bee55e5c89dc3158fb995b",
+      "newGitBlob": "7b0eef3fe08ae23b4200c370da52de7a16405a99"
+    },
+    {
+      "path": ".github/workflows/payment-summary-identity.yml",
+      "oldSha256": "126417c71b7e5a476166b4122231dc22cd3eaa226f5545d62f4e652b2ea9faab",
+      "newSha256": "15f87d5e8eb03c6f89b3d2884b853473f880de1ca555f485756690aa968c251a",
+      "newGitBlob": "c435f2cff6cfa37e0f77defd4eebb8efadc2a410"
+    },
+    {
+      "path": ".github/workflows/publish-image.yml",
+      "oldSha256": "3fe09176e6aaa903599e153f3a6f81fafb670cd9e95cf217a9d7b9bf9c2f29f2",
+      "newSha256": "ebd3cc990e053a40c7d2dc9cb96f61d2e80adcce2494a7d481ea8422abfa9211",
+      "newGitBlob": "3dade3269a7b9436b946d0de2c44ffdde8430cc7"
+    },
+    {
+      "path": ".github/workflows/receipt-create-retry.yml",
+      "oldSha256": "492a19b2749e1fbb6d19871a4fa50e22ebc4c24ea2d50c8e0764b765e29c5ef9",
+      "newSha256": "0e828617c4122eeaacb37068b792439e018e5631f8f017d0f7c8814dc4c4f330",
+      "newGitBlob": "b3775b89e8d898c86d67fdb1be2184a5570efd7e"
+    },
+    {
+      "path": ".github/workflows/receipt-invoice-cache.yml",
+      "oldSha256": "76a459f0c1a6f6a878837dd7dc45295f7657c77ec5af2ebcdb6de5e0e03353d1",
+      "newSha256": "50fbf0505b43d4139efc831da585b81ada6c56a6f04b83cce56d8fd6f1c93cc9",
+      "newGitBlob": "60980a9d4787f49c120582c7a1eaac1296c10d75"
+    },
+    {
+      "path": ".github/workflows/receipt-master-query-source.yml",
+      "oldSha256": "20c0ae4b515247848d07e1c73316ed83eba1748270cc09a3d0b4d7020c69f19e",
+      "newSha256": "cbe4d4a82aa5327139e832e73c4b002942f6a586f5fd31c9a3ff1f478e0ee0cd",
+      "newGitBlob": "3b41fed20dd3bd41a27ea0e343b1d4bb59ac6042"
+    },
+    {
+      "path": "AGENTS.md",
+      "oldSha256": "42d63e34b575f0121e1e4aed1be218f82f9a1f3626f4c622dcb5b59c82a3160a",
+      "newSha256": "7f38b9dcee0428cd035311e7cb39abaeb5dbdb3e3a07902178d79eb34595048f",
+      "newGitBlob": "8dfda66d72a84aac750b5a5948ab7c31d022e251"
+    },
+    {
+      "path": "Directory.Build.props",
+      "oldSha256": "83be19b8a268539302dd9c62f778192754a586e45817079a0bec251d07db7e1f",
+      "newSha256": "f4cf3d7e8818747c16e7a6dafaa987f2b8db5f33504910387931da50404e199c",
+      "newGitBlob": "0b8b7674bef4dc3f394648bcebb6853eb4ab3448"
+    },
+    {
+      "path": "Legacy.Maliev.AccountingService.Api/Dockerfile",
+      "oldSha256": "2150a1d560902ed683a3e0c9aa39c8572a66c3dd48fb1e8b404451feab860fcc",
+      "newSha256": "9f8f0c0a9b5d1f9a3586718f853ebb921a9015fc92de8296517235dbd2fd32f9",
+      "newGitBlob": "f6076c156ded6dd35f6b6eaba5b9250ef3ad6f9f"
+    },
+    {
+      "path": "Legacy.Maliev.AccountingService.Api/Legacy.Maliev.AccountingService.Api.csproj",
+      "oldSha256": "9d18b41fc9cfe0843dc6c2d005118ede944ec9aad58c5e2e165b887584ae406e",
+      "newSha256": "f9a06e0995c9353e1f27f2eec5f1e904ff884a4856cda5df74664e1291300aac",
+      "newGitBlob": "0e33e439c5b1aa2b8492041f544f3f18e0fb70a7"
+    },
+    {
+      "path": "Legacy.Maliev.AccountingService.Api/Program.cs",
+      "oldSha256": "bed4160dd3d142d0e5001df0cf83dca017a903f0f5e39ac5d4aa3b2d5a28ca0a",
+      "newSha256": "bb80475f85b06a83f1f4be9e05ae18af4b5e63973fcedc65228855398042259b",
+      "newGitBlob": "fc4268ba7b3d71ffc8d2d666d58c289de3f4b5a6"
+    },
+    {
+      "path": "Legacy.Maliev.AccountingService.Application/Legacy.Maliev.AccountingService.Application.csproj",
+      "oldSha256": "750202f7f5e1ff9d7d80a0ce433f856785c046d829875570549737a4763593b3",
+      "newSha256": "d8d8773471b3037d91741b80f30faf71b95c5aa70d3284d6fbfb3bc3f64f7f94",
+      "newGitBlob": "6b37ae253da1c91429c1bc561484000f094e3ffd"
+    },
+    {
+      "path": "Legacy.Maliev.AccountingService.Data/Legacy.Maliev.AccountingService.Data.csproj",
+      "oldSha256": "5a341af7291e8e4d37972fa544bfefec46923b495bfb0c1379427704dca90483",
+      "newSha256": "49333d027f0312389cdb114ae78c9c46fc68c1d5b13e835580a1e77319bb8887",
+      "newGitBlob": "61a05fb72505817bf0c1be47a1791c40d15e3154"
+    },
+    {
+      "path": "Legacy.Maliev.AccountingService.Domain/Legacy.Maliev.AccountingService.Domain.csproj",
+      "oldSha256": "ad14c8a7043ca91e19e40635ba892594069f3432525248ed510f28cdc144e679",
+      "newSha256": "e4f64d0dead49ed2946d041f4d4f43f5d14bca8680acd425c4bd98f7447c21c1",
+      "newGitBlob": "eaf4ecf39a9ce295e3524b79afaddbadae260724"
+    },
+    {
+      "path": "Legacy.Maliev.AccountingService.Tests/Fixtures/InvoiceDelegationChainFixture.cs",
+      "oldSha256": "8c0fe283a9695200d78de088f47dc01ddd328cfc4f8330364b3ba7f3f70c6b7f",
+      "newSha256": "c0fc28c03624cce3753ab31134f5e67cee2feea56a921e912cb819fa13630ac7",
+      "newGitBlob": "955c243c7e93f9443a11a86066bbc35cb7c572ca"
+    },
+    {
+      "path": "Legacy.Maliev.AccountingService.Tests/InvoiceReceiptFileMetadataHttpTests.cs",
+      "oldSha256": "5722ddac195734e0bf51ab9cff8e817112da04e55bb9c8eb3d624292a216b8cb",
+      "newSha256": "c204cd99c9e480639d4e8f2eec298c76d22bdb584d9dd63cd1aee645c098891d",
+      "newGitBlob": "06c0db3fb9db5004dcf9cb2a6a489d4693bdc863"
+    },
+    {
+      "path": "Legacy.Maliev.AccountingService.Tests/InvoiceReceiptFileParentSourceHttpTests.cs",
+      "oldSha256": "fe92b966699b20adc721ad5f4958ced4bf09f7ad8d228547c28728c6eacf12f0",
+      "newSha256": "5d217a20b43e7502efb5d6a1321328e5376b74b3119ea5daea0b5628f15dbe72",
+      "newGitBlob": "20866da6e9ffb316ad6d8d79c15d7d26621a6a96"
+    },
+    {
+      "path": "Legacy.Maliev.AccountingService.Tests/Legacy.Maliev.AccountingService.Tests.csproj",
+      "oldSha256": "be416be18040cf5331a50eed7577f54fb16aadcee68816e704d0788cd334f8f5",
+      "newSha256": "2900986c7b898f2ceaf2e9a66d57d4178b3b22fa12e10c0b0f41435539178147",
+      "newGitBlob": "8115f350c59640a531c8c0cd7b5c75d4b1639662"
+    },
+    {
+      "path": "Legacy.Maliev.AccountingService.Tests/PublishWorkflowPermissionContractTests.cs",
+      "oldSha256": "66e669851d64e472c9684407212d589675cc51fc3c537189184279b0f1a037b8",
+      "newSha256": "ddb801ab7d198c44030508763b6f089a31524cd0c6deaa2455a9b021ed8469e6",
+      "newGitBlob": "e66ad0d2795ea27c69eaac0987261b9638ef1b3b"
+    },
+    {
+      "path": "Legacy.Maliev.AccountingService.Tests/Workflows/WorkflowContractTests.cs",
+      "oldSha256": "91eda84b7a44667ac4190cb628383a2b144ddb83aebf4d8f90f2df31a90c4c1a",
+      "newSha256": "d492389951dd679197644f2d23ab0d5eab96ae210ee976392e462be56aae8084",
+      "newGitBlob": "8fef833ed0ccffab4726f8ae32a902c9ed3f30d2"
+    },
+    {
+      "path": "docs/invoice-delegation-chain-acceptance.md",
+      "oldSha256": "e2e4b6ebd41c505de9a4713a9e7ee4db1eada525cfda651c357a75bc8b6922ce",
+      "newSha256": "10254a25902b15823bf72790c03027a15386ad4cf8add625ee3301800e2e4f33",
+      "newGitBlob": "8007232cfed3fea4f2bbda21c013654647f75706"
+    },
+    {
+      "path": "tooling/prepare-delegation-auth-proof.ps1",
+      "oldSha256": "22ad9028cf64874edf23da3a1b647f8d43b0355d0842d5f269846e16ca48d14e",
+      "newSha256": "e98c92cd68d8a3c9d78f684f0b5a79bd2dc4db1df05ac4bf83f6748c76cebf4f",
+      "newGitBlob": "b2ab48912812136b0e980027d2442102b255f01c"
+    }
+  ],
+  "allowedIntegrationModified": [
+    ".github/workflows/atomic-protocol-validation.yml"
+  ],
+  "allowedIntegrationAdded": [
+    "tools/AccountingSuccessorGraph/graph-envelope.json",
+    "tools/AccountingSuccessorGraph/select-atomic-graph.py",
+    "tools/AccountingSuccessorGraph/test-select-atomic-graph.py",
+    "tools/AccountingSuccessorGraph/historical-atomic-protocol-validation.yml",
+    "tools/AccountingSuccessorGraph/INTEGRATION-REVIEW.md",
+    "tools/AccountingSuccessorGraph/sole-owner-policy.json",
+    "tools/AccountingSuccessorGraph/sole-owner-policy.py",
+    "tools/AccountingSuccessorGraph/test-sole-owner-policy.py"
+  ],
+  "nativeProofRuns": [
+    {
+      "sourceCommit": "2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "runId": 51251972303,
+      "controlCommit": "56b496148c651727384a08bc554c7fb0cdc28f5f",
+      "scope": "stage-one source 1661 ordinary, 17+9 original atomic/cache, publisher/health/security; not admitted"
+    },
+    {
+      "sourceCommit": "2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "runId": 51254592090,
+      "controlCommit": "fe60ec4a36f8a51c2ce87631d2a75b95b11f923b",
+      "scope": "latest actual peer 9+2, synthetic external IAM/Order; not admitted"
+    },
+    {
+      "sourceCommit": "2c7d2fe512a34b11151f1337313ab2529e7c8ca0",
+      "runId": 51256167647,
+      "controlCommit": "3318f26c661933f16be9da7b6d552077b343ba9b",
+      "artifactId": 17630077286,
+      "artifactSha256": "c67e535716435598e704de07de16499a8b80cf2f5cf7ebf5727071456ec3085f",
+      "scope": "authenticated six raw native receipt replays, expected independent review denial; not admitted"
+    }
+  ],
+  "currentPeerReferences": [
+    {
+      "repository": "Legacy.Maliev.AuthService",
+      "commit": "78788777046d6ce1d19672e2522578b5fc04b8bd"
+    },
+    {
+      "repository": "Legacy.Maliev.QuotationService",
+      "commit": "337a13ef1c991380ca558594e61332ae0f8598a4"
+    },
+    {
+      "repository": "Legacy.Maliev.ServiceDefaults",
+      "commit": "f938b4b6cb9976ea94fb190f753f77dc84948b56"
+    },
+    {
+      "repository": "Legacy.Maliev.CompatibilityContracts",
+      "commit": "800bfdaf131981798ec3c4405423470ed5890458"
+    }
+  ],
+  "candidateBuildReferences": [
+    {
+      "repository": "Legacy.Maliev.ServiceDefaults",
+      "commit": "f938b4b6cb9976ea94fb190f753f77dc84948b56"
+    },
+    {
+      "repository": "Legacy.Maliev.CompatibilityContracts",
+      "commit": "fe17b8cea8ace3eef5434f8b29c9038f5c975613"
+    }
+  ],
+  "policy": {
+    "independentExactHeadHumanGitHubReviewRequired": true,
+    "historicalGuardUnchanged": true,
+    "oldWorkflowArchivedByteExact": true,
+    "deploymentAuthorized": false,
+    "productionIAMOrderAccepted": false,
+    "securityIncident": 43959665,
+    "ownerDispositionRecord": null,
+    "alternateReviewPolicyAuthorized": false
+  }
+}

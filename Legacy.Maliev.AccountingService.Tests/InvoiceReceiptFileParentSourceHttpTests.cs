@@ -226,6 +226,7 @@ public sealed class InvoiceReceiptFileParentSourceHttpTests(AccountingBoundaryHt
         return JsonSerializer.Serialize(await receipts.Receipts.AsNoTracking().SingleAsync(row => row.Id == ParentId));
     }
 
+    // Keep encoded trailing spaces while leaving the same two query parameters for the API.
     private static string Path(bool invoice, int id, string bucket = Bucket, string objectName = ObjectName) =>
-        $"{Route(invoice)}/{id}/files?bucket={Uri.EscapeDataString(bucket)}&objectName={Uri.EscapeDataString(objectName)}";
+        $"{Route(invoice)}/{id}/files?bucket={Uri.EscapeDataString(bucket)}&objectName={Uri.EscapeDataString(objectName)}&";
 }
